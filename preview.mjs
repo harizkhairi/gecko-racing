@@ -5,6 +5,7 @@ import {createServer} from 'node:http';
 import worker from './build/worker.mjs';
 const local=new DatabaseSync(':memory:');
 local.exec(readFileSync(new URL('./0001_rooms.sql',import.meta.url),'utf8'));
+local.exec(readFileSync(new URL('./0002_prix.sql',import.meta.url),'utf8'));
 const DB={prepare:q=>({bind:(...args)=>{const s=local.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}})};
 const port=Number(process.env.PORT||4873);
 createServer(async(req,res)=>{
@@ -15,4 +16,3 @@ createServer(async(req,res)=>{
  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))
  }catch(e){console.error(e);res.writeHead(500);res.end('Local error')}
 }).listen(port,'127.0.0.1',()=>console.log('Local http://127.0.0.1:'+port));
-

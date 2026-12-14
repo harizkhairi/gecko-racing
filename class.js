@@ -10,7 +10,7 @@ async function callRoom(action,v={}){
 function stopBoard(){clearInterval(boardTick);board=null;dialog.classList.remove('wall')}
 function classroom(){
  const online=location.protocol!=='file:';
- panel('Classroom','<p>Five worlds in five minutes. Everyone races the same hills on their own device.</p><p class="details">No names or accounts. Your teacher sees group totals. Only an anonymous seat, stars and correct answers are saved for the room.</p>'+(online?'':'<a href="'+roomURL+'">Open the online game for rooms</a>'),[['Home',home],['2 players',duel],...(online?[['Host a class',hostPrompt],['Join a class',()=>joinPrompt(),true]]:[])])
+ panel('Classroom','<p><b>Grand Prix</b> · Start together and watch the karts on your screen.<br><b>Host a class</b> · Five self-paced worlds.<br><b>Build a track</b> · Pick a real graph to race solo.</p><p class="details">No real names or accounts. Grand Prix shows nicknames, race progress and points. Teachers see group totals for graph checks. Records expire after the session.</p>'+(online?'':'<a href="'+roomURL+'">Open the online game for rooms</a>'),[['Home',home],['2 players',duel],['Build a track',()=>dataLab()],...(online?[['Grand Prix',()=>dataLab(true),true],['Host a class',hostPrompt],['Join a class',()=>joinPrompt(),true]]:[])])
 }
 function hostPrompt(){
  panel('Host a class','<label for="first">Start with</label><select id="first">'+lessons.map((v,i)=>'<option value="'+i+'">'+names[i]+' · '+v+'</option>').join('')+'</select><p>Up to 40 players. The timer starts when you create the room. Keep this tab open for results.</p><p class="details">Close the room to delete its scores. Abandoned results become inaccessible after ten minutes and are cleared on the next room creation.</p><p id="problem" role="status"></p>',[['Back',classroom],['Create room',async()=>{
@@ -19,11 +19,12 @@ function hostPrompt(){
  },true]])
 }
 function joinPrompt(code=''){
- panel('Join a class','<label for="code">Room code</label><input id="code" maxlength="8" placeholder="8 characters" autocomplete="off" autocapitalize="characters" spellcheck="false"><p>We give you an animal name. Your answers and stars count towards the class total. No real name needed.</p><p role="status" id="problem"></p>',[['Back',classroom],['Join',async()=>{
+ panel('Join a class','<label for="code">Room code</label><input id="code" maxlength="8" placeholder="8 characters" autocomplete="off" autocapitalize="characters" spellcheck="false"><p>We give you an animal name. Your teacher sees group results. Grand Prix also displays your animal name, progress and points. No real name needed.</p><p role="status" id="problem"></p>',[['Back',classroom],['Join',async()=>{
   const el=$('problem');if(!el)return;const room=$('code').value.toUpperCase().trim();
   if(!/^[A-Z2-9]{8}$/.test(room)){el.textContent='Enter all eight characters.';return}
   el.textContent='Joining…';document.querySelector('.actions .primary').disabled=true;
   try{const d=await callRoom('join',{room});if(el!==$('problem'))return;
+   if(d.gp){lab={asset:d.asset,offset:d.offset,old:level};school={...d,nick:gpNick(d.slot),round:0,points:0};warmCheck();return}
    school={...d,nick:nick(d.slot),round:0,until:Date.now()+d.remaining*1000};level=d.start;
    panel(school.nick,'<p>'+names[level]+' · '+CHALLENGES[level]+'</p><p>Tap to jump. Solve each graph to help your class!</p>',[['Leave',home],['Race!',start,true]])
   }catch(e){if(el===$('problem')){el.textContent=e.message;document.querySelector('.actions .primary').disabled=false}}
@@ -47,8 +48,8 @@ async function readBoard(){
  }catch(e){if($('problem'))$('problem').textContent=e.message}finally{boardRequest=false}
 }
 function closeRoomPrompt(){
- clearInterval(boardTick);panel('End the lesson?','<p>Closing deletes this room and its scores.</p><p id="problem" role="status"></p>',[['Keep open',wall],['Delete room',async()=>{
-   try{await callRoom('close',{room:board.room,secret:board.secret});home()}catch(e){if($('problem'))$('problem').textContent=e.message}
+ clearInterval(boardTick);panel('End the lesson?','<p>Closing deletes this room and its scores.</p><p id="problem" role="status"></p>',[['Keep open',()=>board.gp?prixWall():wall],['Delete room',async()=>{
+   try{await callRoom(board.gp?'gpClose':'close',{room:board.room,secret:board.secret});home()}catch(e){if($('problem'))$('problem').textContent=e.message}
  },true]])
 }
 async function sendResult(answer,stars){

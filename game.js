@@ -52,7 +52,7 @@ function resetCup(){
 function home(){
   logoStart=clock;
  $('launch').hidden=true;hideMap();
- stopBoard();school=null;ghost=null;chartState=null;closeQuiz();
+ stopPrix();stopBoard();school=null;ghost=null;chartState=null;closeQuiz();
  resetCup();if(level>4)level=0;
   closePanel();phase='home';$('home').hidden=false;$('pause').hidden=$('controls').hidden=true;$('help').hidden=false;
   $('trackName').textContent=names[level];$('play').setAttribute('aria-label','Race!');$('stickerCount').textContent=save.patches.length+'/5';
@@ -71,11 +71,11 @@ function start(){
   if(phase==='map')hideMap();
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
   acc=0;closeQuiz();course=currentCourse();if(dayRace)dayRace.started=true;
-  ghost=(!match&&!school&&!dayRace)?readBest(course):null;
+  ghost=(!lab&&!match&&!school&&!dayRace)?readBest(course):null;
   course.gem=course.start+170*(9+level*5);
   course.found=false;beat=-1;
-  phase='race';run={trace:[],x:0,z:0,vy:0,time:-6.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
-  readyGrid();tone(440)
+  phase='race';run={jumps:[],trace:[],x:0,z:0,vy:0,time:-6.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
+  readyGrid();trackRacer();tone(440)
 }
 $('pickA').onclick=()=>predict(0);$('pickB').onclick=()=>predict(1);$('skip').onclick=()=>predict(-1);
 function launchStep(a,dt){
@@ -85,7 +85,7 @@ function launchStep(a,dt){
 }
 function pause(){
   if(phase!=='race')return;phase='paused';
-  panel('Pit stop','<p>'+names[level]+' · '+run.score+' stars</p>',[['Home',home],['Restart',start],['Resume',resume,true]])
+  panel('Pit stop','<p>'+names[level]+' · '+run.score+' stars</p>',[['Home',home],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
 }
 function resume(){closePanel();phase='race'}
 function jump(){
@@ -100,14 +100,14 @@ function tick(dt){
   const a=run,k=course;
   if(a.time<0){a.time+=dt;launchStep(a,dt);if(a.time<0)return}else a.time+=dt;
   a.boost=Math.max(0,a.boost-dt);a.slow=Math.max(0,a.slow-dt);
-  if(a.buffer>0&&a.z<=0){a.vy=690;a.buffer=0;tone(330);tone(550,.14,.06)}
+  if(a.buffer>0&&a.z<=0){a.jumps.push(a.x);a.vy=690;a.buffer=0;tone(330);tone(550,.14,.06)}
   a.buffer-=dt;
   a.vy-=1600*dt;a.z=Math.max(0,a.z+a.vy*dt);if(a.z===0)a.vy=0;
   const speed=(a.slow?162:a.boost?440:300)+level*10+(level===2?24*Math.sin(a.x/360):level===3?16*Math.sin(a.x/150):0);
   if(!k.found&&Math.abs(a.x-k.gem)<56&&a.z>53){k.found=true;a.lick=clock+.35;tone(997);tone(1490,.3,.08);burst(k.gem,k.ground(k.gem)-180,'#ff64d1')}
   melody(a.time);
   a.x+=dt*speed*1.32;
-  for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){a.used.add(p);a.rush=level===3&&p===k.rush;a.boost=a.rush?1.25:.82;a.slow=0;tone(500);tone(820,.14,.08);burst(p,k.ground(p)-30,'#6dffff')}
+  for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){a.used.add(p);const hot=level===3&&p===k.rush;a.rush=hot||!!(a.rush&&a.boost>.82);a.boost=Math.max(a.boost,hot?1.25:.82);a.slow=0;tone(500);tone(820,.14,.08);burst(p,k.ground(p)-30,'#6dffff')}
   for(const b of k.barriers)if(Math.abs(b-a.x)<44&&a.z<38&&!a.hits.has(b)){
     a.hits.add(b);a.slow=.75;a.boost=0;tone(135,.23,0,'triangle');burst(b,k.ground(b)-20,'#ff6747')
   }
@@ -220,12 +220,11 @@ function cupCard(a){
 function ribbon(n,txt){return '<div class="ribbon"><strong>'+n+'</strong>'+txt+'</div>'}
 function duel(){
   resetCup();match={};
-  panel('Class cup',ribbon('1','Race and solve the chart')+ribbon('2','Pass the screen to a friend')+'<p>Player 2 races the ghost of Player 1. Each star earns a point. Solve the chart on your first try for 3 more!</p><p class="details">'+names[level]+' · Fastest time breaks a tie. No names needed.</p>',[['Back',home],['Player 1 ready',start,true]])
+  panel('Class cup',ribbon('1','Race and solve the chart')+ribbon('2','Pass the screen to a friend')+'<p>Player 2 races the ghost of Player 1. One point per star, 3 for the finish question. Answers stay hidden until both have raced.</p><p class="details">'+names[level]+' · Fastest time breaks a tie. No names needed.</p>',[['Back',home],['Player 1 ready',start,true]])
 }
 function podium(a,b){
  const lead=a.points-b.points||b.t-a.t;
  const line=(p,v)=>ribbon('P'+p,v.points+' pts · '+(v.t/100).toFixed(2)+' s');
- panel(lead?'Player '+(lead>0?'1':'2')+' wins!':'Dead heat!',line(1,a)+line(2,b)+'<p>'+ (a.points===b.points?'Same points! Fastest time breaks the tie.':'Stars + chart bonus')+'</p><p class="details">This round stays on this screen only.</p>',[['Home',home],['Rematch',duel,true]])
+ panel(lead?'Player '+(lead>0?'1':'2')+' wins!':'Dead heat!',line(1,a)+line(2,b)+'<p>'+ (a.points===b.points?'Same points! Fastest time breaks the tie.':'Stars + chart bonus')+'</p><p class="details">Player 1 · '+(a.right?'Correct':'Try again')+' / Player 2 · '+(b.right?'Correct':'Try again')+'</p>'+evidence(chartState)+'<p>'+chartState.explain+'</p>',[['Home',home],['Rematch',duel,true]])
 }
 $('daily').onclick=daily;$('duel').onclick=duel;
-

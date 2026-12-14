@@ -30,7 +30,23 @@ Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher
 
 Find gems in three different worlds to open **Starfall Sprint** in Stickers. Race your best run, unlock helmets and vehicles, or try the Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
 
-## Classroom cup
+## Class Grand Prix
+
+**On the projector** choose Classroom → Grand Prix. Select a source and the first 48-hour window. Open the lobby. The QR code and the eight characters are two ways to join. Up to 40 devices can join in the first five minutes. Each gets an animal name.
+
+**On each player screen** answer three short graph questions. Wait for the teacher to start. When everyone is ready, the teacher presses Start race. A shared countdown opens three races with a five-minute time limit. Joining closes when the teacher starts. Lanes show sampled progress, updated every few seconds. Players can pause independently while the class clock continues.
+
+**Score** up to 24 stars, 2 points for the launch decision and 6 for the finish question per race. The highest score among players who finish both checks and all three races wins. Equal scores share first. Reading the graph can make up for missed jumps.
+
+**Check understanding** using different charts for the same skills before and after. Players locate a peak, compare endpoints and find the busiest hour. Each check uses 12 actual observations outside that skill's race window. Only players with both sets of answers enter the comparison. The teacher's **Save recap** file contains group counts, with no codes, nicknames or individual answers. Discuss the results, then choose **Close room → Delete room**. Like any short exercise with different questions, this cannot establish learning impact.
+
+![Grand Prix board with three simulated racers](grandprix.png)
+
+The recorded demo uses one teacher screen and three automated players in a test room. It shows the real classroom workflow with time condensed. Tests do not represent a school trial.
+
+**On one device** use Classroom → Build a track. Try a mystery ride and discover the source after answering. Choose **Replay** after a solo race to scrub your recorded progress over the price line and the volume bars. Look for the jumps, bumps and boost locations. In **2 players**, the first answer stays hidden until both racers have made their choice.
+
+## Self-paced classroom cup
 
 1. On a teacher screen choose **Classroom → Host a class**, pick the starting topic and create a room. Keep this tab open. Creation starts a five-minute timer.
 2. Up to 40 devices can scan the QR code or type the code under **Join a class**. Each gets an animal nickname. Play at your own pace through the same five courses.
@@ -40,18 +56,20 @@ Find gems in three different worlds to open **Starfall Sprint** in Stickers. Rac
 
 [Printable teacher sheet](Gecko-Racing-Teacher.html) · [Five-minute pilot and feedback template](Pilot.md)
 
-No account, wallet, trading, ads, purchases or public ranking. The game asks for no names or email addresses. Progress, preferences and the best ghost stay in browser storage. Online rooms store the room code, hashed access tokens, seat numbers, timing, starting topic, answer correctness and star counts. The teacher sees aggregates only. Classroom scores come from the browser and are for discussion, not formal assessment. The hosting provider handles ordinary web requests. QR codes are generated locally.
+No account, wallet, trading, ads, purchases or public ranking. The game asks for no names or email addresses. Progress, preferences and the best ghost stay in browser storage. Online rooms store the room code, hashed access tokens, seat numbers, timing, starting topic, answer correctness and star counts. Grand Prix also stores the selected price source, date offset, coarse race progress, points and two sets of three correctness bits. The teacher sees anonymous race progress and points alongside group totals. Individual check answers stay off the board. The lobby lasts up to five minutes. Access ends five minutes after the timer expires. Expired records are cleared on creation of the next room of that type. Classroom scores come from the browser and are for discussion, not formal assessment. The hosting provider handles ordinary web requests. QR codes are generated locally.
 
 ## How CoinGecko API is used
 
 [Powered by CoinGecko API](https://www.coingecko.com/en/api). [SOL](https://api.coingecko.com/api/v3/coins/solana/market_chart?vs_currency=usd&days=7) and [BONK](https://api.coingecko.com/api/v3/coins/bonk/market_chart?vs_currency=usd&days=7) provide hourly USD observations. A race uses 48 observations. Each hourly price sets a road height. The shift in height follows the direction of the price change. The opening challenge compares two of these points. The finish question is computed from the track data, including both assets for Cosmic Circuit.
+
+Teachers can also choose [Bitcoin](https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=7), [Ethereum](https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=7) or [PAX Gold](https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=7). The three arrays in prix.js hold USD prices joined by exact timestamp to the 144 saved UTC hours in week.js. PAXG is tokenized gold. All Grand Prix players use the same saved series. After the first window, the next two start 48 and 73 positions later, wrapping across the 97 available start positions.
 
 ## How Solana is used
 
 GeckoTerminal supplies hourly USD volume from two **Solana** Orca pools, [SOL/USDC](https://www.geckoterminal.com/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE) and [BONK/SOL](https://www.geckoterminal.com/solana/pools/5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9).
 
 - `courses.js` pairs each price timestamp with the preceding completed trading hour. The saved file `week.js` has 144 consecutive, aligned readings per asset. The last reading is 14 December 2026 at 05:00 UTC.
-- In a 48-point window, the lowest and highest prices set the vertical range. Smooth interpolation joins the original readings. Apparent steepness is relative to that course. Each 12-hour block puts a boost pad at its busiest hour. Ocean Rush gives the busiest hour overall a gold-topped pad with a 1.25-second boost instead of 0.82 seconds. Its recap marks all four selected bars. Larger changes affect weather effects.
+- In a 48-point window, the lowest and highest prices set the vertical range. Smooth interpolation joins the original readings. Apparent steepness is relative to that course. Each 12-hour block puts a boost pad at its busiest hour. Grand Prix uses BONK/SOL activity for BONK and SOL/USDC activity for the other price lines. This is a separate Solana volume series, labelled in the course builder. A new pad never shortens a running boost. Ocean Rush gives the busiest hour overall a gold-topped pad with a 1.25-second boost instead of 0.82 seconds. Its recap marks all four selected bars. Larger changes affect weather effects.
 - **How tracks work → Refresh tracks** requests the four public feeds for solo and two-player mode. If any feed is unavailable, incomplete, older or misaligned, the existing tracks stay playable. Classrooms always use the fixed snapshot so the printed answers stay accurate.
 - Daily cup checks both feeds for each asset, then locks 48 readings ending at midnight UTC. A validated pair is cached for the day on that device. Opening the offline game, starting while the check is pending or missing readings selects a dated, rotating course from the saved week. Compare scores on the same course. A race never changes after the start.
 
@@ -71,10 +89,9 @@ node build.cjs
 node preview.mjs
 ```
 
-Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` before serving the Worker. The demo and source links point to the public repository.
+Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` and then `0002_prix.sql` before serving the Worker. The demo and source links point to the public repository.
 
-Tests cover time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, room expiry and deletion.
+Tests cover time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
-![Gecko Racing World Tour home screen](intro.png)
 
 Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, on-screen captions and synthesized music. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.

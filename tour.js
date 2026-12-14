@@ -7,6 +7,7 @@ const altPrice=PRICE_URL.replace('solana/market','bonk/market'),altPool=VOLUME_U
 let second=BONK,beat=-1;
 function currency(n=level){return n===1||n===3?'BONK':'SOL'}
 function currentCourse(){
+ if(lab)return labCourse();
  if(dayRace)return dayCourse(dayRace.day);
  const fresh=!school;
  return makeCourse(currency()==='SOL'?(fresh?week:WEEK):(fresh?second:BONK),level)
@@ -63,7 +64,7 @@ function finish(){
  $('pause').hidden=$('controls').hidden=true;phase='reveal';fadeAt=performance.now();
  if(!dayRace)save.best[level]=Math.max(save.best[level],run.score);save.wins++;
  if(course.found){if(level<5&&!save.treasures.includes(level))save.treasures.push(level)}
- if(!match&&!dayRace&&!school&&(!ghost||run.time<ghost.seconds))try{localStorage.setItem('gr-best-'+level,JSON.stringify({id:traceKey(course),seconds:run.time,trace:run.trace}))}catch{}
+ if(!lab&&!match&&!dayRace&&!school&&(!ghost||run.time<ghost.seconds))try{localStorage.setItem('gr-best-'+level,JSON.stringify({id:traceKey(course),seconds:run.time,trace:run.trace}))}catch{}
  persist();[523,659,784,1047].forEach((n,i)=>tone(n,.28,i*.12));chartState=question(course,level);$('announce').textContent='Your road is turning into a graph.';
 }
 function question(k,n){
@@ -83,8 +84,8 @@ function question(k,n){
 function closeQuiz(){$('quiz').hidden=true;$('quiz').innerHTML='';document.body.classList.remove('graphing')}
 function showQuiz(q){
  phase='quiz';document.body.classList.add('graphing');$('quiz').hidden=false;
- const unit=q.n===3?'Trading volume · BONK / SOL':q.n===2?'Size of each hourly change':q.other?'Change from the start':currency()+' price · 48 hours';
- $('quiz').innerHTML='<div class="ask"><small>'+unit+'</small><h1>'+q.ask+'</h1>'+(q.other?'<b class="legend">SOL · green &nbsp; <span>BONK · pink</span></b>':'')+'</div><div id="answerRow" class="'+(q.other||q.n===1?'compact':'')+'">'+q.choices.map((txt,i)=>'<button data-answer="'+i+'">'+txt+'</button>').join('')+'</div><div class="graphSource">'+stamp(course.data[0])+' – '+stamp(course.data[47])+' UTC · CoinGecko API · GeckoTerminal</div>';
+ const unit=q.n===3?'Trading volume · '+((lab?lab.asset===1:currency()==='BONK')?'BONK / SOL':'SOL / USDC'):q.n===2?'Size of each hourly change':q.other?'Change from the start':routeName()+' price · 48 hours';
+ $('quiz').innerHTML='<div class="ask"><small>'+unit+'</small><h1>'+q.ask+'</h1>'+(q.other?'<b class="legend">SOL · green &nbsp; <span>BONK · pink</span></b>':'')+'</div><div id="answerRow" class="'+(q.other||q.n===1?'compact':'')+'">'+q.choices.map((txt,i)=>'<button data-answer="'+i+'">'+txt+'</button>').join('')+'</div><div class="graphSource">'+stamp(course.data[0])+' – '+stamp(course.data[47])+' UTC · <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a></div>';
  document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>resolveQuiz(+b.dataset.answer));
  $('quiz').onclick=e=>{const {left,width}=e.currentTarget.getBoundingClientRect();if(e.target!==$('quiz')||q.n===1||q.other||e.clientY<h*.27||e.clientY>h*.71||e.clientX<left+width*.08||e.clientX>left+width*.92)return;resolveQuiz(Math.max(0,Math.min(2,Math.floor((e.clientX-left-width*.1)/(width*.8)*3))))};
  $('announce').textContent=q.ask
@@ -118,17 +119,22 @@ function resolveQuiz(i){
   document.querySelector('.ask h1').textContent=['Find the tallest hill','Check the first and last dots','Look for lots of tall bars','Find the tallest bar','Compare the last two dots','Find the tallest hill'][q.n];return
  }
  phase='result';q.chosen=i;closeQuiz();const a={stars:run.score,t:Math.round(run.time*100),trace:run.trace,points:run.score+(yes&&first?3:0)};
- if(yes&&level<5&&!save.patches.includes(level))save.patches.push(level);
+ a.right=yes;
+ if(school?.gp)a.points=a.stars+6*yes+2*!!run.rocket;
+ if((yes||match?.first?.right)&&(!match||match.first)&&level<5&&!save.patches.includes(level))save.patches.push(level);
  if(dayRace)recordCup(a);
- persist();tone(yes?880:230);if(yes)tone(1175,.24,.1);
+ persist();if(match&&!match.first)tone(550);else{tone(yes?880:230);if(yes)tone(1175,.24,.1)}
  const pass=match&&!match.first;
  let buttons=[['Home',home],['Again',start],['Next world',()=>{level=(level+1)%5;start()},true]];
  if(dayRace)buttons=[['Home',home],['Save card',()=>cupCard(a)],['Try again',start,true]];
- if(match)buttons=pass?[['Pass to player 2',()=>{match.first=a;panel('Player 2',ribbon('P1',a.points+' points to beat')+'<p>Chase the ghost and solve the chart!</p>',[['Start race',start,true]])},true]]:[['See results',()=>podium(match.first,a),true]];
+ if(match)buttons=pass?[['Pass to player 2',()=>{match.first=a;panel('Player 2',ribbon('P1','Answer locked')+'<p>Chase the ghost and solve the chart!</p>',[['Start race',start,true]])},true]]:[['See results',()=>podium(match.first,a),true]];
+ if(pass){panel('Answer locked','<p>Hand the device to player 2. Both results appear after the second race.</p>',buttons);return}
+ if(lab&&!school)buttons=[['Home',home],['Again',start],['New line',()=>{home();dataLab()},true]];
+ if(!match&&!school)buttons.splice(1,0,['Replay',replayLap]);
  if(school)buttons=[];
- const info=evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">Sharing your answer…</p>':'');
+ const info=(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">Sharing your answer…</p>':'');
  panel(yes?'You got it!':'Good race!',info,buttons);
- if(school)sendResult(i,a.stars)
+ if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
 }
 home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
 if(/^#join=[A-Z2-9]{8}$/.test(location.hash))joinPrompt(location.hash.slice(6));

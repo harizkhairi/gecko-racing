@@ -16,6 +16,7 @@ export async function api(request,db,now=Date.now()){
  if(!obj||typeof obj!=='object')return fail('Invalid request.');
  const {action,room,secret,start,stars,round,right}=obj;
  const sql=(q,...args)=>db.prepare(q).bind(...args);
+ if(typeof action==='string'&&action.startsWith('gp'))return prix(sql,obj,now);
  if(action==='create'){
   if(!okLevel(start))return fail('Choose a world.');
   await sql('DELETE FROM races WHERE stop<=?',now-300000).run();
@@ -28,7 +29,7 @@ export async function api(request,db,now=Date.now()){
  if(action==='join'){
   const token=random(32);
   const player=await sql('INSERT INTO races(room,ticket,slot,stop,start) SELECT ?,?,max(slot)+1,max(stop),max(start) FROM races WHERE room=? AND stop>? HAVING count(*) BETWEEN 1 AND 40 RETURNING slot,stop,start',room,await digest(token),room,now).first();
-  if(!player)return fail('Room full, closed or code incorrect.');
+  if(!player)return prix(sql,obj,now);
   return reply({...player,room,secret:token,remaining:Math.ceil((player.stop-now)/1000)})
  }
  if(typeof secret!=='string'||!/^[A-Z2-9]{32}$/.test(secret))return fail('Please rejoin.',403);
@@ -49,4 +50,72 @@ export async function api(request,db,now=Date.now()){
  const {results}=await sql('SELECT slot,answers,stars FROM races WHERE room=? AND slot>0 ORDER BY slot',room).all();
  const topics=Array.from({length:5},(_,i)=>({total:results.filter(x=>x.answers.length>i).length,correct:results.filter(x=>x.answers[i]==='1').length}));
  return reply({topics,joined:results.length,stars:results.reduce((s,r)=>s+r.stars,0),remaining:Math.max(0,Math.ceil((who.stop-now)/1000))})
+}
+
+// Separate, teacher-started three-race sessions. The host sees matched group
+// checks, never the answers to individual before/after assessments.
+async function prix(sql,obj,now){
+ const {room,secret,action,asset,offset,round,stars,right,progress,bits,rocket}=obj;
+ const expired=()=>fail('This Grand Prix has ended.',403);
+ if(action==='gpCreate'){
+  if(!Number.isInteger(asset)||asset<0||asset>5||!Number.isInteger(offset)||offset<0||offset>96)return fail('Choose a course.');
+  await sql('DELETE FROM grandprix WHERE stop<=?',now-300000).run();
+  const code=random(8),token=random(32),stop=now+300000;
+  const r=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset) SELECT ?,?,0,?,?,? WHERE (SELECT count(*) FROM grandprix WHERE slot=0)<200',code,await digest(token),stop,asset,offset).run();
+  if(!r.meta.changes)return fail('Try again later.',429);
+  return reply({gp:true,room:code,secret:token,asset,offset,stop})
+ }
+ if(typeof room!=='string'||!/^[A-Z2-9]{8}$/.test(room))return fail('Check the room code.');
+ if(action==='join'){
+  const token=random(32);
+  const player=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset) SELECT ?,?,max(slot)+1,max(stop),max(asset),max(offset) FROM grandprix WHERE room=? AND stop>? AND launch=0 HAVING count(*) BETWEEN 1 AND 40 RETURNING slot,asset,offset,stop',room,await digest(token),room,now).first();
+  if(!player)return fail('Room full, already racing or code incorrect.');
+  return reply({...player,gp:true,room,secret:token})
+ }
+ if(typeof secret!=='string'||!/^[A-Z2-9]{32}$/.test(secret))return fail('Please rejoin.',403);
+ const key=await digest(secret);
+ const who=await sql('SELECT * FROM grandprix WHERE room=? AND ticket=?',room,key).first();
+ if(!who||who.stop+300000<=now)return expired();
+ const state=r=>({remaining:Math.max(0,r.stop-now),go:r.launch?r.launch-now:null});
+ if(!who.slot){
+  if(action==='gpClose'){await sql('DELETE FROM grandprix WHERE room=?',room).run();return reply({closed:true})}
+  if(action==='gpGo'&&!who.launch){
+   if(who.stop<=now)return expired();
+   const r=await sql("UPDATE grandprix SET launch=?,stop=? WHERE room=? AND launch=0 AND EXISTS(SELECT 1 FROM grandprix WHERE room=? AND length(pre)=3)",now+5000,now+305000,room,room).run();
+   if(!r.meta.changes)return fail('Wait for a racer to finish the warm-up.');
+   return reply({go:5000})
+  }
+  if(!['gpBoard','gpGo'].includes(action))return fail('Racer access only.',403);
+  const {results}=await sql('SELECT slot,position,stars,points,answers,pre,post FROM grandprix WHERE room=? AND slot>0 ORDER BY slot',room).all();
+  const paired=results.filter(r=>r.post.length===3);
+  const counts=(rows,key)=>[0,1,2].map(i=>rows.filter(r=>r[key][i]==='1').length);
+  return reply({...state(who),ready:results.filter(r=>r.pre.length===3).length,
+   paired:paired.length,pre:counts(paired,'pre'),post:counts(paired,'post'),
+   totals:[0,1,2].map(i=>results.filter(r=>r.answers.length>i).length),right:counts(results,'answers'),
+   racers:results.map(r=>({slot:r.slot,ready:!!r.pre,position:r.position,stars:r.stars,points:r.points,round:r.answers.length,done:!!r.post}))})
+ }
+ if(!['gpPre','gpPost','gpWait','gpMove','gpAnswer'].includes(action))return fail('Teacher access only.',403);
+ if(who.stop<=now)return expired();
+ if(action==='gpWait')return reply(state(who));
+ if(action==='gpPre'||action==='gpPost'){
+   if(typeof bits!=='string'||!/^([01]{3})$/.test(bits))return fail('Complete all three checks.');
+   const col=action==='gpPre'?'pre':'post';
+   if(col==='post'&&who.answers.length!==3)return fail('Complete the races first.');
+   await sql("UPDATE grandprix SET "+col+"=? WHERE room=? AND ticket=? AND "+col+"=''",bits,room,key).run();
+   return reply(state(who))
+ }
+ if(!who.launch||who.launch>now||!who.pre)return fail('Wait for the starting flag.');
+ if(!Number.isInteger(round)||round<0||round>2)return fail('Unknown race.');
+ if(action==='gpMove'){
+   if(!Number.isInteger(progress)||progress<0||progress>100)return fail('Invalid distance.');
+   if(round===who.answers.length)await sql('UPDATE grandprix SET position=max(position,?) WHERE room=? AND ticket=? AND length(answers)=?',round*100+progress,room,key,round).run();
+   return reply(state(who))
+ }
+ if(action==='gpAnswer'){
+  if(![0,1].includes(right)||![0,1].includes(rocket)||!Number.isInteger(stars)||stars<0||stars>24)return fail('Invalid result.');
+  if(round>who.answers.length)return fail('Play in order.');
+  if(round===who.answers.length)await sql('UPDATE grandprix SET answers=answers||?,stars=stars+?,points=points+?,position=? WHERE room=? AND ticket=? AND length(answers)=?',String(right),stars,stars+6*right+2*rocket,(round+1)*100,room,key,round).run();
+  return reply(state(who))
+ }
+ return fail('Teacher access only.',403)
 }

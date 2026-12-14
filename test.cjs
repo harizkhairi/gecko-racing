@@ -42,6 +42,7 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  const {DatabaseSync}=require('node:sqlite');
  const db=new DatabaseSync(':memory:');
  db.exec(fs.readFileSync(__dirname+'/0001_rooms.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0002_prix.sql','utf8'));
  const DB={prepare:q=>({bind:(...args)=>{const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}})};
  let time=1000;
  const post=async(action,data={},status=200)=>{
@@ -67,5 +68,37 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM races').get().n,1);
  await post('close',second);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM races').get().n,0);
+ const gp=await post('gpCreate',{asset:2,offset:48});
+ const racer=await post('join',{room:gp.room});
+ assert.equal(racer.gp,true);
+ await post('gpGo',gp,400);
+ await post('gpGo',racer,403);await post('gpBoard',racer,403);
+ await post('gpPost',{...racer,bits:'111'},400);
+ await post('gpPre',{...racer,bits:'100'});
+ await post('gpPre',{...racer,bits:'111'});
+ const mate=await post('join',{room:gp.room});
+ await post('gpPre',{...mate,bits:'000'});
+ assert.equal((await post('gpBoard',gp)).ready,2);
+ for(let i=3;i<=40;i++)assert.equal((await post('join',{room:gp.room})).slot,i);
+ await post('join',{room:gp.room},400);
+ await post('gpGo',gp);
+ await post('join',{room:gp.room},400);
+ await post('gpMove',{...racer,round:0,progress:30},400);
+ time+=5400;
+ for(let round=0;round<3;round++){
+  await post('gpMove',{...racer,round,progress:70});
+  await post('gpMove',{...racer,round,progress:20});
+  assert.equal((await post('gpBoard',gp)).racers[0].position,100*round+70);
+  for(let j=0;j<2;j++)await post('gpAnswer',{...racer,round,stars:24,right:1,rocket:1})
+ }
+ await post('gpPost',{...racer,bits:'110'});
+ const stats=await post('gpBoard',gp);
+ assert.equal(stats.paired,1);assert.deepEqual(stats.pre,[1,0,0]);assert.deepEqual(stats.post,[1,1,0]);
+ assert.equal(stats.racers[0].points,96);assert(!JSON.stringify(stats).includes(racer.secret));
+ await post('gpClose',racer,403);time+=305000;
+ await post('gpWait',mate,403);await post('gpClose',gp);await post('gpBoard',gp,403);
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM grandprix').get().n,0);
+ console.log('Passed shared start, progress, paired checks, duplicate handling, expiry and deletion.');
+
  console.log('Passed classroom capacity, role separation, duplicate handling, time limits, cleanup and deletion.');
 })();

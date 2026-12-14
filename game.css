@@ -175,3 +175,32 @@ dialog[data-art=daily] .banner{display:none}
 dialog[data-art=daily] .chart{max-height:21dvh}
 @media(max-height:460px){#launch{top:74%}#launch span{font-size:12px}#launch button{min-height:35px;height:35px}.recap svg{width:48%}.recap .patch{width:13%}.recap~p{margin:4px 0}.recap~.actions{margin-top:8px}}
 
+
+.pickers{display:flex;gap:12px;text-align:left;margin:10px auto}.pickers label{min-width:0;flex:1;font:14px Heavy}
+.pickers select{width:100%;padding:8px 3px;border:2px solid var(--ink);font:15px Bold;background:#fff;color:var(--ink)}
+#preview .chart{max-height:20vh}
+dialog.grand{width:min(840px,96vw)}dialog.grand.projector{width:min(1120px,96vw)}
+#lobby{display:flex;justify-content:center;align-items:center;gap:28px}#lobby img{image-rendering:pixelated;display:block;margin:auto}
+#gpStatus{background:#10192f;color:#ffe65e;font:clamp(16px,2.6vh,26px) Grid;padding:10px;margin:8px 0}
+#lanes{display:grid;grid-template-columns:repeat(var(--cols,1),1fr);gap:5px 15px}
+.lane{display:grid;align-items:center;grid-template-columns:min(16vw,130px) 1fr 74px;gap:6px;padding:5px 6px;background:#dcebe5;font:clamp(13px,1.6vw,19px) Heavy;text-align:left}
+.lane strong{text-align:right}.lane.done{background:#8befcf}.lane.winner{background:#ffd545}
+.lane>div{margin:0 23px;height:38px;background:linear-gradient(to right,transparent 33%,#8db5ac 33%,#8db5ac calc(33% + 2px),transparent calc(33% + 2px),transparent 66%,#8db5ac 66%,#8db5ac calc(66% + 2px),transparent calc(66% + 2px));border-bottom:3px solid #087265;position:relative}
+.lane>div:after{content:'';position:absolute;right:-5px;width:10px;height:100%;background:repeating-conic-gradient(#10192f 0 25%,#fff 0 50%) 0 0/10px 10px}
+.lane img{width:54px;height:auto;image-rendering:pixelated;position:absolute;bottom:0;left:0;transform:translateX(-59%);transition:left 1.25s linear;z-index:1}
+.dense .lane{font-size:13px;grid-template-columns:86px 1fr 41px;padding:2px}.dense .lane>div{height:23px;margin:0 14px}.dense img{width:32px}
+#growth{font:16px Heavy;margin-top:9px}#growth>div{display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;margin:5px}#growth span{background:#b7edcb;padding:4px 10px}.splitKey{color:#087265;font:14px Grid;margin:6px}
+.grand .actions button{font-size:15px;padding:9px 6px}
+@media(max-width:790px){#lanes{grid-template-columns:1fr}.lane{font-size:13px;grid-template-columns:84px 1fr 46px}.lane>div{height:26px;margin:0 17px}.lane img{width:38px}#lobby{display:block}#lobby img{width:146px;height:auto}#lobby p{margin:5px}.grand .actions{gap:6px}}
+@media(prefers-reduced-motion:reduce){.lane img{transition:none}}
+
+#film{display:block;position:static;width:100%;height:auto;max-height:45vh;background:#fff9de;border:2px solid #10192f}
+#seek{accent-color:#087265;display:block;width:100%;height:32px;cursor:pointer}
+#sample{font:16px Heavy;min-height:24px}
+dialog[data-view="You got it!"] .actions button,dialog[data-view="Good race!"] .actions button{padding:10px;font-size:15px}
+#quiz .graphSource a{color:#115869}
+
+#stages{width:100%;height:auto;max-height:21vh;object-fit:cover;image-rendering:pixelated;border:3px solid #10192f;margin:0 0 8px}
+.lane>div{background:linear-gradient(90deg,#bef0d9 0 32.8%,#8db5ac 32.8% 33.3%,#ffe5bf 33.3% 66.1%,#8db5ac 66.1% 66.66%,#b6e9f4 66.66% 100%)}
+dialog.projector #problem:empty{display:none}
+@media(max-height:480px){#stages{display:none}}

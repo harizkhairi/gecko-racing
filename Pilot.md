@@ -2,6 +2,12 @@
 
 **Can players find a peak on a graph they have never raced?** Allow five minutes for the game and two minutes for a check before and after. A teacher can run this with one device or a class.
 
+### Using the Grand Prix
+
+On a teacher screen choose **Classroom → Grand Prix**, choose the price source and open the lobby. Let players scan the QR and try three warm-up graphs before you start. The five-minute race clock follows the shared countdown. At the finish, have everyone try three fresh charts. Save the recap before deleting the room. Record how many completed both checks, then discuss one graph as a class. Keep the classroom observations anonymous.
+
+The manual comparison below is an alternative for one device or a self-paced lesson.
+
 ### Before playing
 
 Use your school's normal permission process. Keep the record anonymous. Draw a line through these six heights, evenly spaced, and divide it into three equal parts. Use divisions between points 2 and 3, then 4 and 5.
