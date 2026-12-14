@@ -13,8 +13,10 @@ function persist(){try{localStorage.geckoRacing1=JSON.stringify(save)}catch{}}
 function resize(){
  w=innerWidth;h=innerHeight;
  const tall=w/h<1.16;
- canvas.width=tall?210:320;
- canvas.height=tall?Math.min(470,Math.max(210,Math.round(210*h/w))):Math.max(158,Math.min(274,Math.round(320*h/w)));
+ viewW=tall?240:368;
+ viewH=tall?cap(R(240*h/w),240,536):cap(R(368*h/w),181,316);
+ canvas.width=viewW*2;canvas.height=viewH*2;
+ ctx.setTransform(2,0,0,2,0,0);
  ctx.imageSmoothingEnabled=false;
  document.body.classList.toggle('tall',tall);
 }

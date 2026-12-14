@@ -253,14 +253,14 @@ function driftingDetails(n,t,offset,y){
  const old=c;c=airCtx;c.clearRect(0,0,320,180);landmarks(n,t);
  c.save();c.globalCompositeOperation='source-atop';c.fillStyle=air[n];c.globalAlpha=strength[n];c.fillRect(0,0,320,180);c.restore();c=old;
  let start=-mod(offset,320);
- for(let x=start;x<canvas.width;x+=320){
+ for(let x=start;x<viewW;x+=320){
   if(mod(x+offset,640)===0)blit(airLayer,x,y);
   else{c.save();c.translate(x+320,y);c.scale(-1,1);blit(airLayer,0,0);c.restore()}
  }
 }
 
 function scenery(n,d,t,y=0,hide=0){
- const {far,near}=backdrop(n),W=canvas.width,H=canvas.height;
+ const {far,near}=backdrop(n),W=viewW,H=viewH;
  if(reduced)t=0;
  if(y>0){
   c.drawImage(far,0,0,W,1,0,0,W,y);
@@ -281,7 +281,7 @@ function scenery(n,d,t,y=0,hide=0){
   const intensity=course.intensity[cap(F((run.x-course.start)/170),0,47)];
   c.globalAlpha=.52;
   for(let i=0;i<Math.min(28,8+intensity*15);i++){
-   let x=mod(i*117-t*9-d*.11,340)-8,py=mod(i*31+t*(n===2?9:-12),85)+35+y;
+   let x=mod(i*117-t*9-d*.11,W+20)-8,py=mod(i*31+t*(n===2?9:-12),85)+35+y;
    if(n===1)box(x,py,1,2,47);else if(n===2)box(x,py,2,2,55);
    else if(n===3&&py>86+y){px(x,py,7);px(x+1,py+1,7)}
    else if(n>=4&&i%5===2)px(x,py,55)
@@ -307,28 +307,53 @@ function gulls(t,x,y){
   line(a-3,tip,a,b,17);line(a,b,a+3,tip,17)
  }
 }
-function title(){
- const t=reduced?0:clock,W=canvas.width,H=canvas.height,tall=W===210;
- const y=R(H*(tall?.574:.745)),dy=y-135;
- box(0,0,W,H,10);box(0,y,W,H-y,1);
- c.save();c.translate(tall?-55:0,dy);blit(sky,0,0);
- blit(clouds[0],mod(14-t*2,425)-42,48);blit(clouds[2],mod(180-t,440)-30,58);
- blit(isles[0],-21,51);blit(isles[1],150,51);seaGlints(t,97,320);boat(112+R(11*sin(t*.32)),105,t);blit(bank,0,110);
- gulls(t,mod(185+t*6,365)-28,40);
- breeze(trees[0],tall?9:-36,4,t);breeze(trees[1],tall?201:256,15,t+1.4);
- road(0,x=>135+R(4*sin((x-12)/47)));c.restore();
- const scale=tall?cap(F((H-150)/52)*.25+1,1,2):2,x=tall?105+R(scale*5):255;
- // Preserve a gap between logo, trailing cloth and start button even on short screens.
- const lw=tall?Math.min(157,R((H*.44-scale*40-18)*157/72)):Math.min(157,R(H*.89));
- const lh=R(lw*72/157),logoY=tall?R(H*.134):R(H*.365-lh/2);
- c.drawImage(logo,R((tall?105:104)-lw/2),logoY,lw,lh);
- oval(x,y-1,scale*20,2,41);
- gecko(x,y-5+R(2*sin(t*3)),t,scale);
- for(let i=0;i<4;i++){const u=mod(t*1.35+i/4,1);ball(x-scale*22-R(22*u),y-9-R(7*u),1+R(u*3),u>.55?39:7)}
+// One repeating ribbon of hills drives the ground, suspension and contact patches.
+function homeHill(x){
+ const a=x*Math.PI/192;
+ return 6.5*sin(a)+2.25*sin(2*a+.6)+1.4*sin(3*a-1.1)
 }
+function title(){
+ const t=reduced?0:clock,W=viewW,H=viewH,tall=W===240;
+ const ground=R(H*(tall?.554:.712)),speed=65,d=R(speed*t),skyY=ground-137;
+ box(0,0,W,H,10);
+ c.save();c.translate(0,skyY);
+ const skyX=tall?-87:20;
+ c.drawImage(sky,0,0,1,180,0,0,W,180);
+ blit(sky,skyX,0);
+ // Distant clouds and headlands drift more slowly than the shoreline.
+ for(let i=0;i<4;i++)blit(clouds[i],mod(83+131*i-t*(3+i),550)-100,31+mod(13*i,31));
+ for(let j=0;j<4;j++)blit(isles[j%2],mod(167*j-t*6+64,668)-130,51);
+ seaGlints(t,97,W);boat(mod(159-t*8,W+58)-26,104,t);
+ gulls(t,mod(209+t*8,W+58)-32,37);
+ c.save();c.globalAlpha=.84;
+ for(let i=0;i<4;i++){
+  const u=mod(i*293+87-t*30,1172)-108;
+  if(u>-108&&u<W)breeze(trees[i%2],R(u),i%2?19:16,t+1.4*i)
+ }
+ c.restore();
+ const scrub=mod(R(t*18),384);
+ blit(bank,-scrub,110);blit(bank,384-scrub,110);
+ c.restore();
+ const scale=tall?cap(F((H-165)/57)*.25+1,1,2):2;
+ const x=tall?W/2+R(scale*5):R(W*.768),rise=tall?Math.min(1,H/400):1;
+ const lane=p=>ground+rise*homeHill(p);
+ road(d,p=>R(lane(p)));
+ const lw=tall?Math.min(165,R((H*.416-scale*40-20)*169/78)):169;
+ const lh=R(lw*78/169),logoY=tall?R(.137*H):R(.371*H-lh/2);
+ c.drawImage(logo,R((tall?W/2:W*.325)-lw/2),logoY,lw,lh);
+ const l=lane(x+d-13*scale),r=lane(x+d+13*scale),pitch=Math.atan2(r-l,26*scale);
+ const base=(l+r)/2+.63*scale;
+ for(let j=-19;j<=19;j++)box(x+j*scale,lane(x+d+j*scale),scale,1,41);
+ for(let i=0;i<4;i++){
+  const u=mod(t*1.25+i/4,1),px=x-scale*(20+17*u);
+  ball(px,lane(px+d)-4-10*u,R((3-2*u)*scale*.68),u>.58?39:7)
+ }
+ gecko(x,base,t,scale,pitch,false,0,false,false,false,save.skin,save.kit,save.hat,d/(6.5*scale))
+}
+
 function drawMap(){
- const W=canvas.width,H=canvas.height,t=reduced?0:performance.now()/1000,tall=W===210;
- bands(0,10,21,11,38,12,52,13,55,20,64,19,142,18,165,17);if(H>180)box(0,180,W,H-180,17);
+ const W=viewW,H=viewH,t=reduced?0:performance.now()/1000,tall=W===240;
+ box(0,0,W,H,17);bands(0,10,21,11,38,12,52,13,55,20,64,19,142,18,165,17);
  blit(clouds[1],R(mod(t*3+70,W+60))-53,23);
  blit(clouds[3],R(mod(t*2+W-13,W+65))-57,20);
  gulls(t,mod(t*6+W*.58,W+42)-30,49);
@@ -389,7 +414,7 @@ function obstacle(n,x,ground,time,seed){
 }
 
 function race(){
- const W=canvas.width,H=canvas.height,n=level,k=course,a=run,t=reduced?0:clock;
+ const W=viewW,H=viewH,n=level,k=course,a=run,t=reduced?0:clock;
  const {z,pos,off,cam,gy,gx,lineY}=camera();
  scenery(n,off,t,lineY-122);
  if(n===0)road(off,x=>gy(x/z));else earth(n,x=>gy((x+off)/z),off);
@@ -401,7 +426,7 @@ function race(){
  if(!k.found){let x=gx(k.gem),y=gy(k.gem)-R(z*170);blit(gemIcon,x-8,y-7);if(sin(t*6)>.2)gleam(x+7,y-6,7,1)}
  if(gx(k.finish)<W+30){let x=gx(k.finish),y=gy(k.finish);box(x,y-66,3,66,0);box(x+1,y-66,1,66,7);flag(x+3,y-65);ball(x+1,y-67,2,46)}
  const car=(x,height,skin,isGhost)=>{
- let left=gy(x-13/z),right=gy(x+13/z),base=R((left+right)/2-height*z),X=gx(x),v=isGhost?0:a.vy;
+ let left=gy(x-13/z),right=gy(x+13/z),base=R((left+right)/2-height*z+.5),X=gx(x),v=isGhost?0:a.vy;
  if(!isGhost){oval(X,gy(x)+1,height>25?10:18,1,0);
  if(a.boost&&!a.slow)for(let i=0;i<3;i++)box(X-47+R(sin(19*t+i)*4),base-15+4*i,21,2,i===1?7:61)}
  // Composite the translucent ghost separately so its colours never affect the racer.
@@ -410,37 +435,38 @@ function race(){
  const ref=ghost||match?.first,record=ref?.trace[Math.max(0,F(a.time*30))];
  if(record&&Math.abs(record[0]-a.x)+Math.abs(record[1]-a.z)>25){
   c.save();c.globalAlpha=.43;car(record[0],record[1],(save.skin+1)%6,true);c.restore();
-  if(Math.abs(record[0]-a.x)>175)outlined(ghost?'BEST':'P1',gx(record[0]),gy(record[0])-R(record[1]*z)-50,7)
+  if(gx(record[0])>0&&gx(record[0])<W&&Math.abs(record[0]-a.x)>175)caption(ghost?'BEST':'P1',gx(record[0]),gy(record[0])-R(record[1]*z)-50,7)
  }
  car(a.x,a.z,match&&!match.first?(save.skin+1)%6:save.skin,false);
  for(const b of a.bits){const size=b.life>.22?2:1;box(gx(b.x),R(b.y*z)+cam,size,size,b.color===sun?46:b.color==='#ff64d1'?59:7)}
  hud();
- if(a.time<.48)outlined(a.time<0?Math.ceil(-a.time/.6):'GO!',W/2,Math.max(lineY-65,W===210?83:42),46,2,1);
- else if(a.time<3)outlined('TAP TO JUMP!',W/2,Math.max(lineY-68,W===210?83:42),7);
- else if(a.slow>.32)outlined('OOPS!',W/2,Math.max(lineY-72,W===210?83:42),7);
- else if(a.boost>.38)outlined('BOOST!',W/2,Math.max(lineY-72,W===210?83:42),46)
+ if(a.time<.48)caption(a.time<0?Math.ceil(-a.time/.6):'GO!',W/2,Math.max(lineY-65,W===240?83:42),46,2);
+ else if(a.time<3)caption('TAP TO JUMP!',W/2,Math.max(lineY-68,W===240?83:42),7);
+ else if(a.slow>.32)caption('OOPS!',W/2,Math.max(lineY-72,W===240?83:42),7);
+ else if(a.boost>.38)caption('BOOST!',W/2,Math.max(lineY-72,W===240?83:42),46)
 }
 function camera(){
- const W=canvas.width,H=canvas.height,k=course;
- const z=.28,pos=W===210?52:78,off=R(run.x*z)-pos;
- const mid=465-k.rise/2,lineY=R(H*(W===210?.595:.69)),cam=R(lineY-z*(mid+(k.ground(run.x)-mid)*.58));
+ const W=viewW,H=viewH,k=course;
+ const z=.28,pos=W===240?57:84,off=R(run.x*z)-pos;
+ const mid=465-k.rise/2,lineY=R(H*(W===240?.595:.69)),cam=R(lineY-z*(mid+(k.ground(run.x)-mid)*.58));
  return {z,pos,off,cam,gy:x=>R(k.ground(x)*z)+cam,gx:x=>R(x*z)-off,lineY}
 }
 function hud(){
- const W=canvas.width,compact=W===210,x=W/2-64,y=compact?R(canvas.height*.025+34):5,k=course;
- tileFrame(5,5,58,17,7);blit(cutie,8,6);text(String(run.score).padStart(2,'0')+'/24',42,10);
- if(k.found)blit(gemIcon,68,7);
+ const W=viewW,compact=W===240,x=W/2-64,y=compact?R(viewH*.025+33):9,k=course;
+ const edge=compact?10:12;
+ tileFrame(edge,9,55,17,7);blit(cutie,edge+3,10);text(String(run.score).padStart(2,'0')+'/24',edge+36,14);
+ if(k.found)blit(gemIcon,edge+60,11);
  tileFrame(x-3,y,134,17,7);let fraction=cap((run.x-k.start)/(k.end-k.start),0,1);
  const py=u=>R(y+13-(465-k.ground(k.start+u*(k.end-k.start)))*10/k.rise);
  for(let i=1;i<=122;i++)line(x+i,py((i-1)/122),x+i+1,py(i/122),i/122<=fraction?26:5);
  ball(x+1+fraction*122,py(fraction),3,0);ball(x+1+fraction*122,py(fraction),2,46);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(x+123+i*2,y+1+j*2,2,2,(i+j)%2?1:55);
  const tag=school?school.nick:match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
- outlined(tag.toUpperCase(),W/2,y+21,7)
+ caption(tag.toUpperCase(),W/2,y+23,7)
 }
 
 function revealFrame(now){
- const W=canvas.width,H=canvas.height,k=course,q=chartState;
+ const W=viewW,H=viewH,k=course,q=chartState;
  const u=phase==='quiz'||reduced?1:cap((now-fadeAt)/2300,0,1);
  const {pos,z,off,cam,gy,lineY}=camera();
  if(u<.35){
@@ -474,7 +500,7 @@ function revealFrame(now){
   if(u<1)gecko(x,y,clock,1,0,false,0,false,false,u>.7);
   else{ball(left,yy(values[0]),2,0);ball(left,yy(values[0]),1,46);ball(right,y,2,26)}
  }
- if(u>=.42&&u<1)outlined('48 HOURS OF REAL DATA',W/2,H*.2,7);
+ if(u>=.42&&u<1)caption('48 HOURS OF REAL DATA',W/2,H*.15,7);
  if(u===1&&phase==='reveal')showQuiz(q)
 }
 const stickers=new Map();
@@ -508,7 +534,7 @@ function decorate(title){
    box(0,0,220,64,35);poly(8,123,0,220,0,220,64,96,64);line(122,0,94,64,7,3);
    gecko(48,53,t,1,0,false,0,false,false,false,(save.skin+1)%6);
    c.save();c.translate(169,0);c.scale(-1,1);gecko(0,53,t+.42);c.restore();
-   if(!save.kit)c.drawImage(riderBuff,33,32,11,11,164,37,11,11);
+   if(!save.kit)c.drawImage(fineRider,66,64,22,22,164,37,11,11);
    ball(110,32,18,0);text('VS',110,25,46,2,'center',1)
   }else if(style==='school'){
    box(0,0,220,64,25);gecko(49,55,t,1,0,false,0,false,false,true);

@@ -9,7 +9,7 @@ const ink=`
 34233a 593142 82433f b4593e d88048 f4a94b ffd545 fff68c
 152f3b 225554 368276 50a689 8dc399 f7d195 ffedb1 fffff9
 47204d 883364 d74482 ff77a4 00d5e7 6dfff4 95c3d8 dcebe5`.trim().split(/\s+/).map(x=>'#'+x);
-let c=ctx;
+let c=ctx,viewW=368,viewH=207;
 const R=Math.round,F=Math.floor,abs=Math.abs,sin=Math.sin,cos=Math.cos,cap=(n,l,h)=>Math.max(l,Math.min(h,n)),mod=(n,k)=>((n%k)+k)%k;
 function box(x,y,w,h,n){if(w<=0||h<=0)return;c.fillStyle=ink[n];c.fillRect(R(x),R(y),R(w),R(h))}
 function px(x,y,n){box(x,y,1,1,n)}
@@ -33,23 +33,41 @@ function text(t,x,y,n=0,s=1,align='center',bold=0){
  t=String(t);let w=(t.length*6-1)*s+bold;x=R(x-(align==='center'?w/2:align==='right'?w:0));
  for(let ch of t){let data=alphabet[ch];if(data)for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(data[i]&(16>>j))box(x+j*s,y+i*s,s+bold,s,n);x+=6*s}
 }
-function outlined(t,x,y,col=7,s=1,b=0){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[0,2]])text(t,x+dx,y+dy,0,s,'center',b);text(t,x,y,col,s,'center',b)}
+function caption(value,x,y,col=7,s=1){
+ const t=String(value),w=(t.length*6-1)*s+12,h=7*s+8;
+ x=cap(R(x),R(w/2)+3,viewW-R(w/2)-3);y=R(y);
+ stepped(R(x-w/2),y-4,w,h,0,2);text(t,x,y,col,s)
+}
 function flag(x,y,flip=1){
  for(let i=0;i<7;i++)for(let j=0;j<5;j++){let col=(i+j)%2?7:1;box(x+flip*i*3,y+j*3+R(1.7*sin(i*.95)),3,3,col)}
 }
-const logo=sprite(157,72,()=>{
- function word(t,x,y,s,h,l,shadow){
- const pixels=[];
- for(const ch of t){alphabet[ch].forEach((v,i)=>{for(let j=0;j<5;j++)if(v&(16>>j))for(let u=0;u<s+1;u++)pixels.push([x+j*s+F((7*s-i*s-u)*.22),y+i*s+u,i*s+u])});x+=s*6+1}
- for(const [dx,dy,r,col] of [[-2,4,3,1],[0,0,2,0],[0,1,1,0]])for(const [x,y] of pixels)box(x+dx-r,y+dy-r,s+2+2*r,1+2*r,col);
- for(const [x,y,i] of pixels)box(x,y,s+2,1,i===0?55:i<h?l:i<7*s-3?shadow:shadow-1)
+// Slanted enamel title sign. The letters share a single navy field.
+const logo=sprite(169,78,()=>{
+ flag(21,14,-1);flag(147,14);
+ for(let j=0;j<68;j++){
+  const dx=F((67-j)*.19),trim=Math.max(0,4-Math.min(j,67-j));
+  box(10+dx+trim,j,136-2*trim,1,j>63?1:0)
  }
- flag(20,12,-1);flag(134,12);
- word('GECKO',13,3,4,13,30,29);
- word('RACING',21,34,3,10,7,47);
- for(let j=0;j<13;j++){let trim=6-abs(6-j);box(18+trim,59+j,121-2*trim,1,0);if(j&&j<12)box(20+trim,59+j,117-2*trim,1,j>9?34:35)}
- text('WORLD TOUR',79,62,7)
+ function word(t,x,y,s,lit,base,shade){
+  for(const ch of t){
+   alphabet[ch].forEach((v,i)=>{
+    for(let j=0;j<5;j++)if(v&(16>>j))for(let u=0;u<s;u++){
+     const k=i*s+u;
+     box(x+j*s+F((7*s-k)*.21),y+k,s+1,1,k===0?55:k<3*s?lit:k<6*s?base:shade)
+    }
+   });
+   x+=s*6+1
+  }
+ }
+ word('GECKO',24,5,4,30,29,28);
+ word('RACING',25,38,3,7,47,46);
+ for(let j=0;j<15;j++){
+  let trim=6-abs(7-j);
+  box(22+trim,63+j,123-2*trim,1,j>=13?34:35)
+ }
+ text('WORLD TOUR',84,66,7)
 });
+
 
 
 const dyes=[[33,34,35,36,37],[16,8,10,60,61],[56,57,58,59,39],[42,44,45,46,47],[24,26,27,28,30],[57,58,59,37,39]];
@@ -104,14 +122,11 @@ const shell=bitmap([
 '...#ssssssEEEEEEEEEEEEEEEEEEEEEEE##ssssssssss#.',
 '....##############################.##########..'
 ],{'#':0,r:35,o:37,w:55,R:34,E:33,s:4,y:46});
-const rubber=bitmap([
-'....#####....','..##bbbbb##..','.#bbccbbbb##.','.#bc#####bb#.','#bb#yyyyy#bb#','#bb#ywwwy#bb#','#bb#yw#wy#bb#','#ab#ywwwy#ba#','#ab#yyyyy#ba#','.#ab#####ba#.','.##abbbbba##.','..##aaaaa##..','....#####....'
-],{'#':0,a:1,b:2,c:4,y:45,w:47});
 const cutie=bitmap([
 '.......##.......','......#yy#......','......#wy#......','.....#wwyy#.....','#####wwyyyy#####','#wwwwyyyyyyyyyo#','.#wyyyyyyyyyyo#.','..#yyyyyyyyyo#..','...#yyyyyyyo#...','...#yyyyyyyo#...','..#yyyyyyyyoo#..','..#yyyo##yyoo#..','..#yo##..##yo#..','..###......###..'
 ],{'#':0,w:55,y:46,o:44});
 const gemIcon=bitmap(['...###########...','..#wppppppphhh#..','.#wwqhppppphhhq#.','#wwqhhpppppphhqq#','#################','.#qqhhppppphhqq#.','..#qqhhppphhqq#..','...#qqhhphhqq#...','....#qqhphqq#....','.....#qqhqq#.....','......#qhq#......','.......#q#.......','........#........'],{'#':0,w:55,p:59,h:58,q:57});
-function wheel(x,y,t){blit(rubber,x-6,y-6);for(let i=0;i<3;i++){const v=2.0944*i+t;px(x+cos(v)*2,y+sin(v)*2,42)}}
+
 // Leave 14 columns behind the kart for the free edge of the cape.
 // The neck stays fixed. The travelling fold grows toward the pointed hem.
 function cape(t,dy,fast){
@@ -142,8 +157,87 @@ function cape(t,dy,fast){
  }
 }
 const riderBuff=sprite(62,48,()=>{}),bike=riderBuff.getContext("2d",{willReadFrequently:true});
-const rot=sprite(96,72,()=>{}),rr=rot.getContext("2d"),pixels=rr.createImageData(96,72);
-function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat){
+// Two art pixels per terrain pixel. Details share the existing paint ramps.
+const fineRider=sprite(124,96,()=>{}),fine=fineRider.getContext('2d');
+function rim(x,y,t){
+ ball(x,y,12,0);ball(x,y,11,1);ball(x,y,10,2);
+ for(let j=0;j<10;j++){
+  const u=t+j*Math.PI/5;
+  line(x+10*cos(u),y+10*sin(u),x+11*cos(u+.12),y+11*sin(u+.12),sin(u)<-.5?4:1)
+ }
+ line(x-8,y-6,x-4,y-10,4);box(x-4,y-10,5,1,5);
+ ball(x,y,8,0);ball(x,y,7,44);ball(x,y-1,6,46);ball(x,y,5,42);ball(x,y,4,1);
+ for(let j=0;j<5;j++){
+  const u=t+j*Math.PI*.4;
+  line(x,y,x+5*cos(u),y+5*sin(u),45,2);px(x+5*cos(u),y+5*sin(u),47)
+ }
+ ball(x,y,3,0);ball(x,y,2,45);box(x-1,y-1,2,2,7);px(x+1,y+1,42)
+}
+function finishRider(t,hy,dy,kit,hat,wheelAngle,open,jump){
+ c.save();c.translate(0,2*hy);
+ // Cap seams, the peak's stitched lip and an enamel ear badge.
+ if(hat!==2){
+  box(41,1,11,1,36);line(42,3,37,5,37);line(37,5,33,10,37);
+  line(49,3,54,7,34);line(54,7,56,11,34);
+  box(61,7,2,3,4);box(65,10,2,2,4);box(61,6,2,1,55);
+  box(45,5,3,1,55);box(42,6,3,1,55)
+ }
+ if(hat!==1){
+  box(49,14,15,1,36);box(58,15,19,1,35);
+  box(69,15,9,1,37);box(79,16,3,1,36);box(61,17,20,1,33)
+ }
+ ball(33,23,6,0);ball(33,23,5,44);ball(33,22,4,46);
+ box(31,21,5,1,47);box(31,22,5,1,47);line(35,22,32,25,42);px(30,20,55);
+ if(open){
+  const v=jump<0?26:24;
+  ball(54,v,6,0);ball(54,v,5,25);ball(55,v-1,5,0);
+  box(50,v-4,4,4,55);box(54,v-3,1,2,55);box(56,v+2,2,2,20);px(52,v+4,21)
+ }
+ // Sunlit snout, two freckles, cheek and the underside of the jaw.
+ box(65,22,7,1,30);box(72,24,5,1,30);
+ box(66,26,2,2,28);px(69,28,28);box(63,29,2,1,28);
+ box(68,31,8,1,30);box(78,25,2,1,31);
+ box(47,32,6,1,30);box(44,33,3,2,37);box(48,34,2,1,36);
+ box(56,38,8,1,7);box(62,39,6,1,30);
+ c.restore();
+ // Fold at the neck and the driver's glove.
+ box(32,39,6,3,33);box(33,39,5,2,35);box(33,39,3,1,37);
+ line(46,44,56,49,26,3);line(47,44,56,48,29,2);
+ box(57,45,8,5,0);box(58,45,5,3,7);box(59,44,2,1,55);box(62,45,1,3,6);
+ c.save();c.translate(0,2*dy);
+ // Rear wing, vents and lower sill.
+ box(2,45,19,2,0);box(4,46,15,2,35);box(5,46,10,1,7);
+ box(5,48,15,2,33);box(9,50,5,5,1);box(10,50,2,3,4);
+ box(26,51,43,1,37);box(27,52,20,1,36);box(34,65,28,4,33);
+ box(34,65,28,1,37);box(35,68,27,1,4);
+ for(let i=0;i<3;i++){
+  line(36+i*3,55,34+i*3,59,33);line(37+i*3,55,35+i*3,59,37)
+ }
+ if(!kit){
+  box(79,52,8,2,37);box(85,55,3,2,47);box(87,58,4,2,7);
+  box(6,56,6,4,33);box(6,56,5,1,36);
+  box(4,61,11,5,1);box(4,61,10,1,5);box(4,64,7,1,4);box(5,62,3,2,0)
+ }
+ // No. 7 roundel.
+ ball(48,59,11,0);ball(48,59,9,6);ball(48,58,8,7);
+ box(44,53,10,3,0);line(52,55,46,64,0,2);line(51,55,45,63,0);
+ box(56,56,1,4,55);
+ c.restore();
+ if(!kit){
+  rim(22,66,wheelAngle);rim(74,66,wheelAngle);
+  for(let x of [22,74]){
+   box(x-5,51+dy,10,1,37);box(x-6,52+dy,12,1,35);
+   box(x-4,52+dy,5,1,7)
+  }
+ }else if(kit===1){
+  line(24,72,77,71,61);box(28,74,37,1,20);box(74,69,9,1,7)
+ }else{
+  box(14,64,13,1,6);box(15,69,11,1,1);box(37,71,24,1,7);
+  ball(77,60,4,60);ball(78,59,2,55)
+ }
+}
+
+function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat,wheelAngle=t*17){
  const old=c;c=bike;c.clearRect(0,0,62,48);c.save();c.translate(14,8);
  const shift=R(sin(t*13)),dy=jump?1:shift===1?1:0;
  cape(t,dy,boost);
@@ -164,21 +258,21 @@ function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,w
  oval(24,29+dy,5,5,0);oval(24,29+dy,4,4,7);box(22,26+dy,5,1,0);line(26,27+dy,23,32+dy,0,1);line(25,27+dy,22,32+dy,0,1);
  if(kit===1){c.clearRect(0,31,48,9);poly(0,1,29,11,33,37,33,47,28,42,37,12,39,4,35);poly(60,3,31,11,34,36,34,45,31,40,36,12,37);box(13,35,23,1,7)}
  else if(kit===2){poly(0,1,20,15,28,8,37,1,38,5,29);poly(46,2,22,12,28,7,35,3,36,6,29);box(7,31,8,6,0);box(7,32,7,3,4);box(16,35,21,2,60);box(18,37,16,1,0);ball(38,30,4,0);ball(38,30,3,61)}
- else for(let u of [11,37])wheel(u,33,t*17);
  c.restore();
- if(skin){let image=c.getImageData(0,0,62,48),pixels=new Uint32Array(image.data.buffer),map=paintMaps[skin];for(let i=0;i<pixels.length;i++)pixels[i]=map.get(pixels[i])??pixels[i];c.putImageData(image,0,0)}
- c=old;
- angle=R(cap(angle,-.62,.62)*32)/32;
- if(!angle)blit(riderBuff,x-38*sz,base-48*sz,sz);
- else {
-  const src=new Uint32Array(bike.getImageData(0,0,62,48).data.buffer),out=new Uint32Array(pixels.data.buffer),co=cos(angle),si=sin(angle);
-  out.fill(0);
-  for(let j=0;j<72;j++)for(let i=0;i<96;i++){
-   const X=R(38+co*(i-48)+si*(j-48)),Y=R(41+co*(j-48)-si*(i-48));
-   if(X>=0&&X<62&&Y>=0&&Y<48)out[j*96+i]=src[Y*62+X]
-  }
-  rr.putImageData(pixels,0,0);blit(rot,x-48*sz,base-55*sz,sz)
+ c=fine;c.clearRect(0,0,124,96);c.drawImage(riderBuff,0,0,124,96);
+ c.save();c.translate(28,16);
+ finishRider(t,hy,dy,kit,hat,wheelAngle,!hit&&!win&&!boost&&!(mod(t,3.8)>3.65&&!jump),jump);
+ c.restore();
+ if(skin){
+  const img=c.getImageData(0,0,124,96),values=new Uint32Array(img.data.buffer),map=paintMaps[skin];
+  for(let i=0;i<values.length;i++)values[i]=map.get(values[i])??values[i];
+  c.putImageData(img,0,0)
  }
+ c=old;c.save();
+ c.translate(R(x*2)/2,R((base-7*sz)*2)/2);
+ c.rotate(R(cap(angle,-.62,.62)*96)/96);
+ c.drawImage(fineRider,-38*sz,-41*sz,62*sz,48*sz);
+ c.restore();
 }
 function crab(x,y,t){
  x=R(x);y=R(y);let bob=R(sin(6*t));
@@ -297,8 +391,8 @@ const soil=sprite(384,104,()=>{
  }
 });
 function road(offset,gy){
- for(let i=0;i<320;i++){
- let x=i+offset,y=gy(x);if(canvas.height>y+104)box(i,y+104,1,canvas.height-y-104,1);
+ for(let i=0;i<viewW;i++){
+ let x=i+offset,y=gy(x);if(viewH>y+104)box(i,y+104,1,viewH-y-104,1);
  c.drawImage(soil,mod(x,384),0,1,104,i,y+3,1,104);
  box(i,y-1,1,1,25);box(i,y,1,3,54);px(i,y,7);
  if(mod(x,16)<3)px(i,y+2,45)
@@ -314,7 +408,7 @@ function poly(n,...points){
  cut.sort((a,b)=>a-b);for(let i=0;i<cut.length;i+=2)box(R(cut[i]),y,R(cut[i+1])-R(cut[i])+1,1,n)
  }
 }
-function bands(...colors){for(let i=0;i<colors.length;i+=2)box(0,colors[i],320,180-colors[i],colors[i+1])}
+function bands(...colors){for(let i=0;i<colors.length;i+=2)box(0,colors[i],c===ctx?viewW:320,180-colors[i],colors[i+1])}
 function gleam(x,y,n=55,r=2){box(x-r,y,2*r+1,1,n);box(x,y-r-1,1,2*r+3,n)}
 function dots(x,y,X,Y,d,col){for(let i=0;i<=d;i++)box(x+(X-x)*i/d,y+(Y-y)*i/d,2,2,col)}
 function ball(x,y,r,n){oval(x,y,r,r,n)}
@@ -338,16 +432,16 @@ const enemies=[null,flame,penguin,jelly,saucer,saucer];
 
 function earth(n,ground,offset){
  let [rim,lip,base,shade,dark,detail]=[[7,28,42,41,40,43],[47,36,33,32,40,34],[55,63,62,8,16,11],[7,21,18,17,16,19],[59,58,56,2,1,57],[61,20,25,1,0,26]][n];
- for(let x=0;x<320;x++){
+ for(let x=0;x<viewW;x++){
   let g=ground(x),p=x+offset,v=F((p+5)/15),k=F(p/7);
-  box(x,g,1,canvas.height-g,dark);box(x,g,1,22+F(rand(v)*10)+R(4*sin(p*.09)),shade);
+  box(x,g,1,viewH-g,dark);box(x,g,1,22+F(rand(v)*10)+R(4*sin(p*.09)),shade);
   box(x,g,1,10+F(rand(k)*8),base);box(x,g,1,4+F(rand(k+20)*4),lip);
   box(x,g-1,1,2,rim);px(x,g+1,n===4?7:rim);
   if(n===2&&mod(p,13)<3)box(x,g+4,1,10-mod(p,13)*3,63);
   if(n>=4&&mod(p,13)<7)box(x,g+4,1,1,0);
  }
  for(let i=0;i<33;i++){
- let x=mod(R(rand(i*3+n)*354)-offset,354)-17,y=Math.max(ground(x),ground(x+12))+10+rand(7*i)*31;
+ let x=mod(R(rand(i*3+n)*408)-offset,408)-17,y=Math.max(ground(x),ground(x+12))+10+rand(7*i)*31;
  if(n<4){stripe(x,y,3+R(rand(i)*5),3,i%2?shade:dark);box(x+1,y-1,2,1,i%2?detail:base)}
  else {line(x,y,x+6,y,shade);line(x+6,y,x+12,y-6,shade);px(x+12,y-6,detail)}
  }

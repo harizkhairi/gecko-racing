@@ -8,7 +8,7 @@
 
 ## Pixel edition
 
-The kart, animals, terrain, map and the Grid lettering are original pixel art. During races, each course uses two cached scenery layers. Their colours move toward a local sky tone by 39–42% for distant features and 30–33% for closer features. The racer, track, pickups, hazards and controls keep their full colours. Title art retains its original contrast. The cape flutters from a fixed point at the neck. Each landscape has moving landmarks and each obstacle has an idle animation. The collision points stay fixed. Pause freezes the scene, and reduced motion disables the decorative loops. Run `node test.cjs` to check the course rules and classroom logic.
+The kart, animals, terrain, map and the Grid lettering are original pixel art. During races, each course uses two cached scenery layers. Their colours move toward a local sky tone by 39–42% for distant features and 30–33% for closer features. The racer, track, pickups, hazards and controls keep their full colours. Title art retains its original contrast. The home screen scrolls under Gecko. Sampling the road under both wheels keeps the kart aligned with the hills. The race camera shows 15% more track in landscape. Text sits on solid backgrounds. The driver and kart are drawn at twice the terrain resolution. The cape flutters from a fixed point at the neck. Each landscape has moving landmarks and each obstacle has an idle animation. The collision points stay fixed. Pause freezes the scene, and reduced motion disables the decorative loops. Run `node test.cjs` to check the course rules and classroom logic.
 
 ## Try it in 40 seconds
 
