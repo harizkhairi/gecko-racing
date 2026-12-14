@@ -26,3 +26,11 @@ for(let i=0;i<3;i++){
   }
 }
 console.log('OK: hourly alignment, incomplete data rejection, 3 playable courses, peaks, boosts and directions.');
+
+for(let offset=0;offset<=96;offset++)for(let level=0;level<3;level++){
+  const c=makeCourse(rows,level,offset);
+  assert.deepEqual(c.data,rows.slice(offset,offset+48));
+  assert.equal(c.data[c.peak][1],c.high);
+  assert(c.stars.length===24&&c.pads.length===4&&c.barriers.length===6)
+}
+console.log('All 97 daily routes passed on each island.');

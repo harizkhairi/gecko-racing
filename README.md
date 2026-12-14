@@ -6,6 +6,12 @@ Can you learn to read a graph by racing on it? A minute-long classroom activity 
 
 ![Gecko Racing on Palm Bay](intro.png)
 
+## Pass the screen
+
+Choose **Class cup** to race on one device. Player 1 drives and answers the peak question. Player 2 chases a translucent recording of the first run. Each star earns a point. Spot the peak for three more. The faster time breaks a tie. The recording stays in memory for the round. No names or accounts.
+
+**Daily cup** picks 48 consecutive hours from the saved week, shifting the start by 37 hours each UTC day across 97 possible windows. It records the best score for the day on the device. The hills come from the saved week even if you refreshed the solo tracks. Races use a fixed 120 Hz simulation. Class ghosts record 30 positions a second.
+
 ## Run it
 
 1. Clone or download and unzip the repository.
@@ -29,7 +35,7 @@ The included snapshot in `week.js` contains 144 matched observations from 8–14
 
 **Try it in class.** Ask children to point to a peak before a race, follow the yellow dot as they climb, and check their prediction at the finish. Ask why a steep hill on one island might represent a smaller change than a gentle hill on another.
 
-![Choose an island and compare chart shapes](select.png)
+![Today’s route in the Daily cup](select.png)
 ![Peak quiz after the race](correct.png)
 
 ## Project notes

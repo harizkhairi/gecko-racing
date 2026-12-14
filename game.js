@@ -35,7 +35,13 @@ function panel(title,html,buttons=[]){
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
 }
 function closePanel(){dialog.close()}
+let match=null,dayRace=null;
+function resetCup(){
+ if(dayRace!==null){level=dayRace.old;dayRace=null}
+ match=null;
+}
 function home(){
+ resetCup();
   closePanel();phase='home';$('home').hidden=false;$('pause').hidden=$('controls').hidden=true;$('help').hidden=false;
   $('trackName').textContent=names[level];
 }
@@ -83,8 +89,8 @@ async function refresh(){
 }
 function start(){
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
-  course=makeCourse(week,level);
-  phase='race';run={x:0,z:0,vy:0,time:-1.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
+  acc=0;course=dayRace?dayCourse(dayRace.day):makeCourse(week,level);
+  phase='race';run={trace:[],x:0,z:0,vy:0,time:-1.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
   $('announce').textContent='Get ready for '+names[level];tone(440);tone(440,.1,.6);tone(440,.1,1.2);tone(880,.3,1.8)
 }
 function pause(){
@@ -97,7 +103,10 @@ function jump(){
 }
 function finish(){
   phase='result';$('pause').hidden=$('controls').hidden=true;
-  save.best[level]=Math.max(save.best[level],run.score);save.wins++;persist();
+  if(!dayRace)save.best[level]=Math.max(save.best[level],run.score);
+  save.wins++;
+  if(match||dayRace){persist();cupFinish();return}
+  persist();
   [523,659,784,1047].forEach((n,i)=>tone(n,.34,i*.11));
   const choices=['Start','Middle','End'];
   panel('Finish!','<p><b>★ '+run.score+' / 24 stars &nbsp; · &nbsp; '+run.time.toFixed(1)+' seconds</b></p>'+
@@ -136,6 +145,7 @@ function tick(dt){
   }
   for(const b of a.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt}
   a.bits=a.bits.filter(b=>b.life>0);
+  if(match&&!match.first&&a.time>=a.trace.length/30)a.trace.push([a.x,a.z]);
   if(a.x>=k.finish)finish()
 }
 function title(){
@@ -191,10 +201,18 @@ function race(){
   for(const b of k.barriers)if(b>offset-50&&b<offset+vw+50&&!a.hits.has(b))crab(b-offset,gy(b),t);
   for(const item of k.stars)if(!item.got&&item.x>offset-50&&item.x<offset+vw+50)star(item.x-offset,item.y+4*Math.sin(t*5+item.x),.84,Math.sin(t*4)*.1);
   const pos=a.x-offset,base=gy(a.x)-17;
+  if(match&&match.first){
+    const f=match.first.trace[Math.max(0,Math.floor(a.time*30))];
+    if(f&&f[0]>offset-100&&f[0]<offset+vw+100){
+      const [gx,gz]=f; c.save();c.globalAlpha=.48;
+      kart(gx-offset,gy(gx)-28-gz,.44,Math.atan((gy(gx+35)-gy(gx-35))/70),gx/15,(save.skin+1)%3,t);c.restore();
+      if(Math.abs(gx-a.x)>90)label('P1',gx-offset,gy(gx)-130-gz,22,white,5)
+    }
+  }
   disc(pos,base,53,'#08193f63',null,0,7);
   const angle=Math.atan((gy(a.x+35)-gy(a.x-35))/70);
   if(a.boost&&!a.slow)for(let i=0;i<3;i++)box(pos-72-(Math.sin(t*35+i)+1)*20,base-18-6*i-a.z,46,4,2,'#b7ffff');
-  kart(pos,base-a.z,.47,a.z>0?-a.vy*.00035:angle,a.x/15,save.skin,t);
+  kart(pos,base-a.z,.47,a.z>0?-a.vy*.00035:angle,a.x/15,match&&!match.first?(save.skin+1)%3:save.skin,t);
   for(const b of a.bits)disc(b.x-offset,b.y,b.life*12,b.color);
   back();
   const u=Math.max(.72,Math.min(1.15,w/850,h/520));
@@ -213,6 +231,10 @@ function race(){
   }
   disc(barW*cursor,dy(a.x),7,sun,ink,2.5);
   flag(barW-3,42,.2);back();
+  if((match||dayRace)&&h>490){
+    const tag=match?match.first?'P2 · Chase the ghost':'P1 · Set the pace':'Daily cup';
+    label(tag, w/2,barY+74,Math.min(22,w/20),white,5,'Heavy')
+  }
   if(a.time<.55)label(a.time<0?Math.ceil(-a.time/.6):'GO!',w/2,h*.36,Math.min(110,h*.16),sun,10);
   else if(a.time<3.5)label('Tap or press Space to jump!',w/2,h*.28,Math.min(w/18,29,h*.055),white,6);
   else if(a.boost>.22&&!a.slow)label('BOOST!',w/2,h*.29,Math.min(44,h*.08),sun,7);
@@ -222,7 +244,7 @@ $('data').onclick=()=>about();$('track').onclick=tracks;$('garage').onclick=gara
 $('play').onclick=start;$('pause').onclick=pause;
 $('jump').addEventListener('pointerdown',jump);$('jump').onclick=e=>{if(!e.detail)jump()};
 canvas.addEventListener('pointerdown',jump);
-dialog.oncancel=e=>{e.preventDefault();if(phase==='paused')resume();else if(phase==='result')home();else closePanel()};
+dialog.oncancel=e=>{e.preventDefault();if(phase==='paused')resume();else if(phase==='result'||match||dayRace)home();else closePanel()};
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(dialog.open){if(e.code==='KeyP'&&phase==='paused')resume();return}
@@ -233,13 +255,52 @@ addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-let last=0;
+let last=0,acc=0;
 function frame(now){
   let dt=Math.min(.1,(now-last)/1000);last=now;
-  if(phase==='race'||phase==='home'){
-    while(dt>0){let step=Math.min(1/120,dt);tick(step);dt-=step}
+  if(phase==='home'){clock+=dt;acc=0}
+  else if(phase==='race'){
+    acc+=dt;while(acc>=1/120&&phase==='race'){tick(1/120);acc-=1/120}
   }
   if(phase==='home')title();else race();
   requestAnimationFrame(frame)
 }
 home();document.fonts.load('20px Racing');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
+
+function dayCourse(day){
+  const a=(day*37)%97;
+  return makeCourse(WEEK,level,a)
+}
+function daily(){
+  resetCup();
+  const day=Math.floor(Date.now()/86400000),old=level;
+  dayRace={day,old};level=day%3;
+  const k=dayCourse(day),best=save.daily?.day===day?save.daily.points:null;
+  panel('Daily cup',ribbon('★',names[level])+'<p>Collect stars and spot the peak for 3 bonus points. Can you get 25?</p>'+drawChart(k)+'<p>'+ (best===null?'First try today':'Best today · '+best+' / 27')+'</p><p class="details">A new route each day from the saved week.<br>'+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' · Resets at midnight UTC</p>'+credit(),[['Back',home],['Race!',start,true]])
+}
+function ribbon(n,txt){return '<div class="ribbon"><strong>'+n+'</strong>'+txt+'</div>'}
+function duel(){
+  resetCup();match={};
+  panel('Class cup',ribbon('1','Race and spot the peak')+ribbon('2','Pass the screen to a friend')+'<p>Player 2 races the ghost of Player 1. Each star earns a point. Find the peak on your first try for 3 more!</p><p class="details">'+names[level]+' · Fastest time breaks a tie. No names needed.</p>',[['Back',home],['Player 1 ready',start,true]])
+}
+function cupFinish(){
+  const a={stars:run.score,t:Math.round(run.time*100),trace:run.trace};
+  panel(dayRace?'Daily cup':match.first?'Player 2':'Player 1',ribbon('★',a.stars+' stars · '+(a.t/100).toFixed(2)+' s')+'<p>Where is the highest point?</p><div id="graph">'+drawChart(course)+'</div><div class="options">'+['Start','Middle','End'].map(x=>'<button>'+x+'</button>').join('')+'</div><p class="details">First try earns 3 extra points.</p>'+credit());
+  document.querySelectorAll('.options button').forEach((b,i)=>b.onclick=()=>{
+    const right=i===course.answer;
+    a.points=a.stars+(right?3:0);
+    tone(right?800:300);
+    if(dayRace){
+      const best=save.daily?.day===dayRace.day?save.daily.points:0;
+      save.daily={day:dayRace.day,points:Math.max(best,a.points)};persist()
+    }
+    const pass=match&&!match.first;
+    panel(right?'Peak spotted!':'Here’s the peak',drawChart(course,false,true)+'<p>The highest dot is in the '+['first','middle','last'][course.answer]+' part of the ride.</p>'+ribbon(right?'+3':'+0',a.points+' points')+credit(),dayRace?[['Home',home],['Try again',start,true]]:pass?[['Pass to player 2',()=>{match.first=a;panel('Player 2',ribbon('P1',a.points+' points to beat')+'<p>Race the ghost! Jump over crabs and collect stars.</p>',[['Start race',start,true]])},true]]:[['See results',()=>podium(match.first,a),true]])
+  })
+}
+function podium(a,b){
+ const lead=a.points-b.points||b.t-a.t;
+ const line=(p,v)=>ribbon('P'+p,v.points+' pts · '+(v.t/100).toFixed(2)+' s');
+ panel(lead?'Player '+(lead>0?'1':'2')+' wins!':'Dead heat!',line(1,a)+line(2,b)+'<p>'+ (a.points===b.points?'Same points! Fastest time breaks the tie.':'Stars + peak bonus')+'</p><p class="details">This round stays on this screen only.</p>',[['Home',home],['Rematch',duel,true]])
+}
+$('daily').onclick=daily;$('duel').onclick=duel;

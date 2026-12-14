@@ -12,8 +12,8 @@ function validate(rows) {
   if(rows.length!==144 || rows.some(([t,p,v],i)=>!Number.isSafeInteger(t)||!Number.isFinite(p)||p<=0||!Number.isFinite(v)||v<0||(i&&t-rows[i-1][0]!==3600))) throw Error('Incomplete observations');
   return rows;
 }
-function makeCourse(rows,level) {
-  const data=rows.slice(96-level*48,144-level*48);
+function makeCourse(rows,level,first=96-level*48) {
+  const data=rows.slice(first,first+48);
   const price=data.map(r=>r[1]), low=Math.min(...price), high=Math.max(...price);
   const height=price.map(p=>(p-low)/(high-low||1)*(130+level*38));
   const spacing=170, start=460, end=start+47*spacing;
