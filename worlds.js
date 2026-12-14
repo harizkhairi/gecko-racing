@@ -341,14 +341,14 @@ function title(){
  const lw=tall?Math.min(165,R((H*.416-scale*40-20)*169/78)):169;
  const lh=R(lw*78/169),logoY=tall?R(.137*H):R(.371*H-lh/2);
  c.drawImage(logo,R((tall?W/2:W*.325)-lw/2),logoY,lw,lh);
- const l=lane(x+d-13*scale),r=lane(x+d+13*scale),pitch=Math.atan2(r-l,26*scale);
+ const l=lane(x+speed*t-13*scale),r=lane(x+speed*t+13*scale),pitch=Math.atan2(r-l,26*scale);
  const base=(l+r)/2+.63*scale;
  for(let j=-19;j<=19;j++)box(x+j*scale,lane(x+d+j*scale),scale,1,41);
  for(let i=0;i<4;i++){
   const u=mod(t*1.25+i/4,1),px=x-scale*(20+17*u);
   ball(px,lane(px+d)-4-10*u,R((3-2*u)*scale*.68),u>.58?39:7)
  }
- gecko(x,base,t,scale,pitch,false,0,false,false,false,save.skin,save.kit,save.hat,d/(6.5*scale))
+ gecko(x,base,t,scale,pitch,false,0,false,false,false,save.skin,save.kit,save.hat,speed*t/(6.5*scale))
 }
 
 function drawMap(){
@@ -426,11 +426,12 @@ function race(){
  if(!k.found){let x=gx(k.gem),y=gy(k.gem)-R(z*170);blit(gemIcon,x-8,y-7);if(sin(t*6)>.2)gleam(x+7,y-6,7,1)}
  if(gx(k.finish)<W+30){let x=gx(k.finish),y=gy(k.finish);box(x,y-66,3,66,0);box(x+1,y-66,1,66,7);flag(x+3,y-65);ball(x+1,y-67,2,46)}
  const car=(x,height,skin,isGhost)=>{
- let left=gy(x-13/z),right=gy(x+13/z),base=R((left+right)/2-height*z+.5),X=gx(x),v=isGhost?0:a.vy;
+ const X=gx(x),v=isGhost?0:a.vy;
+ const {base,pitch}=rideHeight(x,height,v,k,z,lineY);
  if(!isGhost){oval(X,gy(x)+1,height>25?10:18,1,0);
  if(a.boost&&!a.slow)for(let i=0;i<3;i++)box(X-47+R(sin(19*t+i)*4),base-15+4*i,21,2,i===1?7:61)}
  // Composite the translucent ghost separately so its colours never affect the racer.
- gecko(X,base,t,1,height>0?-v*.00024:Math.atan((right-left)/26),!isGhost&&a.boost>0,v,!isGhost&&a.slow>.45,!isGhost&&a.lick>clock,false,skin)
+ gecko(X,base,t,1,pitch,!isGhost&&a.boost>0,v,!isGhost&&a.slow>.45,!isGhost&&a.lick>clock,false,skin,save.kit,save.hat,reduced?0:x*z/6.5)
  };
  const ref=ghost||match?.first,record=ref?.trace[Math.max(0,F(a.time*30))];
  if(record&&Math.abs(record[0]-a.x)+Math.abs(record[1]-a.z)>25){
@@ -444,6 +445,21 @@ function race(){
  else if(a.time<3)caption('TAP TO JUMP!',W/2,Math.max(lineY-68,W===240?83:42),7);
  else if(a.slow>.32)caption('OOPS!',W/2,Math.max(lineY-72,W===240?83:42),7);
  else if(a.boost>.38)caption('BOOST!',W/2,Math.max(lineY-72,W===240?83:42),46)
+}
+// Read unrounded heights. Two passes account for the shorter projected
+// wheelbase on steep hills. Blend pitch in and out of a jump continuously.
+function rideHeight(x,height,vy,k,z,lineY){
+ const mid=465-k.rise/2;
+ const rawCam=lineY-z*(mid+(k.ground(run.x)-mid)*.58);
+ const sample=u=>k.ground(u)*z+rawCam;
+ let pitch=0,left,right;
+ for(let i=0;i<2;i++){
+  const half=13*cos(pitch)/z;
+  left=sample(x-half);right=sample(x+half);
+  pitch=Math.atan2(right-left,2*half*z)
+ }
+ const f=cap(height/60,0,1),air=f*f*(3-2*f);
+ return {base:(left+right)/2-height*z+.5,pitch:pitch*(1-air)-air*vy*.00024}
 }
 function camera(){
  const W=viewW,H=viewH,k=course;
@@ -534,7 +550,7 @@ function decorate(title){
    box(0,0,220,64,35);poly(8,123,0,220,0,220,64,96,64);line(122,0,94,64,7,3);
    gecko(48,53,t,1,0,false,0,false,false,false,(save.skin+1)%6);
    c.save();c.translate(169,0);c.scale(-1,1);gecko(0,53,t+.42);c.restore();
-   if(!save.kit)c.drawImage(fineRider,66,64,22,22,164,37,11,11);
+   if(!save.kit)c.drawImage(assembled,79,75,22,22,164,37,11,11);
    ball(110,32,18,0);text('VS',110,25,46,2,'center',1)
   }else if(style==='school'){
    box(0,0,220,64,25);gecko(49,55,t,1,0,false,0,false,false,true);

@@ -129,11 +129,11 @@ const gemIcon=bitmap(['...###########...','..#wppppppphhh#..','.#wwqhppppphhhq#.
 
 // Leave 14 columns behind the kart for the free edge of the cape.
 // The neck stays fixed. The travelling fold grows toward the pointed hem.
-function cape(t,dy,fast){
+function cape(t,dy,fast,windLift){
  const phase=t*(fast?14:8);
  function fold(i){
   const u=i/29;
-  return 20+dy-u*(fast?4:6)+(3.6*sin(phase-i*.29)+1.3*sin(phase*.68-i*.16))*u;
+  return 20+dy-u*((fast?4:6)+windLift)+(3.6*sin(phase-i*.29)+1.3*sin(phase*.68-i*.16))*u;
  }
  function edge(i){
   const u=i/29,wind=fold(i);
@@ -161,19 +161,16 @@ const riderBuff=sprite(62,48,()=>{}),bike=riderBuff.getContext("2d",{willReadFre
 const fineRider=sprite(124,96,()=>{}),fine=fineRider.getContext('2d');
 function rim(x,y,t){
  ball(x,y,12,0);ball(x,y,11,1);ball(x,y,10,2);
- for(let j=0;j<10;j++){
-  const u=t+j*Math.PI/5;
-  line(x+10*cos(u),y+10*sin(u),x+11*cos(u+.12),y+11*sin(u+.12),sin(u)<-.5?4:1)
- }
  line(x-8,y-6,x-4,y-10,4);box(x-4,y-10,5,1,5);
  ball(x,y,8,0);ball(x,y,7,44);ball(x,y-1,6,46);ball(x,y,5,42);ball(x,y,4,1);
- for(let j=0;j<5;j++){
-  const u=t+j*Math.PI*.4;
-  line(x,y,x+5*cos(u),y+5*sin(u),45,2);px(x+5*cos(u),y+5*sin(u),47)
+ // The tread and rim are stable. Only the inset lugs turn.
+ for(let j=0;j<4;j++){
+  const u=t+j*Math.PI/2;
+  box(x+4.5*cos(u)-.5,y+4.5*sin(u)-.5,2,2,45)
  }
  ball(x,y,3,0);ball(x,y,2,45);box(x-1,y-1,2,2,7);px(x+1,y+1,42)
 }
-function finishRider(t,hy,dy,kit,hat,wheelAngle,open,jump){
+function finishRider(hy,hat,open,jump){
  c.save();c.translate(0,2*hy);
  // Cap seams, the peak's stitched lip and an enamel ear badge.
  if(hat!==2){
@@ -204,7 +201,20 @@ function finishRider(t,hy,dy,kit,hat,wheelAngle,open,jump){
  box(32,39,6,3,33);box(33,39,5,2,35);box(33,39,3,1,37);
  line(46,44,56,49,26,3);line(47,44,56,48,29,2);
  box(57,45,8,5,0);box(58,45,5,3,7);box(59,44,2,1,55);box(62,45,1,3,6);
- c.save();c.translate(0,2*dy);
+}
+function roundel(){
+ // No. 7 roundel.
+ ball(48,59,11,0);ball(48,59,9,6);ball(48,58,8,7);
+ box(44,53,10,3,0);line(52,55,46,64,0,2);line(51,55,45,63,0);
+ box(56,56,1,4,55);
+}
+function drawBody(kit){
+ c.save();c.scale(2,2);
+ blit(shell,0,22);
+ box(14,26,20,8,35);box(14,26,17,1,37);box(16,33,16,2,34);box(17,35,14,1,0);
+ if(kit===1){c.clearRect(0,31,48,9);poly(0,1,29,11,33,37,33,47,28,42,37,12,39,4,35);poly(60,3,31,11,34,36,34,45,31,40,36,12,37);box(13,35,23,1,7)}
+ else if(kit===2){poly(0,1,20,15,28,8,37,1,38,5,29);poly(46,2,22,12,28,7,35,3,36,6,29);box(7,31,8,6,0);box(7,32,7,3,4);box(16,35,21,2,60);box(18,37,16,1,0);ball(38,30,4,0);ball(38,30,3,61)}
+ c.restore();
  // Rear wing, vents and lower sill.
  box(2,45,19,2,0);box(4,46,15,2,35);box(5,46,10,1,7);
  box(5,48,15,2,33);box(9,50,5,5,1);box(10,50,2,3,4);
@@ -218,31 +228,67 @@ function finishRider(t,hy,dy,kit,hat,wheelAngle,open,jump){
   box(6,56,6,4,33);box(6,56,5,1,36);
   box(4,61,11,5,1);box(4,61,10,1,5);box(4,64,7,1,4);box(5,62,3,2,0)
  }
- // No. 7 roundel.
- ball(48,59,11,0);ball(48,59,9,6);ball(48,58,8,7);
- box(44,53,10,3,0);line(52,55,46,64,0,2);line(51,55,45,63,0);
- box(56,56,1,4,55);
- c.restore();
- if(!kit){
-  rim(22,66,wheelAngle);rim(74,66,wheelAngle);
-  for(let x of [22,74]){
-   box(x-5,51+dy,10,1,37);box(x-6,52+dy,12,1,35);
-   box(x-4,52+dy,5,1,7)
-  }
- }else if(kit===1){
+ if(kit===1){
   line(24,72,77,71,61);box(28,74,37,1,20);box(74,69,9,1,7)
  }else{
   box(14,64,13,1,6);box(15,69,11,1,1);box(37,71,24,1,7);
   ball(77,60,4,60);ball(78,59,2,55)
  }
 }
+// Bodywork can follow a slope without rotating the driver's face, the
+// roundel or either tyre. All poses are constructed on the same pixel grid.
+const chassisArt=[],poses=new Map();
+function kartPose(angle){
+ const dy=R(26*sin(cap(angle,-.79,.79))),dx=R(Math.sqrt(26*26-dy*dy));
+ return {dx,dy,lean:R(dy*.78),lift:-R(dy*dy/70)}
+}
+function deck(kit,dx,dy){
+ const key=kit*64+dy+32;
+ if(poses.has(key))return poses.get(key);
+ const flat=chassisArt[kit]??=sprite(96,80,drawBody.bind(null,kit));
+ // Draw full, unbroken columns. Save each silhouette once for all skins.
+ const part=sprite(100,96,()=>{
+  const edge=R(48*dx/26);
+  for(let u=-edge;u<edge;u++){
+   const source=F(48+(u+.5)*26/dx);
+   c.drawImage(flat,source,40,1,40,50+u,22+R(cap(u,-dx-3,dx+3)*dy/dx),1,40)
+  }
+ });
+ poses.set(key,part);
+ return part
+}
+const assembled=sprite(164,140,()=>{}),paint=assembled.getContext('2d');
+function assemble(kit,angle,wheelAngle,skin){
+ const {dx,dy,lean,lift}=kartPose(angle);
+ c=paint;c.clearRect(0,0,164,140);c.save();c.translate(89,93);
+ // The driver counterbalances a hill while staying upright in the seat.
+ // A padded seat and steering column span the two moving axles.
+ const seatX=-dx+4,seatY=-dy-6;
+ poly(0,seatX,seatY,lean-13,lift-25,lean+10,lift-18,dx-1,dy-5,0,3);
+ poly(1,seatX+3,seatY,lean-12,lift-22,lean+9,lift-16,dx-4,dy-6,0,1);
+ line(lean+12,lift-18,dx-5,dy-5,0,4);
+ line(lean+13,lift-17,dx-4,dy-5,4,2);
+ blit(fineRider,lean-76,lift-82);
+ blit(deck(kit,dx,dy),-50,-48);
+ c.save();c.translate(-48,-66);roundel();c.restore();
+ if(!kit)for(const side of [-1,1]){
+  const x=side*dx,y=side*dy;
+  rim(x,y,wheelAngle);
+  box(x-5,y-15,10,1,37);box(x-6,y-14,12,1,35);box(x-4,y-14,5,1,7)
+ }
+ c.restore();
+ if(skin){
+  const img=c.getImageData(0,0,164,140),values=new Uint32Array(img.data.buffer),map=paintMaps[skin];
+  for(let i=0;i<values.length;i++)values[i]=map.get(values[i])??values[i];
+  c.putImageData(img,0,0)
+ }
+}
 
-function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat,wheelAngle=t*17){
+function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat,wheelAngle=0){
  const old=c;c=bike;c.clearRect(0,0,62,48);c.save();c.translate(14,8);
- const shift=R(sin(t*13)),dy=jump?1:shift===1?1:0;
- cape(t,dy,boost);
+ cape(t,0,boost,Math.max(0,17*sin(angle)));
  blit(rider,0,0);
- const hy=1+dy,eye=hy+10;blit(head,12,hy);
+ const hy=1,eye=hy+10;blit(head,12,hy);
  if(hit){line(24,eye,28,eye+4,0);line(28,eye,24,eye+4,0)}
  else if((mod(t,3.8)>3.65&&!jump)||win){line(24,eye+3,26,eye+1,0);line(26,eye+1,28,eye+3,0)}
  else {let ey=eye+(jump<0?1:0);oval(27,ey+1,3,3,0);box(25,ey-1,2,2,55);px(28,ey+2,4);
@@ -253,26 +299,17 @@ function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,w
  if(hat===1){box(26,8+hy,17,2,46);box(24,7+hy,12,1,45)}
  if(hat===2){poly(0,16,7,14,0,21,4,25,0,29,4,36,0,34,8);poly(46,17,7,16,2,22,5,25,1,29,5,34,2,33,7);px(25,5,35)}
  if(hat===3){line(18,9,12,3,0,2);ball(12,3,3,0);ball(12,3,2,61)}
- blit(shell,0,22+dy);
- box(14,26+dy,20,8,35);box(14,26+dy,17,1,37);box(16,33+dy,16,2,34);box(17,35+dy,14,1,0);
- oval(24,29+dy,5,5,0);oval(24,29+dy,4,4,7);box(22,26+dy,5,1,0);line(26,27+dy,23,32+dy,0,1);line(25,27+dy,22,32+dy,0,1);
- if(kit===1){c.clearRect(0,31,48,9);poly(0,1,29,11,33,37,33,47,28,42,37,12,39,4,35);poly(60,3,31,11,34,36,34,45,31,40,36,12,37);box(13,35,23,1,7)}
- else if(kit===2){poly(0,1,20,15,28,8,37,1,38,5,29);poly(46,2,22,12,28,7,35,3,36,6,29);box(7,31,8,6,0);box(7,32,7,3,4);box(16,35,21,2,60);box(18,37,16,1,0);ball(38,30,4,0);ball(38,30,3,61)}
  c.restore();
  c=fine;c.clearRect(0,0,124,96);c.drawImage(riderBuff,0,0,124,96);
  c.save();c.translate(28,16);
- finishRider(t,hy,dy,kit,hat,wheelAngle,!hit&&!win&&!boost&&!(mod(t,3.8)>3.65&&!jump),jump);
+ finishRider(hy,hat,!hit&&!win&&!boost&&!(mod(t,3.8)>3.65&&!jump),jump);
  c.restore();
- if(skin){
-  const img=c.getImageData(0,0,124,96),values=new Uint32Array(img.data.buffer),map=paintMaps[skin];
-  for(let i=0;i<values.length;i++)values[i]=map.get(values[i])??values[i];
-  c.putImageData(img,0,0)
- }
- c=old;c.save();
- c.translate(R(x*2)/2,R((base-7*sz)*2)/2);
- c.rotate(R(cap(angle,-.62,.62)*96)/96);
- c.drawImage(fineRider,-38*sz,-41*sz,62*sz,48*sz);
- c.restore();
+ assemble(kit,angle,wheelAngle,skin);
+ c=old;
+ const unit=sz/2;
+ // Snap the pivot just once, after the road heights have been interpolated.
+ const ox=R(2*(x-89*unit))/2,oy=R(2*(base-107*unit))/2;
+ c.drawImage(assembled,ox,oy,164*unit,140*unit);
 }
 function crab(x,y,t){
  x=R(x);y=R(y);let bob=R(sin(6*t));
