@@ -2,7 +2,7 @@
 
 **Can you read a graph by racing on it?** Pick the higher of two dots for a turbo start. Watch that same chart stretch out into a road. When you cross the finish line, the hills flatten onto a grid. Spot the highest point and win your first sticker.
 
-[Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [90-second gameplay demo](https://gecko-racing.victoriousrose7.chatgpt.site/demo.mp4) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
+[Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://gecko-racing.victoriousrose7.chatgpt.site/demo.mp4) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
@@ -94,4 +94,4 @@ Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQL
 Tests cover time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
 
-Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, on-screen captions and synthesized music. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.
+Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.
