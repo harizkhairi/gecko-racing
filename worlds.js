@@ -10,7 +10,7 @@ function cone(x,y,s){
 function valley(){
  bands(0,32,13,33,34,34,56,35,75,36,87,37,100,44);
  puff(24,46,69,5,36,35);puff(193,52,62,4,37,36);puff(275,67,46,3,38,37);
- hills(94,13,34,1.2);cone(32,106,.52);cone(297,108,.33);
+ hills(94,13,34,1.2);
  box(0,100,320,50,35);box(0,100,320,3,45);
  for(let i=0;i<57;i++)box(rand(i+5)*315,103+rand(i*5)*22,rand(3*i)*27,1,i%4?36:46);
 }
@@ -28,7 +28,7 @@ const mountain=sprite(228,66,()=>{
  }
 });
 const magma=sprite(256,184,()=>{}),magmaInk=magma.getContext('2d');
-function erupt(t,d,y){
+function erupt(cx,y,t,d){
  const target=c;c=magmaInk;c.clearRect(0,0,256,184);
  const power=.5+.5*sin(2.2*t),jet=Math.pow(power,3);
  c.save();c.translate(128,111);
@@ -85,7 +85,7 @@ function erupt(t,d,y){
  oval(0,1,17,4,36);oval(0,0,15,3,46);oval(0,-1,11+R(2*power),1,47);
  c.restore();
  c.save();c.globalCompositeOperation='source-atop';c.fillStyle='#ed9989';c.globalAlpha=.24;c.fillRect(0,0,256,184);c.restore();c=target;
- blit(magma,viewW*.72-128-d*.034,y-68);
+ blit(magma,cx-128,y-65);
  // Moving crust over a hot lake with small rising bubbles.
  c.save();c.globalAlpha=.78;
  for(let i=0;i<46;i++){
@@ -98,10 +98,10 @@ function erupt(t,d,y){
 
 // One animal in the bay. The tide hides the roots of the arms and the mantle.
 const beast=sprite(222,120,()=>{}),beastInk=beast.getContext('2d');
-function octopus(t,d,y){
+function octopus(cx,y,t){
  const target=c;c=beastInk;c.clearRect(0,0,222,120);
  const breathe=sin(t*2.1),dive=Math.pow(.5+.5*cos(t*1.12+1.25),6);
- const sea=104,head=R(67+3*breathe+36*dive),look=sin(t*1.3)>.75?1:-2;
+ const sea=104,head=R(64+3*breathe+13*dive),look=sin(t*1.3)>.75?1:-2;
  c.save();c.beginPath();c.rect(0,0,222,sea);c.clip();
  c.translate(111,0);
  function arm(side,front){
@@ -161,7 +161,7 @@ function octopus(t,d,y){
  }
  for(let i=0;i<15;i++)box(mod(i*31+t*7,152)+32,108+mod(i,5),5+mod(i,12),1,i%2?14:19);
  c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=.31;c.fillStyle=air[0];c.fillRect(0,0,222,120);c.restore();c=target;
- blit(beast,viewW*.68-111-d*.017,y)
+ blit(beast,cx-111,y)
 }
 
 function alpine(x,y,s){
@@ -189,9 +189,9 @@ function gondola(x,y){
 }
 function frost(){
  bands(0,8,17,9,34,10,60,11,84,12,102,14);
- ball(151,53,13,14);ball(151,53,10,7);
+ 
  puff(41,65,86,4,63,12);puff(233,51,77,6,63,12);
- alpine(43,109,.79);alpine(139,111,.55);alpine(212,110,.92);alpine(315,103,.62);
+ hills(88,14,9,1.5);hills(100,11,10,2.4);
  hills(106,9,63,3);for(let i=0;i<30;i++)pine(i*12,117,.23+rand(i*7)*.43);
  
 
@@ -216,7 +216,7 @@ function coral(x,y,n){
 }
 function ocean(){
  bands(0,10,18,11,29,12,46,13,61,14,72,20,80,19,92,18,120,17);
- puff(236,44,74,5,7,63);ball(206,49,14,23);ball(206,49,11,7);
+ puff(236,44,74,5,7,63);
  blit(isles[0],-32,36);box(0,80,320,4,13);box(0,84,320,23,19);
  for(let i=0;i<54;i++)box(rand(2*i)*320,83+rand(5*i)*19,2+rand(i*17)*14,1,21);
  hills(103,5,17,1);hills(117,7,16,1);
@@ -255,10 +255,7 @@ function starscape(b){
  if(!b)bands(0,0,18,1,39,56,66,57,83,58,99,59,114,56);
  else bands(0,0,19,1,47,16,61,17,80,18,91,19,101,20,108,25);
  sparkleField(21,76,1,95,b?12:62,7);
- if(!b){ringworld(230,61,28,[39,59,58,57],46);ringworld(39,50,9,[61,20,18,8])}
- else{
- for(let y=-22;y<=22;y++)for(let x=-22;x<=22;x++){if(x*x+y*y<484&&(x+8)**2+(y+4)**2>409)px(x+47,y+60,x-y>14?14:y>8?19:21)}
- }
+
  hills(101,11,b?26:56,2);hills(111,8,b?24:1,1);
  for(let [x,y,r] of [[14,119,10],[29,122,5],[122,129,6],[216,122,8],[229,117,4],[314,124,12]])shard(x,y,r,...(b?[20,26,24]:[58,57,56]));
 
@@ -308,7 +305,7 @@ function backdrop(n){
  c.fillStyle=air[n];c.globalAlpha=strength[n];c.fillRect(0,0,640,180);c.globalAlpha=1});
  const near=sprite(640,180,()=>{
    if(!n){
-    blit(trees[0],12,20);blit(stall,478,76);blit(trees[1],554,63,.54)
+    blit(trees[0],12,58,.58);blit(stall,478,82);blit(trees[1],554,69,.51)
    }else if(n===1){
     for(let i=0;i<6;i++){
      const x=387+20*i;line(x,101,x+18,119,32,2);line(x+18,101,x,119,32,2);box(x,99,3,28,32);box(x,99,1,28,42)
@@ -345,18 +342,6 @@ function landmarks(n,t){
    const glow=sin(t*2.1+i*4);
    if(glow>.73)gleam(mod(11+i*71,320),7+mod(i*47,76),glow>.95?7:62,glow>.95?1:0)
   }
-  if(n===4){
-   const x=137+R(36*sin(t*.46)),y=54+R(9*cos(t*.46));satellite(x,y);
-   if(mod(t,1.65)<.26)gleam(x-8,y-14,47,1)
-  }else{
-   for(let j=0;j<4;j++){
-    const a=mod(t*.38+j*.25,1),x=116+j*57-R(a*100),y=5+R(a*86);
-    c.globalAlpha=Math.min(1,a*7,5*(1-a));
-    for(let i=0;i<24;i++)box(x+i*2,y-i,i<6?3:2,i<7?2:1,i<3?55:i<9?61:i<15?20:19);
-    gleam(x,y,55,1)
-   }
-   c.globalAlpha=1
-  }
  }
 }
 // The lift runs in one direction, independently of the mirrored mountain tiles.
@@ -365,9 +350,9 @@ const cabin=sprite(26,26,()=>{
  c.globalCompositeOperation='source-atop';c.globalAlpha=.33;c.fillStyle=air[2];c.fillRect(0,0,26,26)
 });
 function cable(t){
- const height=47;
+ const height=72;
  c.save();c.globalAlpha=.7;box(0,height,viewW,1,8);c.restore();
- for(let x=mod(86-R(t*16),154)-154;x<viewW+14;x+=154)blit(cabin,x-13,height)
+ for(let x=mod(86-R(t*16),154)-154;x<viewW+14;x+=154)blit(cabin,x-10,height,.81)
 }
 
 // A travelling swell steepens, pitches a lip over the face, then collapses.
@@ -444,25 +429,146 @@ function waveFrame(index){
   c.fillStyle=air[3];c.fillRect(0,0,288,112)
  })
 }
-function harbour(t,y){
- // One headland throughout the race. No reflected copy at a tile seam.
- c.save();c.translate(R(viewW*.86)-272,y);c.globalAlpha=.64;
- // Striped harbour light on breakwater
- poly(17,246,81,263,70,282,70,307,81);
- poly(55,264,72,268,42,276,42,280,72);
- poly(35,266,62,267,55,278,55,279,62);box(267,43,11,6,35);box(264,41,17,3,16);box(267,35,11,7,16);box(269,36,7,4,46);box(272,35,1,6,16);poly(34,264,35,272,29,280,35);
-
-  const beam=sin(t*1.65);
-  c.globalAlpha=.28;poly(47,272,37,272+R(beam*79),30,272+R(beam*79),47,272,39);c.globalAlpha=.64;
-  if(beam>.78||beam<-.78)gleam(272,37,7,2);
-
+// One summit, with ridges radiating from a shallow crater rim.
+const fuji=sprite(256,96,()=>{
+ c.translate(128,0);
+ poly(9,-128,85,-93,72,-66,58,-43,42,-24,22,-11,4,-6,5,-3,3,6,5,11,4,28,26,47,44,70,60,95,73,127,84,127,96,-128,96);
+ poly(10,-125,85,-68,58,-45,42,-22,20,-11,4,-4,5,-24,40,-45,56,-60,61,-82,76);
+ poly(12,-87,70,-51,47,-29,28,-20,21,-39,47,-59,58);
+ poly(8,3,10,24,26,49,48,81,68,115,83,81,77,54,64,65,76,38,63,42,76,18,50,9,47);
+ poly(8,-68,79,-28,52,-11,36,-15,54,-8,46,0,25,4,44,-1,71,-10,65,-29,77,-19,60);
+ poly(10,-19,27,-8,10,-4,12,-6,22,-23,48,-37,56);
+ poly(10,16,20,37,40,58,56,49,52,83,75,57,63,43,53,38,53,29,42);
+ poly(55,-59,54,-42,40,-25,22,-11,4,-6,5,-3,3,6,5,11,4,28,26,48,45,61,55,42,44,47,52,27,35,31,46,15,31,21,51,5,28,1,41,-2,25,-15,45,-11,28,-30,45,-24,32,-47,53,-37,39);
+ poly(63,2,6,11,4,28,26,48,45,30,33,34,40,20,26,24,36,10,22,12,33,3,20,1,31,-1,19,-10,31,-4,14,6,20);
+ poly(7,-34,32,-11,4,-6,5,-3,3,6,5,-4,8,-14,20,-14,15);
+ for(const [a,b,l] of [[-35,42,9],[-20,42,7],[34,46,10],[17,44,4],[-56,56,8],[49,51,9],[-7,37,6]])line(a,b,a+Math.sign(a)*l,b+l,62);
+ // A pale fog bank separates the snow line from the foothills.
+ poly(8,-128,80,-93,73,-65,77,-38,74,-19,80,20,75,35,70,58,69,92,77,127,71,127,96,-128,96);
+ poly(10,-128,89,-89,81,-51,84,-25,81,5,85,40,78,85,84,127,82,127,96,-128,96);
+ for(let j=0;j<28;j++){
+  const x=R(rand(j+8)*206)-103, b=70+R(rand(j+12)*18);
+  box(x,b,6+R(22*rand(4*j)),1,j%4?9:62)
+ }
+ poly(62,-128,86,-70,91,28,86,74,88,127,83,127,96,-128,96);
+ poly(63,-128,91,-40,90,19,94,127,89,127,96,-128,96);
+ c.globalCompositeOperation='source-atop';c.globalAlpha=.24;c.fillStyle=air[2];c.fillRect(-128,0,256,96)
+});
+function snowPeak(cx,y,t){
+ c.save();c.translate(cx,y);
+ c.globalAlpha=.78;ball(62,47,17,37);ball(62,46,15,38);box(44,54,44,1,39);
+ c.globalAlpha=1;blit(fuji,-128,26);
+ c.globalAlpha=.72;
+ for(const [x,b,w,dir] of [[-80,71,60,1],[55,64,39,-1],[-17,92,88,-1]]){
+  const a=x+R(13*sin(t*.5+dir*b));
+  box(a,b,w,2,63);box(a+8,b-2,w-16,2,55);box(a+13,b+4,w-5,1,63);
+  box(a-9,b,6,1,55)
+ }
  c.restore()
 }
+const beacon=sprite(152,87,()=>{
+ c.translate(76,0);
+ // Basalt point, lantern keeper's house and red bands on the tower.
+ poly(16,-76,85,-53,76,-46,71,-30,69,-21,61,14,61,32,66,44,74,69,83,74,87,-76,87);
+ poly(17,-64,82,-39,71,-21,64,14,63,26,70,12,68,-8,73,-17,70,-29,79,-38,77);
+ poly(26,-39,69,-20,61,12,61,30,65,40,70,21,68,-3,66,-17,68);
+ box(14,53,18,12,63);box(15,53,12,12,7);poly(34,11,55,19,47,28,47,35,55);
+ box(17,57,3,4,17);box(23,57,3,8,17);
+ for(let j=0;j<39;j++){
+  const w=7+F(j/8),b=23+j,red=F((j+4)/9)%2;
+  box(-w-1,b,2*w+3,1,16);box(-w,b,w*2+1,1,red?34:62);
+  box(-w,b,w+4,1,red?35:55);box(-w,b,2,1,red?37:7)
+ }
+ for(const j of [30,47])box(-2,j,3,5,16);
+ stepped(-3,55,6,8,16,1);box(-15,62,30,2,16);
+ box(-8,11,17,12,16);box(-6,12,13,9,46);box(-4,13,9,8,47);
+ for(let j of [-4,3])box(j,12,1,9,43);
+ box(-12,21,25,3,16);box(-11,21,23,1,63);
+ box(-1,1,2,7,16);poly(34,-11,12,-3,5,3,5,11,12);poly(35,-10,11,-2,5,2,5,4,11);
+ box(-10,11,21,1,16);box(-14,64,29,1,62)
+});
+function harbour(cx,y,t){
+ c.save();c.translate(cx,y+26);
+ const beam=sin(t*1.55),to=R(beam*135);
+ c.globalAlpha=.84;blit(beacon,-76,0);
+ c.globalAlpha=.23;poly(7,0,14,to,4,to,27,0,19);
+ c.globalAlpha=.46;poly(47,0,15,to,13,to,20,0,18);
+ c.globalAlpha=.94;gleam(0,16,55,2+R(2*(1-abs(beam))));
+ c.restore()
+}
+
+// Cache the two skies' centrepieces. Draw near and far halves of the rings
+// on opposite sides of the disc so that the ring gaps stay transparent.
+const saturn=sprite(188,104,()=>{
+ c.translate(94,52);
+ function ring(front){
+  for(let x=-91;x<=91;x++)for(let y=-42;y<=42;y++){
+   const depth=y+x*.29;
+   if((depth>=0)!==front)continue;
+   const r=Math.sqrt(x*x+(depth/.276)**2);
+   if(r<52||r>90||r>77&&r<80||r>85&&r<87)continue;
+   const shade=front?[55,39,46,37,59,39,7,45,7]:[39,45,44,34,57,45,38,44,39];
+   px(x,y,shade[r<54?0:r<58?1:r<62?3:r<65?4:r<69?2:r<75?5:r<77?6:r<83?7:8])
+  }
+ }
+ ring(false);
+ for(let j=-40;j<=40;j++)for(let i=-40;i<=40;i++){
+  if(i*i+j*j>40.3**2)continue;
+  const z=Math.sqrt(Math.max(0,1600-i*i-j*j));
+  const b=F(j+i*.29+.14*z);
+  const light=(.59*z-.52*i-.57*j)/40;
+  const shade=light<-.22?4:light<.04?3:light<.26?2:light<.58?1:0;
+  let row=[38,37,59,58,57];
+  if(b<-30||b>=-22&&b<-18||b>=-9&&b<2||b>=27)row=[39,38,37,59,57];
+  if(b>=-27&&b<-25||b>=-14&&b<-11||b>=7&&b<10||b>=22&&b<24)row=[37,59,58,57,56];
+  if(b>=12&&b<16||b===-3)row=[7,39,38,59,57];
+  px(i,j,row[shade])
+ }
+ ring(true)
+});
+const lunar=sprite(112,112,()=>{
+ c.translate(56,56);
+ ball(0,0,46,17);ball(0,0,44,18);ball(0,0,42,61);
+ for(let j=-41;j<=41;j++)for(let i=-41;i<=41;i++){
+  if(i*i+j*j>41.5**2)continue;
+  const z=Math.sqrt(Math.max(0,1722-i*i-j*j)),light=(z*.37-i*.82-j*.57)/41;
+  px(i,j,light<-.19?16:light<-.12?17:light<.03?18:light<.18?20:light<.38?21:light<.78?14:63)
+ }
+ for(const [x,y,r,n] of [[-11,-23,7,12],[-22,-15,3,12],[-26,4,8,20],[-19,15,3,19],[-7,18,6,19],[8,-18,4,19],[-2,-11,2,20],[21,8,10,17],[7,28,4,17],[26,-9,5,17],[-30,-5,2,12]]){
+  oval(x,y+1,r,F(r*.84),n===17?8:63);oval(x,y,r,F(r*.84),n);
+  if(r>4)oval(x+1,y+1,r-2,F(r*.84)-2,n===17?16:n===12?13:n+1)
+ }
+});
+function orbit(n,cx,y,t){
+ c.save();c.translate(cx,y+67-cap(R((viewH-212)*.16),-3,44));
+ if(n===4){
+  const a=.76*t+.45,x=R(97*cos(a)),b=R(29*sin(a)-x*.29);
+  const probe=()=>{c.globalAlpha=.71;satellite(x,b);if(mod(t,1.6)<.23)gleam(x-8,b-14,47,1)};
+  if(sin(a)<0)probe();
+  c.globalAlpha=.81;blit(saturn,-94,-52);
+  if(sin(a)>=0)probe();
+  c.globalAlpha=.95;
+  for(let i=0;i<4;i++){
+   const f=mod(t*.082+i*.25,1),u=2*Math.PI*f;
+   const x=R(84*cos(u)),b=R(23*sin(u)-x*.29);
+   if(f<.5||abs(x)>41)gleam(x,b,55,1+R(.5+.5*sin(t*4+i)))
+  }
+ }else{
+  c.globalAlpha=.82;blit(lunar,-56,-56);
+  for(let j=0;j<3;j++){
+   const f=mod(t*.23+j/3,1),x=R(103-200*f),b=R(-62+j*10+f*85);
+   c.globalAlpha=.8*Math.min(1,f*8,(1-f)*8);
+   for(let k=0;k<33;k++)box(x+k,b-R(k*.425),1,k<10?2:1,k<6?55:k<13?61:k<23?20:19);
+   gleam(x,b,55,1)
+  }
+ }
+ c.restore()
+}
+
 function surf(t,y){
- harbour(t,y);
  // A second, distant set is offset in time so the horizon stays in motion.
  const swell=t/5.6+.32;
- for(const [scale,offset,base] of [[.55,.57,95],[1,0,111]]){
+ for(const [scale,offset,base] of [[.48,.57,100],[.8,0,115]]){
   const f=mod(swell+offset,1),x=R(viewW*.45+R(282*scale)*(f-.5));
   const img=waveFrame(F(f*112));
   const space=R(282*scale);
@@ -475,8 +581,7 @@ function surf(t,y){
 }
 
 function driftingDetails(n,t,offset,y){
- if(n===1)return;
- if(n===2){c.save();c.translate(0,y);cable(t);c.restore();return}
+ if(n===1||n===2)return;
  const old=c;c=airCtx;c.clearRect(0,0,320,180);landmarks(n,t);
  c.save();c.globalCompositeOperation='source-atop';c.fillStyle=air[n];c.globalAlpha=strength[n];c.fillRect(0,0,320,180);c.restore();c=old;
  let start=-mod(offset,320);
@@ -486,6 +591,22 @@ function driftingDetails(n,t,offset,y){
  }
 }
 
+// Keep exactly one focal point per course, independent of road distance.
+function centrepiece(n,cx,y,t,d){
+ switch(n){
+  case 0:{
+   const x=R(cx*1.71);
+   c.save();c.globalAlpha=.64;
+   oval(x,y+47,21,21,14);oval(x,y+47,17,17,23);oval(x,y+47,14,14,7);
+   box(x-22,y+52,32,1,23);box(x+10,y+57,16,1,23);c.restore();
+   octopus(cx,y,t);break
+  }
+  case 1:erupt(cx,y,t,d);break;
+  case 2:snowPeak(cx,y,t);c.save();c.translate(0,y);cable(t);c.restore();break;
+  case 3:harbour(cx,y,t);surf(t,y);break;
+  case 4:case 5:orbit(n,cx,y,t);break
+ }
+}
 function scenery(n,d,t,y=0,hide=0){
  const {far,near}=backdrop(n),W=viewW,H=viewH;
  if(reduced)t=0;
@@ -503,16 +624,7 @@ function scenery(n,d,t,y=0,hide=0){
  const pass=(b,rate,x0)=>{let x=mod(R(d*rate)+x0,640);blit(b,-x,y);if(x+W>640)blit(b,640-x,y)};
  pass(far,reduced?0:.084,0);
  driftingDetails(n,t,reduced?0:R(d*.084),y);
- const drift=reduced?0:d;
- if(n===0){
-  const x=R(viewW*.38-drift*.013);
-  c.save();c.globalAlpha=.67;
-  oval(x,y+47,25,25,14);oval(x,y+47,21,21,23);oval(x,y+47,18,18,7);
-  box(x-25,y+52,32,1,23);box(x+10,y+57,16,1,23);c.restore();
-  octopus(t,drift,y)
- }
- if(n===1)erupt(t,drift,y);
- if(n===3)surf(t,y);
+ centrepiece(n,W/2,y,t,reduced?0:d);
  if(hide<.16)pass(near,reduced?0:.31,0);
  if(!reduced&&hide===0){
   const intensity=course.intensity[cap(F((run.x-course.start)/170),0,47)];
@@ -678,10 +790,11 @@ function race(){
  car(a.x,a.z,match&&!match.first?(save.skin+1)%6:save.skin,false);
  for(const b of a.bits){const size=b.life>.22?2:1;box(gx(b.x),R(b.y*z)+cam,size,size,b.color===sun?46:b.color==='#ff64d1'?59:7)}
  hud();
- if(a.time<.48)caption(a.time<0?Math.ceil(-a.time/.6):'GO!',W/2,Math.max(lineY-65,W===240?83:42),46,2);
- else if(a.time<3)caption('TAP TO JUMP!',W/2,Math.max(lineY-68,W===240?83:42),7);
- else if(a.slow>.32)caption('OOPS!',W/2,Math.max(lineY-72,W===240?83:42),7);
- else if(a.boost>.38)caption('BOOST!',W/2,Math.max(lineY-72,W===240?83:42),46)
+ const messageY=H-(W===240?Math.max(58,R(H*.22)):31);
+ if(a.time<.48)caption(a.time<0?Math.ceil(-a.time/.6):'GO!',W/2,messageY-3,46,2);
+ else if(a.time<3)caption('TAP TO JUMP!',W/2,messageY,7);
+ else if(a.slow>.32)caption('OOPS!',W/2,messageY,7);
+ else if(a.boost>.38)caption('BOOST!',W/2,messageY,46)
 }
 // Read unrounded heights. Two passes account for the shorter projected
 // wheelbase on steep hills. Blend pitch in and out of a jump continuously.
@@ -715,7 +828,7 @@ function hud(){
  ball(x+1+fraction*122,py(fraction),3,0);ball(x+1+fraction*122,py(fraction),2,46);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(x+123+i*2,y+1+j*2,2,2,(i+j)%2?1:55);
  const tag=school?school.nick:match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
- caption(tag.toUpperCase(),W/2,y+23,7)
+ caption(tag.toUpperCase(),compact?W/2:edge+tag.length*3+6,y+23,7)
 }
 
 function revealFrame(now){
