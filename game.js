@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const dialog=document.querySelector('dialog');
 const names=['Coconut Coast','Volcano Valley','Frosty Peaks','Ocean Rush','Cosmic Circuit','Starfall Sprint'], colours=['Cherry','Lagoon','Grape','Mango','Mint','Rose'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let w,h,phase='home',level=0,week=WEEK,course,run,clock=0,sound=false,audio,live=false;
+let w,h,phase='home',level=0,week=WEEK,course,run,clock=0,logoStart=0,sound=false,audio,live=false;
 let save={skin:0,best:[0,0,0],wins:0};
 try{const record=JSON.parse(localStorage.geckoRacing1);if(record&&skins[record.skin]&&record.best.length>=3)save=record}catch{}
 while(save.best.length<6)save.best.push(0);
@@ -50,6 +50,7 @@ function resetCup(){
  match=null;
 }
 function home(){
+  logoStart=clock;
  hideMap();
  stopBoard();school=null;ghost=null;chartState=null;closeQuiz();
  resetCup();if(level>4)level=0;
@@ -97,14 +98,14 @@ function tick(dt){
   a.buffer-=dt;
   a.vy-=1600*dt;a.z=Math.max(0,a.z+a.vy*dt);if(a.z===0)a.vy=0;
   const speed=(a.slow?162:a.boost?440:300)+level*10+(level===2?24*Math.sin(a.x/360):level===3?16*Math.sin(a.x/150):0);
-  if(!k.found&&Math.abs(a.x-k.gem)<48&&a.z>53){k.found=true;a.lick=clock+.35;tone(997);tone(1490,.3,.08);burst(k.gem,k.ground(k.gem)-180,'#ff64d1')}
+  if(!k.found&&Math.abs(a.x-k.gem)<56&&a.z>53){k.found=true;a.lick=clock+.35;tone(997);tone(1490,.3,.08);burst(k.gem,k.ground(k.gem)-180,'#ff64d1')}
   melody(a.time);
-  a.x+=dt*speed*1.12;
+  a.x+=dt*speed*1.32;
   for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){a.used.add(p);a.boost=.82;a.slow=0;tone(500);tone(820,.14,.08);burst(p,k.ground(p)-30,'#6dffff')}
   for(const b of k.barriers)if(Math.abs(b-a.x)<44&&a.z<38&&!a.hits.has(b)){
     a.hits.add(b);a.slow=.75;a.boost=0;tone(135,.23,0,'triangle');burst(b,k.ground(b)-20,'#ff6747')
   }
-  for(const item of k.stars)if(!item.got&&Math.abs(item.x-a.x)<48&&Math.abs(item.y-(k.ground(a.x)-a.z-49))<64){
+  for(const item of k.stars)if(!item.got&&Math.abs(item.x-a.x)<56&&Math.abs(item.y-(k.ground(a.x)-a.z-49))<64){
     item.got=true;a.score++;tone(850,.1);tone(1150,.12,.055);burst(item.x,item.y,sun)
   }
   for(const b of a.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt}

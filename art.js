@@ -41,34 +41,92 @@ function caption(value,x,y,col=7,s=1){
 function flag(x,y,flip=1){
  for(let i=0;i<7;i++)for(let j=0;j<5;j++){let col=(i+j)%2?7:1;box(x+flip*i*3,y+j*3+R(1.7*sin(i*.95)),3,3,col)}
 }
-// Slanted enamel title sign. The letters share a single navy field.
-const logo=sprite(169,78,()=>{
- flag(21,14,-1);flag(147,14);
+// A little enamel sign assembled at native resolution, then scaled once for portrait.
+const titlePlate=sprite(169,78,()=>{
  for(let j=0;j<68;j++){
-  const dx=F((67-j)*.19),trim=Math.max(0,4-Math.min(j,67-j));
-  box(10+dx+trim,j,136-2*trim,1,j>63?1:0)
+  const x=10+F((67-j)*.19),k=Math.max(0,4-Math.min(j,67-j));
+  box(x+k,j,136-2*k,1,0);
+  if(j===1||j===61)box(x+5,j,126,1,2);
+  if(j>=2&&j<=60)box(x+1+k,j,1,1,2)
  }
- function word(t,x,y,s,lit,base,shade){
-  for(const ch of t){
-   alphabet[ch].forEach((v,i)=>{
-    for(let j=0;j<5;j++)if(v&(16>>j))for(let u=0;u<s;u++){
-     const k=i*s+u;
-     box(x+j*s+F((7*s-k)*.21),y+k,s+1,1,k===0?55:k<3*s?lit:k<6*s?base:shade)
-    }
-   });
-   x+=s*6+1
+});
+function titleRow(t,x,s,lit,base,shade,deep){
+ return sprite(169,34,()=>{
+  for(let pass=0;pass<2;pass++){
+   let p=x;
+   for(const ch of t){
+    alphabet[ch].forEach((v,i)=>{
+     for(let j=0;j<5;j++)if(v&(16>>j))for(let u=0;u<s;u++){
+      const k=i*s+u;
+      box(p+j*s+F((7*s-k)*.21)-(pass?0:1),k+(pass?0:2),s+1,1,
+       pass?(k===0?55:k<3*s?lit:k<6*s?base:shade):deep)
+     }
+    });
+    p+=s*6+1
+   }
+  }
+ })
+}
+const limeRow=titleRow('GECKO',24,4,30,29,28,26),goldRow=titleRow('RACING',25,3,7,47,46,44);
+const signBuffer=sprite(169,78,()=>{}),signInk=signBuffer.getContext('2d');
+function grandPrix(x,y,w,h,t,elapsed){
+ const target=c;c=signInk;c.clearRect(0,0,169,78);
+ const u=mod(t,4.6),beam=R(-30+u*218);
+ const fly=delay=>Math.pow(1-cap((elapsed-delay)*2.6,0,1),3);
+ const punch=R(3*Math.max(0,1-abs(elapsed-.48)*9));
+ for(const side of [-1,1]){
+  // Two chequered pennants attached to the back of the plate.
+  const reach=R(25*(1-fly(.16)));
+  for(let i=0;i<reach;i++){
+   const ax=side>0?144+i:24-i,ay=14+R((.55+i*.105)*sin(t*6.83-i*.29));
+   for(let j=0;j<5;j++)box(ax,ay+4*j,1,4,(F(i/4)+j)%2?1:(i%20<6?63:7))
   }
  }
- word('GECKO',24,5,4,30,29,28);
- word('RACING',25,38,3,7,47,46);
- for(let j=0;j<15;j++){
-  let trim=6-abs(7-j);
-  box(22+trim,63+j,123-2*trim,1,j>=13?34:35)
+ const nudge=R(7*fly(0));
+ blit(titlePlate,-nudge,0);
+ const p=R(11*fly(0)),q=R(7*fly(.09));
+ blit(limeRow,-p,4-punch);blit(goldRow,q,37+punch);
+ if(beam<190&&elapsed>.42){
+  c.save();c.globalCompositeOperation='source-atop';
+  for(let j=0;j<62;j++){
+   const k=beam-F(j*.42);
+   c.globalAlpha=.12;box(k-6,j,17,1,55);
+   c.globalAlpha=.43;box(k,j,4,1,55);c.globalAlpha=.23;box(k+8,j,2,1,55)
+  }
+  c.restore()
  }
- text('WORLD TOUR',84,66,7)
-});
-
-
+ const unfurl=R(22*fly(.19));
+ for(let j=0;j<15;j++){
+  const trim=6-abs(7-j)+unfurl;
+  box(22+trim,63+j,123-2*trim,1,j>=13?34:j===0?37:35);
+  if(j>1&&j<12)for(const a of [37,123])for(let k=0;k<2;k++)
+   if(unfurl<5)box(a+k*5+F((11-j)/3),63+j,2,1,36)
+ }
+ text('WORLD TOUR',84,66,7);
+ c=target;
+ {
+  const dash=Math.max(0,1-abs(u-.68)*4);
+  const top=y+R(1.4*sin(t*2.73))-R(dash*2);
+  x+=R(dash*4);
+  if(!reduced){
+   for(let i=0;i<6;i++){
+    const age=mod(u+i*.087,4.6);
+    if(age>.86)continue;
+    const b=top+R(h*(.42+.07*i)),span=R((11+rand(i+6)*16)*sin(age*3.65));
+    const ex=x+R(w*.12-age*26);
+    box(Math.max(1,ex-span),b,Math.min(ex-1,span),i%2?1:2,i%2?7:i<3?30:46)
+   }
+  }
+  c.drawImage(signBuffer,x,top,w,h);
+  for(const [a,b,s] of [[32,6,.29],[135,34,.76],[110,58,1.67],[55,21,3.33]]){
+   const size=R(5*Math.max(0,1-abs(u-s)*5));
+   if(size>0&&elapsed>.4){
+    const X=x+R(w*a/169),Y=top+R(h*b/78);
+    if(size>=3)box(X-1,Y-1,3,3,47);gleam(X,Y,55,size)
+   }
+  }
+ }
+}
 
 const dyes=[[33,34,35,36,37],[16,8,10,60,61],[56,57,58,59,39],[42,44,45,46,47],[24,26,27,28,30],[57,58,59,37,39]];
 const skins=dyes.map(v=>[ink[v[2]]]);
@@ -275,14 +333,16 @@ function crab(x,y,t){
 }
 
 // Coconut Coast. Four scrolling planes with integer-pixel motion.
-const sky=sprite(320,180,()=>{
+function coastSky(sunlit){return sprite(320,180,()=>{
  box(0,0,320,98,11);box(0,0,320,16,10);
  for(let [y,n] of [[35,12],[54,13],[70,14],[86,15]])box(0,y,320,100-y,n);
- oval(239,49,26,26,14);oval(239,49,21,21,23);oval(239,49,18,18,7);
- box(214,58,24,1,23);box(249,62,16,1,23);
+ if(sunlit){oval(239,49,26,26,14);oval(239,49,21,21,23);oval(239,49,18,18,7);
+ box(214,58,24,1,23);box(249,62,16,1,23)}
  box(0,95,320,85,18);box(0,95,320,2,14);box(0,97,320,8,20);box(0,105,320,10,19);
  for(let i=0;i<95;i++){let y=97+F(rand(110+i)**2*34);box(rand(i+6)*318,y,2+rand(i+46)*10,1,i%4?20:13)}
 });
+}
+const sky=coastSky(true),baySky=coastSky(false);
 function cloud(w,h,seed){return sprite(w,h,()=>{
  for(let i=0;i<9;i++){
  let x=(i+1)*w/11,r=F(Math.min(h-3,w/7)*(.28+.72*sin(i/9*Math.PI))* (.58+.48*rand(seed+i)));

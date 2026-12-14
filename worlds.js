@@ -8,23 +8,162 @@ function cone(x,y,s){
  oval(x,y-60*s,R(13*s),R(3*s),36);oval(x,y-60*s,R(10*s),R(2*s),46)
 }
 function valley(){
- bands(0,32,12,33,28,34,44,35,61,36,81,37,97,44);
- ball(257,62,25,37);ball(257,62,20,38);ball(257,62,17,47);
- puff(24,46,69,5,37,36);puff(193,52,62,4,37,36);puff(275,67,46,3,38,37);
- hills(94,16,35,1.2);
-
- cone(148,102,.69);cone(326,109,.48);
+ bands(0,32,13,33,34,34,56,35,75,36,87,37,100,44);
+ puff(24,46,69,5,36,35);puff(193,52,62,4,37,36);puff(275,67,46,3,38,37);
+ hills(94,13,34,1.2);cone(32,106,.52);cone(297,108,.33);
  box(0,100,320,50,35);box(0,100,320,3,45);
  for(let i=0;i<57;i++)box(rand(i+5)*315,103+rand(i*5)*22,rand(3*i)*27,1,i%4?36:46);
- for(let i=0;i<23;i++)box(rand(i*4)*320,43+rand(7*i)*50,1,2,i%3?45:47);
- // A small abandoned mine railway on a timber trestle
- for(let x=198;x<333;x+=23){line(x,88,x+22,109,32,2);line(x+22,88,x,109,32,2);box(x,87,4,28,32);box(x,87,1,28,42)}
- box(193,86,130,4,32);box(194,85,130,1,44);for(let j=0;j<16;j++)box(194+j*9,84,4,2,40);
- for(let j=0;j<2;j++){let x=234+j*23;ball(x,82,3,32);ball(x+11,82,3,32);poly(32,x-5,71,x+16,71,x+13,82,x-1,82);box(x-4,72,20,2,43);for(let k=0;k<3;k++)ball(x+k*5,71,3,32)}
- poly(32,0,91,18,88,35,95,55,116,70,123,81,136,0,155);
- poly(32,151,133,188,105,208,109,228,105,264,112,299,97,320,95,320,154,153,159);
-
 }
+// Glowing basalt, with three channels cut into the cone.
+const mountain=sprite(228,66,()=>{
+ poly(32,0,65,39,47,73,26,92,5,125,5,147,29,163,42,194,52,226,65);
+ poly(33,17,64,71,32,85,21,80,35,91,28,78,47,58,49);
+ poly(33,59,65,99,27,104,18,103,36,110,29,115,50,128,60);
+ poly(33,122,15,151,42,177,55,159,53,176,65,137,56,133,41,119,34);
+ poly(34,44,46,75,27,92,5,126,5,150,33,129,22,125,29,112,15,100,22,90,32,93,17,77,33);
+ poly(35,74,30,92,4,126,4,139,20,122,13,125,20,111,10,104,19,98,11,88,21,89,14);
+ for(let j=0;j<26;j++){
+  const x=F(rand(j)*176)+20,b=R(abs(108-x)*.6+13+rand(j+9)*23);
+  line(x,b,x+(x<108?-4:4),b+2,j%3?33:34,1)
+ }
+});
+const magma=sprite(256,184,()=>{}),magmaInk=magma.getContext('2d');
+function erupt(t,d,y){
+ const target=c;c=magmaInk;c.clearRect(0,0,256,184);
+ const power=.5+.5*sin(2.2*t),jet=Math.pow(power,3);
+ c.save();c.translate(128,111);
+ // Slow ash and a luminous core, with a quicker fountain in front.
+ for(let i=0;i<16;i++){
+  const q=mod((15-i)/16+t*.25,1),x=R(54*q*q+4*sin(11*q+t)),h=-R(80*q),r=R(6+21*q);
+  c.globalAlpha=cap((1-q)*4,0,1);
+  ball(x,h,r,33);ball(x+2,h-3,r-2,32);ball(x+r-3,h+3,R(r*.55),32);
+  if(q<.46)ball(x-2,h+5,R(r*.8),34)
+ }
+ c.globalAlpha=.21;ball(0,-1,32+R(13*jet),36);
+ c.globalAlpha=.4;ball(0,-2,23+R(8*jet),46);
+ c.globalAlpha=1;
+ for(let i=0;i<13;i++){
+  const a=sin(t*5+i*16),b=sin(t*11+i*3),x=2*i-12;
+  const h=(14+32*jet)*(1-abs(x)/17)*(.85+.24*a+.13*b);
+  poly(35,x-5,0,x-4,h*-.41,x+R(5*a),-h,x+3,-h*.46,x+6,0);
+  poly(36,x-4,0,x+R(3*a),-h*.81,x+5,0);
+  poly(46,x-3,0,x+R(2*b),-h*.56,x+4,0)
+ }
+ // A bright central column breaking into three plumes.
+ for(let j=-1;j<=1;j++){
+  const h=R((9+32*jet)*(1-.32*abs(j))*(.86+.13*sin(10*t+5*j)));
+  const x=6*j,b=x+R(4*sin(t*6+j)+10*j*jet);
+  poly(36,x-6,0,x-4,-h*.44,b-3,-h,b+2,-h*.74,x+6,0);
+  poly(46,x-4,0,x-2,-h*.32,b,-h*.94,x+4,0);
+  poly(47,x-2,0,b,-h*.6,x+3,0);
+  ball(b,-h-3,1,46)
+ }
+ for(let j=0;j<29;j++){
+  const f=mod(t*.84+rand(j+9),1),side=j%2?1:-1;
+  const dx=side*(24+rand(j+3)*55),peak=12+rand(j+17)*20+20*Math.pow(.5+.5*sin((t-f/.84)*2.2),2);
+  const Y=k=>R(-4*peak*k*(1-k)+k*k*34);
+  const x=side*4+R(dx*f),b=Y(f),r=j%4===0?2:1;
+  line(x,b,x-R(dx*.047),Y(f-.047),35,r);ball(x,b,r,36);
+  box(x,b-1,r,2,j%3?46:47)
+ }
+ blit(mountain,-108,-4);
+ const paths=[[[ -9,1],[-19,11],[-21,20],[-37,29],[-38,35],[-58,43],[-78,54],[-98,60]],
+ [[1,1],[-4,12],[1,16],[-8,26],[-6,32],[-18,41],[-15,45],[-31,54],[-43,60]],
+ [[11,1],[21,12],[18,19],[33,31],[39,31],[43,38],[63,45],[70,51],[93,60]]];
+ for(let j=0;j<3;j++){
+  const p=paths[j];
+  for(let i=1;i<p.length;i++){
+   const [a,b]=p[i-1],[x,z]=p[i],w=i<3||j===1?5:3;
+   line(a-2,b,x-2,z,35,w+2);line(a-1,b,x-1,z,36,w);
+   line(a,b,x,z,46,w-2)
+  }
+  for(let k=0;k<5;k++){
+   const f=mod(t*.61+j*.24+k*.2,1)*(p.length-1),m=F(f),[a,b]=p[m],[x,z]=p[m+1];
+   line(a+(x-a)*(f-m),b+(z-b)*(f-m),a+(x-a)*(f-m+.2),b+(z-b)*(f-m+.2),47,2)
+  }
+ }
+ oval(0,1,17,4,36);oval(0,0,15,3,46);oval(0,-1,11+R(2*power),1,47);
+ c.restore();
+ c.save();c.globalCompositeOperation='source-atop';c.fillStyle='#ed9989';c.globalAlpha=.24;c.fillRect(0,0,256,184);c.restore();c=target;
+ blit(magma,viewW*.72-128-d*.034,y-68);
+ // Moving crust over a hot lake with small rising bubbles.
+ c.save();c.globalAlpha=.78;
+ for(let i=0;i<46;i++){
+  const x=mod(i*73-t*(8+i%7)-d*.12,viewW+45)-24,b=y+103+mod(i*7,20);
+  box(x,b,9+i%12,2,i%3===0?34:36);box(x+1,b,5+i%10,1,i%3===0?35:46);
+  if(i%6===0){const q=mod(t*.91+rand(i),1);oval(x,b,4,R(3*sin(q*3.14)),36);box(x-1,b-9*sin(q*3.14),2,2,47)}
+ }
+ c.restore()
+}
+
+// One animal in the bay. The tide hides the roots of the arms and the mantle.
+const beast=sprite(222,120,()=>{}),beastInk=beast.getContext('2d');
+function octopus(t,d,y){
+ const target=c;c=beastInk;c.clearRect(0,0,222,120);
+ const breathe=sin(t*2.1),dive=Math.pow(.5+.5*cos(t*1.12+1.25),6);
+ const sea=104,head=R(67+3*breathe+36*dive),look=sin(t*1.3)>.75?1:-2;
+ c.save();c.beginPath();c.rect(0,0,222,sea);c.clip();
+ c.translate(111,0);
+ function arm(side,front){
+  const phase=t*1.98+side*1.62+front*2.3;
+  const flex=sin(phase),swing=cos(phase);
+  const apex=(front?78:39)+(front?8:13)*flex+16*dive+(side===1?0:5);
+  const X=(front?44:75)+(front?4:10)*swing;
+  const points=[];
+  function curl(x0,y0,x1,y1,x2,y2,x3,y3,count,start,end){
+   for(let i=0;i<=count;i++){
+    let u=i/count,v=1-u;
+    const blend=(a,b,m,n)=>R(a*v*v*v+3*b*v*v*u+3*m*v*u*u+n*u*u*u);
+    points.push([blend(x0,x1,x2,x3),blend(y0,y1,y2,y3),R(start*v+end*u)])
+   }
+  }
+  curl(front?7:34,113, X+5,110, X-34,apex+9,X-5,apex,40,11,5);
+  const reach=front?0:Math.pow(.5+.5*sin(phase+1.3),2);
+  curl(X-5,apex,X+16,apex-8,X+19+6*flex,apex+18-26*reach,X+5+14*reach,apex+19-32*reach,23,5,3);
+  curl(X+5+14*reach,apex+19-32*reach,X-5+27*reach,apex+20-39*reach,X-4+23*reach,apex+7-32*reach,X+4+3*flex+8*reach,apex+10-35*reach,11,3,1);
+  c.save();c.scale(side,1);
+  for(const [x,b,r] of points)ball(x,b,r,56);
+  for(const [x,b,r] of points)ball(x,b-1,Math.max(0,r-1),57);
+  for(const [x,b,r] of points)ball(x-1,b-2,Math.max(0,r-2),front?58:34);
+  for(let j=4;j<points.length-3;j+=4){
+   const [x,b,r]=points[j],[a,l]=points[j-2],[h,k]=points[j+2];
+   const dist=Math.hypot(h-a,k-l)||1;
+   const X=x-R((k-l)*(r-2)/dist),Y=b+R((h-a)*(r-2)/dist);
+   const size=r>6?2:1;ball(X,Y,size,39);if(size>1)px(X,Y,59)
+  }
+  c.restore()
+ }
+ for(const s of [-1,1])arm(s,0);
+ // Smooth crown, temple spots, and a frown that blinks and tracks Gecko.
+ oval(0,head+5,30,31,56);oval(0,head+3,29,30,57);
+ oval(-2,head-1,26,25,58);oval(-6,head-5,21,20,59);
+ oval(1,head+2,25,21,58);oval(-10,head-19,5,2,39);ball(-18,head-15,2,39);
+ oval(0,head+24,33,16,57);
+ for(const s of [-1,1]){
+  for(const [a,b,r] of [[19,-9,3],[23,-4,1],[15,-5,1]])ball(s*a,head+b,r,59);
+  const eye=s*13,b=head+10;
+  if(mod(t+.6,3.8)<.13){line(eye-7,b-2*s,eye+7,b+2*s,56,3);continue}
+  oval(eye,b,11,10,56);oval(eye,b,9,8,47);
+  oval(eye+look,b,4,7,56);box(eye+look-2,b-4,3,3,55);
+  poly(57,eye-s*11,b-13,eye+s*11,b-13,eye+s*11,b-9,eye-s*11,b-2);
+  line(eye-s*10,b-3,eye+s*9,b-10,56,2)
+ }
+ oval(0,head+23,7,5,59);oval(0,head+24,4,3,56);
+ for(const s of [-1,1])arm(s,1);
+ c.restore();
+ for(const x of [47,75,109,141,175]){
+  const b=sea+R(1.6*sin(t*4.5+x));
+  oval(x,b,17,2,19);box(x-15,b-1,31,1,14);box(x-9,b,13,1,55);
+  for(let i=0;i<4;i++){
+   const f=mod(t*1.22+i*.25+rand(x),1);
+   box(x+(i%2?1:-1)*(8+10*f),b-1-(4+3*i)*4*f*(1-f),2,2,14)
+  }
+ }
+ for(let i=0;i<15;i++)box(mod(i*31+t*7,152)+32,108+mod(i,5),5+mod(i,12),1,i%2?14:19);
+ c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=.31;c.fillStyle=air[0];c.fillRect(0,0,222,120);c.restore();c=target;
+ blit(beast,viewW*.68-111-d*.017,y)
+}
+
 function alpine(x,y,s){
  const d=(color,...pts)=>poly(color,...pts.map((a,i)=>i%2?y+R(a*s):x+R(a*s)));
  d(62,-87,0,-30,-46,-14,-55,-3,-73,6,-70,25,-43,32,-40,84,0);
@@ -155,13 +294,13 @@ function cup(x,y){
 function checker(x,y,w,h,n,m){for(let j=0;j<h;j++)for(let i=0;i<w;i++)box(x+i*6,y+j*6,6,6,(i+j)%2?n:m)}
 
 // Aerial perspective applies only to background planes. Road and actors use the full palette.
-const air=['#95dce0','#ec9a89','#a2d6ec','#86d3dc','#866ba4','#5496ad'];
-const strength=[.41,.40,.39,.40,.41,.42];
+const air=['#95dce0','#d58582','#a2d6ec','#86d3dc','#866ba4','#5496ad'];
+const strength=[.41,.32,.39,.40,.41,.42];
 const layers=[];
 function backdrop(n){
  if(layers[n])return layers[n];
  const base=sprite(320,180,()=>{
-   if(!n){blit(sky,0,0);blit(clouds[0],4,48);blit(clouds[2],100,68);blit(isles[0],31,51);blit(isles[1],174,51);blit(bank,0,111);return}
+   if(!n){blit(baySky,0,0);blit(clouds[0],4,48);blit(clouds[2],100,68);blit(isles[0],31,51);blit(isles[1],174,51);blit(bank,0,111);return}
    if(n===1)valley();if(n===2)frost();if(n===3)ocean();if(n>3)starscape(n===5)
  });
  // Cache the muted, mirrored panorama. No per-frame image filtering on phones.
@@ -169,9 +308,15 @@ function backdrop(n){
  c.fillStyle=air[n];c.globalAlpha=strength[n];c.fillRect(0,0,640,180);c.globalAlpha=1});
  const near=sprite(640,180,()=>{
    if(!n){
-    blit(trees[0],12,10);blit(stall,270,62);blit(trees[1],345,10);blit(trees[0],387,25)
+    blit(trees[0],12,20);blit(stall,478,76);blit(trees[1],554,63,.54)
    }else if(n===1){
-    for(const x of [38,217,542]){
+    for(let i=0;i<6;i++){
+     const x=387+20*i;line(x,101,x+18,119,32,2);line(x+18,101,x,119,32,2);box(x,99,3,28,32);box(x,99,1,28,42)
+    }
+    box(384,98,126,3,32);box(384,97,126,1,44);
+    for(let j=0;j<16;j++)box(385+j*8,96,4,2,40);
+    for(let j=0;j<2;j++){const x=421+j*21;ball(x,94,3,32);ball(x+10,94,3,32);poly(32,x-5,84,x+15,84,x+12,94,x-1,94);box(x-4,85,18,2,43);for(let k=0;k<3;k++)ball(x+k*5,84,3,32)}
+    for(const x of [38,327,542]){
      poly(32,x-33,148,x-14,106,x,95,x+13,100,x+27,139);
      poly(33,x-14,106,x,95,x+5,98,x-10,118)
     }
@@ -193,18 +338,6 @@ function landmarks(n,t){
   boat(61+R(16*sin(t*.42)),103,t);
   gulls(t,mod(t*8+110,359)-32,41);
   blit(clouds[1],mod(19-t*3,400)-58,31)
- }else if(n===1){
-  // Billowing ash rises from the mouth, with slow wind shear at the top.
-  for(let j=7;j>=0;j--){
-   const a=mod(j+t*1.1,8),x=147-R(a*5+sin(a*.95-t)*a*.65),y=61-R(a*7),r=R(2+a*1.58);
-   c.globalAlpha=cap(8-a,0,1);ball(x,y,r,33);ball(x-2,y-1,r-1,32);
-  }
-  c.globalAlpha=1;
-  for(let i=0;i<9;i++){
-   const a=mod(i/9+t*.53,1);box(148+(i-4)*5*a,60-a*27,1,2,i%2?47:36)
-  }
-  oval(148,61,6+R(1.5*sin(5*t)),1,47);
-  for(let i=0;i<9;i++)box(mod(i*33+t*6,192),103+i%4,7,1,46)
  }else if(n===3){
   gulls(t,mod(155+t*7,357)-31,50);boat(53+R(13*sin(t*.48)),83,t);
  }else {
@@ -342,6 +475,7 @@ function surf(t,y){
 }
 
 function driftingDetails(n,t,offset,y){
+ if(n===1)return;
  if(n===2){c.save();c.translate(0,y);cable(t);c.restore();return}
  const old=c;c=airCtx;c.clearRect(0,0,320,180);landmarks(n,t);
  c.save();c.globalCompositeOperation='source-atop';c.fillStyle=air[n];c.globalAlpha=strength[n];c.fillRect(0,0,320,180);c.restore();c=old;
@@ -369,6 +503,15 @@ function scenery(n,d,t,y=0,hide=0){
  const pass=(b,rate,x0)=>{let x=mod(R(d*rate)+x0,640);blit(b,-x,y);if(x+W>640)blit(b,640-x,y)};
  pass(far,reduced?0:.084,0);
  driftingDetails(n,t,reduced?0:R(d*.084),y);
+ const drift=reduced?0:d;
+ if(n===0){
+  const x=R(viewW*.38-drift*.013);
+  c.save();c.globalAlpha=.67;
+  oval(x,y+47,25,25,14);oval(x,y+47,21,21,23);oval(x,y+47,18,18,7);
+  box(x-25,y+52,32,1,23);box(x+10,y+57,16,1,23);c.restore();
+  octopus(t,drift,y)
+ }
+ if(n===1)erupt(t,drift,y);
  if(n===3)surf(t,y);
  if(hide<.16)pass(near,reduced?0:.31,0);
  if(!reduced&&hide===0){
@@ -408,7 +551,7 @@ function homeHill(x){
 }
 function title(){
  const t=reduced?0:clock,W=viewW,H=viewH,tall=W===240;
- const ground=R(H*(tall?.554:.712)),speed=73,d=R(speed*t),skyY=ground-137;
+ const ground=R(H*(tall?.554:.712)),speed=86,d=R(speed*t),skyY=ground-137;
  box(0,0,W,H,10);
  c.save();c.translate(0,skyY);
  const skyX=tall?-87:20;
@@ -434,7 +577,7 @@ function title(){
  road(d,p=>R(lane(p)));
  const lw=tall?Math.min(165,R((H*.416-scale*40-20)*169/78)):169;
  const lh=R(lw*78/169),logoY=tall?R(.137*H):R(.371*H-lh/2);
- c.drawImage(logo,R((tall?W/2:W*.325)-lw/2),logoY,lw,lh);
+ grandPrix(R((tall?W/2:W*.325)-lw/2),logoY,lw,lh,t,reduced?2:t-logoStart);
  const l=lane(x+speed*t-13*scale),r=lane(x+speed*t+13*scale),pitch=Math.atan2(r-l,26*scale);
  const base=(l+r)/2+.63*scale;
  for(let j=-19;j<=19;j++)box(x+j*scale,lane(x+d+j*scale),scale,1,41);
