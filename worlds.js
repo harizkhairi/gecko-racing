@@ -85,7 +85,7 @@ function erupt(cx,y,t,d){
  oval(0,1,17,4,36);oval(0,0,15,3,46);oval(0,-1,11+R(2*power),1,47);
  c.restore();
  c.save();c.globalCompositeOperation='source-atop';c.fillStyle='#ed9989';c.globalAlpha=.24;c.fillRect(0,0,256,184);c.restore();c=target;
- blit(magma,cx-128,y-65);
+ c.drawImage(magma,cx-128,y-65);
  // Moving crust over a hot lake with small rising bubbles.
  c.save();c.globalAlpha=.78;
  for(let i=0;i<46;i++){
@@ -161,7 +161,7 @@ function octopus(cx,y,t){
  }
  for(let i=0;i<15;i++)box(mod(i*31+t*7,152)+32,108+mod(i,5),5+mod(i,12),1,i%2?14:19);
  c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=.31;c.fillStyle=air[0];c.fillRect(0,0,222,120);c.restore();c=target;
- blit(beast,cx-111,y)
+ c.drawImage(beast,cx-111,y)
 }
 
 function alpine(x,y,s){
@@ -455,9 +455,10 @@ const fuji=sprite(256,96,()=>{
  c.globalCompositeOperation='source-atop';c.globalAlpha=.24;c.fillStyle=air[2];c.fillRect(-128,0,256,96)
 });
 function snowPeak(cx,y,t){
- c.save();c.translate(cx,y);
- c.globalAlpha=.78;ball(62,47,17,37);ball(62,46,15,38);box(44,54,44,1,39);
- c.globalAlpha=1;blit(fuji,-128,26);
+ c.save();c.translate(0,y);
+ const sunX=R(viewW*.785);
+ c.globalAlpha=.78;ball(sunX,47,17,37);ball(sunX,46,15,38);box(sunX-18,54,44,1,39);
+ c.translate(cx,0);c.globalAlpha=1;blit(fuji,-128,26);
  c.globalAlpha=.72;
  for(const [x,b,w,dir] of [[-80,71,60,1],[55,64,39,-1],[-17,92,88,-1]]){
   const a=x+R(13*sin(t*.5+dir*b));
@@ -591,11 +592,20 @@ function driftingDetails(n,t,offset,y){
  }
 }
 
-// Keep exactly one focal point per course, independent of road distance.
+// The horizon follows distance, not elapsed time. The road travels ~2480
+// scene pixels and the far panorama ~208. A single landmark travels at
+// most 80, with less travel on narrow screens so the silhouette stays in view.
+function horizonX(width){
+ if(reduced)return width/2;
+ const span=width===240?34:80;
+ const progress=cap(run.x/course.finish,0,1);
+ // One physical canvas pixel per step keeps the unfiltered artwork sharp.
+ return width/2+R((1-2*progress)*span)/2
+}
 function centrepiece(n,cx,y,t,d){
  switch(n){
   case 0:{
-   const x=R(cx*1.71);
+   const x=R(viewW*.855);
    c.save();c.globalAlpha=.64;
    oval(x,y+47,21,21,14);oval(x,y+47,17,17,23);oval(x,y+47,14,14,7);
    box(x-22,y+52,32,1,23);box(x+10,y+57,16,1,23);c.restore();
@@ -624,7 +634,7 @@ function scenery(n,d,t,y=0,hide=0){
  const pass=(b,rate,x0)=>{let x=mod(R(d*rate)+x0,640);blit(b,-x,y);if(x+W>640)blit(b,640-x,y)};
  pass(far,reduced?0:.084,0);
  driftingDetails(n,t,reduced?0:R(d*.084),y);
- centrepiece(n,W/2,y,t,reduced?0:d);
+ centrepiece(n,horizonX(W),y,t,reduced?0:d);
  if(hide<.16)pass(near,reduced?0:.31,0);
  if(!reduced&&hide===0){
   const intensity=course.intensity[cap(F((run.x-course.start)/170),0,47)];
