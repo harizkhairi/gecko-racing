@@ -1,0 +1,11 @@
+export default {async fetch(request,env){
+ const {pathname}=new URL(request.url);
+ if(pathname==='/class')try{return await api(request,env.DB)}catch{return fail('Room service unavailable. Please try again.',503)}
+ if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
+ const raw='https://github.com/harizkhairi/gecko-racing/raw/refs/heads/main/';
+ if(pathname==='/demo.mp4')return Response.redirect(raw+'demo.mp4',302);
+ if(pathname==='/source.zip')return Response.redirect('https://github.com/harizkhairi/gecko-racing/archive/refs/heads/main.zip',302);
+ const file=['/','/index.html'].includes(pathname)?gameHTML:['/entry','/entry/','/entry.html'].includes(pathname)?entryPage:pathname==='/icon.svg'?iconSVG:null;
+ if(!file)return new Response('Page not found',{status:404});
+ return new Response(request.method==='HEAD'?null:file,{headers:{'Content-Type':pathname.endsWith('.svg')?'image/svg+xml':'text/html;charset=utf-8','Cache-Control':'no-cache','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Permissions-Policy':'camera=(), microphone=(), geolocation=()'}})
+}}

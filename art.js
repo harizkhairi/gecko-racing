@@ -57,7 +57,7 @@ function kart(x,y,s,tilt,spin,skin,t){
   shape('M-50 -43 Q-40 -76 -11 -77 Q-25 -71 -31 -44Z',light);
   shape('M-15 -82 Q1 -73 4 -49 L20 -51 Q15 -72 1 -82Z',white);
   shape('M-13 -44 Q40 -69 69 -54 Q82 -46 65 -43 L1 -37Z',dark,ink,4);
-  disc(-33,-21,18,red,ink,4);star(-33,-22,.48,-.15);back();
+  helmet(t);disc(-33,-21,18,red,ink,4);star(-33,-22,.48,-.15);back();
   // Body
   shape('M-84 -30 L-118 -42 -112 -25 -90 -18 M-84 -26 L-115 -15 -110 -5 -75 -9','#96bdca',ink,5);
   shape('M-103 -38 Q-72 -60 -49 -38 L16 -40 L50 -53 Q94 -57 108 -24 L121 -19 117 2 76 8 -91 8Z',red,ink,5);
@@ -65,9 +65,12 @@ function kart(x,y,s,tilt,spin,skin,t){
   shape('M33 -39 Q68 -55 88 -40 L50 -36Z',light);
   shape('M-110 -49 L-116 -69 -72 -63 -65 -46Z',red,ink,4);
   box(-42,-34,71,5,2,light);
-  disc(-6,-18,21,white,ink,4);label('7',-6,-14,34,ink);
+  disc(-6,-18,21,white,ink,4);label(String((save.skin+7)%10),-6,-14,34,ink);
   disc(104,-23,10,'#fff5a0',ink,4,7);box(89,-7,38,11,5,'#b8d3d7',ink,4);
-  wheel(-72,0,spin);wheel(67,0,spin);back()
+  wheel(-72,0,spin);wheel(67,0,spin);
+  if(save.kit===1){shape('M-130 -3 Q-67 19 125 -1 L100 16 L-99 16Z','#19e4de',ink,4);disc(70,7,6,white)}
+  if(save.kit===2){shape('M-79 -35L-144 -85L-124 -34Z',light,ink,5);shape('M-104 -17 L-158 -22 L-131 -6 L-164 -1 L-103 2Z',sun,ink,4)}
+  back()
 }
 const palettes=[
  ['#30bdf5','#95e6fb','#fff0b7','#fbffff','#60c6ce','#32b3aa','#138e81','#09665f','#08464c','#80d72a','#975339'],
@@ -84,7 +87,7 @@ function palm(x,y,s,flip,p){
 function cloud(x,y,s,col){
   at(x,y,s);shape('M-142 2 Q-135 -19 -96 -15 Q-86 -57 -46 -42 C-24 -125 68 -93 72 -36 Q116 -44 124 -13 Q163 -16 168 2Z',col);back()
 }
-function scenery(w,h,x,t,level){
+function coast(w,h,x,t,level){
   const p=palettes[level],scale=h/720;at(0,0,scale);w/=scale;
   box(0,0,w,720,0,grad(0,460,...p.slice(0,3)));
   const sx=w*.76;

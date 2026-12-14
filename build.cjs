@@ -1,0 +1,10 @@
+// Build offline HTML and a self-contained Worker from the same client files.
+const fs=require('node:fs'),path=require('node:path'),root=__dirname,get=n=>fs.readFileSync(path.join(root,n),'utf8'),b64=n=>fs.readFileSync(path.join(root,n)).toString('base64');
+const dest=process.argv[2]||path.join(root,'build');
+fs.mkdirSync(dest,{recursive:true});
+const css=get('game.css').replace(/url\(([a-z]+\.ttf)\)/g,(_,n)=>'url(data:font/ttf;base64,'+b64(n)+')');
+const html=get('index.html').replace('href="icon.svg"',()=> 'href="data:image/svg+xml;base64,'+b64('icon.svg')+'"').replace('<link rel="stylesheet" href="game.css">',()=>'<style>'+css+'</style>').replace(/<script src="([a-z]+\.js)"><\/script>/g,(_,n)=>'<script>'+get(n)+'</script>')+['nunito-license.txt','luckiestguy-license.txt','qr-license.txt'].map(n=>'\n<!-- '+get(n)+' -->').join('');
+fs.writeFileSync(path.join(dest,'Gecko-Racing.html'),html);
+const entry=get('entry.html').replaceAll('url(bold.ttf)','url(data:font/ttf;base64,'+b64('bold.ttf')+')').replaceAll('url(racing.ttf)','url(data:font/ttf;base64,'+b64('racing.ttf')+')');
+const htmlScript='const gameHTML='+JSON.stringify(html)+',entryPage='+JSON.stringify(entry)+',iconSVG='+JSON.stringify(get('icon.svg'))+';\n';
+fs.writeFileSync(path.join(dest,'worker.mjs'),htmlScript+get('room.mjs')+'\n'+get('routes.mjs'));

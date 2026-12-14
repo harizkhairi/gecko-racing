@@ -12,10 +12,12 @@ function validate(rows) {
   if(rows.length!==144 || rows.some(([t,p,v],i)=>!Number.isSafeInteger(t)||!Number.isFinite(p)||p<=0||!Number.isFinite(v)||v<0||(i&&t-rows[i-1][0]!==3600))) throw Error('Incomplete observations');
   return rows;
 }
-function makeCourse(rows,level,first=96-level*48) {
+function makeCourse(rows,level,first=[96,48,0,72,96,20][level]) {
   const data=rows.slice(first,first+48);
   const price=data.map(r=>r[1]), low=Math.min(...price), high=Math.max(...price);
-  const height=price.map(p=>(p-low)/(high-low||1)*(130+level*38));
+  const intensity=price.map((p,i)=>i?Math.abs(p/price[i-1]-1)*100:0);
+  const rise=[130,174,202,158,192,207][level];
+  const height=price.map(p=>(p-low)/(high-low||1)*rise);
   const spacing=170, start=460, end=start+47*spacing;
   function ground(x){
     const f=Math.max(0,Math.min(47,(x-start)/spacing)), i=Math.min(46,Math.floor(f)), t=f-i;
@@ -23,7 +25,7 @@ function makeCourse(rows,level,first=96-level*48) {
   }
   const pads=[];
   for(let i=0;i<4;i++){
-    const from=3+i*12, vols=data.slice(from,from+7).map(r=>r[2]);
+    const from=i*12, vols=data.slice(from,from+12).map(r=>r[2]);
     pads.push(start+(from+vols.indexOf(Math.max(...vols)))*spacing);
   }
   const barriers=[6,14,22,30,38,44].map(i=>start+i*spacing);
@@ -33,6 +35,6 @@ function makeCourse(rows,level,first=96-level*48) {
     stars.push({x,y:ground(x)-(barriers.includes(x)?145:55),got:false});
   }
   const peak=price.indexOf(high), answer=Math.floor(peak/16);
-  return {data,ground,pads,barriers,stars,answer,peak,start,end,finish:end+400,low,high};
+  return {data,rise,intensity,ground,pads,barriers,stars,answer,peak,start,end,finish:end+400,low,high};
 }
 if(typeof module!=='undefined')module.exports={pairHours,makeCourse,PRICE_URL,VOLUME_URL,validate};
