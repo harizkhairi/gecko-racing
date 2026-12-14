@@ -1,8 +1,12 @@
 // Run with Node 24+. No network requests or third-party dependencies.
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {makeCourse,validate,pairHours}=require('./courses.js');
+const {makeCourse,validate,pairHours,dailyRows}=require('./courses.js');
 const {WEEK,BONK}=require('./week.js');
 assert.deepEqual(WEEK.map(r=>r[0]),BONK.map(r=>r[0]));
+const day=Math.floor(WEEK.at(-1)[0]/86400);
+const cup=dailyRows([WEEK,BONK],day);
+assert.deepEqual(cup.map(rows=>[rows.length,rows[0][0],rows[47][0]]),Array(2).fill([48,day*86400-47*3600,day*86400]));
+assert.throws(()=>dailyRows([WEEK,BONK],day+1));
 for(const rows of [WEEK,BONK]){
   validate(rows);
   assert.throws(()=>validate(rows.slice(1)));
@@ -16,6 +20,7 @@ for(let level=0;level<=5;level++){
     const k=makeCourse(rows,level,offset);
     assert.deepEqual(k.data,rows.slice(offset,offset+48));
     assert.equal(k.stars.length,24);
+    assert.equal(k.stars.filter(s=>k.ground(s.x)-s.y>120).length,12);
     assert.equal(k.barriers.length,6);
     assert.equal(k.pads.length,4);
     assert.equal(k.data[k.peak][1],k.high);

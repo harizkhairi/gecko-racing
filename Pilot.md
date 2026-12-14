@@ -1,0 +1,32 @@
+# Gecko Racing classroom pilot
+
+**Can players find a peak on a graph they have never raced?** Allow five minutes for the game and two minutes for a check before and after. A teacher can run this with one device or a class.
+
+### Before playing
+
+Use your school's normal permission process. Keep the record anonymous. Draw a line through these six heights, evenly spaced, and divide it into three equal parts. Use divisions between points 2 and 3, then 4 and 5.
+
+**2 · 4 · 1 · 5 · 3 · 2**
+
+Ask “Which part contains the highest point? How can you tell?” Count how many choose the middle and give a reason. Keep the answer private until the end.
+
+### Play
+
+Choose **Classroom → Host a class → Coconut Coast**. Get devices ready, then create the room. Players scan the teacher's QR or enter the code. On one screen use **Race!** and take turns. Let students try the first jump without coaching. Notice whether they understand that the chart turned into the road.
+
+Select **Save recap** on the teacher screen before deleting the room. The file contains group totals. A player who skipped a question does not count as incorrect.
+
+### After playing
+
+Draw a new line in the same way using **4 · 2 · 5 · 1 · 6 · 3**. Repeat the question. The highest point is in the last third. Ask “If you drove this road, where would you see the tallest hill?”
+
+| Observation | Teacher's record |
+| --- | --- |
+| Number who tried both checks | |
+| Correct with a reason before / after | |
+| Number who started without help | |
+| One confusing moment | |
+| One change before using it again | |
+| Would you use this again? Why? | |
+
+Keep only group counts and anonymous teacher observations. Leave out names, faces, school names, codes and contact details. A short pilot can suggest improvements. It cannot establish a lasting learning benefit.

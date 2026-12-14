@@ -773,11 +773,12 @@ function obstacle(n,x,ground,time,seed){
 }
 
 function race(){
+ if(run.time<-.24&&run.pair){unfold();return}
  const W=viewW,H=viewH,n=level,k=course,a=run,t=reduced?0:clock;
  const {z,pos,off,cam,gy,gx,lineY}=camera();
  scenery(n,off,t,lineY-122);
  if(n===0)road(off,x=>gy(x/z));else earth(n,x=>gy((x+off)/z),off);
- for(const p of k.pads)if(gx(p)>-15&&gx(p)<W+15)boost(gx(p),()=>gy(p));
+ for(const p of k.pads)if(gx(p)>-15&&gx(p)<W+15){boost(gx(p),()=>gy(p));if(n===3&&p===k.rush){box(gx(p)-11,gy(p)-8,22,2,46);gleam(gx(p)+10,gy(p)-10,46,2)}}
  for(const p of k.barriers)if(!a.hits.has(p)&&gx(p)>-15&&gx(p)<W+15){
   obstacle(n,gx(p),gy(p),t,p);
  }
@@ -801,10 +802,10 @@ function race(){
  for(const b of a.bits){const size=b.life>.22?2:1;box(gx(b.x),R(b.y*z)+cam,size,size,b.color===sun?46:b.color==='#ff64d1'?59:7)}
  hud();
  const messageY=H-(W===240?Math.max(58,R(H*.22)):31);
- if(a.time<.48)caption(a.time<0?Math.ceil(-a.time/.6):'GO!',W/2,messageY-3,46,2);
+ if(a.time<.6)caption(a.time<0?'READY':a.rocket?'TURBO!':'GO!',W/2,messageY-3,46,2);
  else if(a.time<3)caption('TAP TO JUMP!',W/2,messageY,7);
  else if(a.slow>.32)caption('OOPS!',W/2,messageY,7);
- else if(a.boost>.38)caption('BOOST!',W/2,messageY,46)
+ else if(a.boost>.25)caption(a.rush?'VOLUME RUSH!':'ORCA BOOST!',W/2,messageY,61)
 }
 // Read unrounded heights. Two passes account for the shorter projected
 // wheelbase on steep hills. Blend pitch in and out of a jump continuously.
@@ -924,3 +925,66 @@ function decorate(title){
  paintBanner(0);
  pic.className='banner';pic.setAttribute('aria-hidden','true');$('heading').after(pic)
 }
+// Launch challenge. Use separated points on opposite sides of the chart.
+function readyGrid(){
+ const p=course.data.map(row=>row[1]);
+ let gap=-1;
+ for(let i=3;i<21;i++)for(let j=27;j<45;j++){
+   const d=Math.abs(p[i]-p[j]);
+   if(d>gap){gap=d;run.pair=[i,j];run.higher=p[i]>p[j]?0:1}
+ }
+ if(gap===0){run.time=-1.8;run.pair=null}
+ $('launch').hidden=!run.pair;
+ $('controls').hidden=!!run.pair;
+ $('announce').textContent=names[level]+'. Which dot is higher? Press 1 for A or 2 for B. Space skips.';
+}
+function predict(i){
+ if(phase!=='race'||run.time>=-1.8||!run.pair)return;
+ run.pick=i;run.rocket=i===run.higher;
+ run.time=i<0?-1.05:-1.8;
+ $('launch').hidden=true;
+ if(i>=0)tone(run.rocket?784:294);
+}
+function unfold(){
+ const W=viewW,H=viewH,k=course,a=run;
+ const {gy,gx,lineY,off}=camera();
+ const v=reduced?0:cap((a.time+1.12)/.87,0,1),mix=v*v*(3-2*v);
+ const blend=(x,y)=>R(x+(y-x)*mix);
+ if(v>.5)scenery(level,off,clock,lineY-122);
+ else box(0,0,W,H,7);
+ const l=R(W*.1),r=W-l,top=R(H*.34),bottom=R(H*.66);
+ if(v<=.5){
+  for(let j=0;j<=6;j++)box(l,top+j*(bottom-top)/6,r-l,1,63);
+  for(let i=0;i<48;i++)box(l+i*(r-l)/47,top,1,bottom-top,63);
+ }
+ const xx=i=>blend(l+(r-l)*i/47,gx(k.start+i*170));
+ const yy=i=>blend(bottom-(bottom-top)*(k.data[i][1]-k.low)/(k.high-k.low||1),gy(k.start+i*170));
+ const head=blend(l,gx(0));
+ if(mix>0)line(0,yy(0),xx(0),yy(0),26,2);
+ for(let i=1;i<48;i++)line(xx(i-1),yy(i-1),xx(i),yy(i),26,2);
+ if(v>.5){gecko(head,yy(0),clock,1,0,false,0,false,false,false,save.skin,save.kit,save.hat);return}
+ const active=a.time< -1.8;
+ const label=active?(W===240?'HIGHER DOT?':'WHICH DOT IS HIGHER?'):a.pick>=0?'AB'[a.higher]+(a.rocket?' IS HIGHER! TURBO!':' IS HIGHER'):'RACE THE LINE!';
+ caption(currency()+' / 48 HOURS',W/2,H*.086,21);
+ text(label,W/2,R(H*.21)-7,0,2);
+ if(active||a.pick>=0)a.pair.forEach((index,j)=>{
+  const x=xx(index),y=yy(index),lit=!active&&j===a.higher;
+  if(lit)gleam(x+10,y-8,45,3);
+  ball(x,y,8,0);ball(x,y,7,active?46:lit?21:63);text('AB'[j],x,y-3,0);
+ });
+ if(active){
+  const len=R((r-l)*( -a.time-1.8)/5);
+  box(l,H*.715,r-l,2,63);box(l,H*.715,len,2,26);
+ }else caption('THE LINE BECOMES YOUR ROAD',W/2,H*.79,46)
+}
+
+canvas.addEventListener('pointerdown',e=>{
+ if(phase!=='race'||$('launch').hidden)return;
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*viewW,y=(e.clientY-rect.top)/rect.height*viewH;
+ const l=R(viewW*.1),bottom=R(viewH*.66);
+ run.pair.forEach((i,j)=>{
+  const dx=l+i*(viewW-2*l)/47-x,dy=bottom-(bottom-R(viewH*.34))*(course.data[i][1]-course.low)/(course.high-course.low||1)-y;
+  if(Math.hypot(dx,dy)<16)predict(j)
+ })
+});
+

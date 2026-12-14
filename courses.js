@@ -31,10 +31,23 @@ function makeCourse(rows,level,first=[96,48,0,72,96,20][level]) {
   const barriers=[6,14,22,30,38,44].map(i=>start+i*spacing);
   const stars=[];
   for(let i=0;i<48;i+=2){
-    const x=start+spacing*i;
-    stars.push({x,y:ground(x)-(barriers.includes(x)?145:55),got:false});
+    const spot=start+spacing*i;
+    // A pair of stars traces the jump over each obstacle.
+    const ahead=barriers.includes(spot+spacing*2),over=barriers.includes(spot);
+    const x=ahead?spot+spacing*2-54:over?spot+54:spot;
+    stars.push({x,air:ahead||over,y:ground(x)-(ahead?136:over?157:55),got:false});
   }
   const peak=price.indexOf(high), answer=Math.floor(peak/16);
-  return {data,rise,intensity,ground,pads,barriers,stars,answer,peak,start,end,finish:end+400,low,high};
+  const volume=data.map(r=>r[2]);
+  const rush=start+spacing*volume.indexOf(Math.max(...volume));
+  return {rush,data,rise,intensity,ground,pads,barriers,stars,answer,peak,start,end,finish:end+400,low,high};
 }
-if(typeof module!=='undefined')module.exports={pairHours,makeCourse,PRICE_URL,VOLUME_URL,validate};
+function dailyRows(pair,day){
+  return pair.map(rows=>{
+    validate(rows);
+    const end=rows.findIndex(r=>r[0]===day*86400);
+    if(end<47)throw Error('No full midnight course');
+    return rows.slice(end-47,end+1)
+  })
+}
+if(typeof module!=='undefined')module.exports={dailyRows,pairHours,makeCourse,PRICE_URL,VOLUME_URL,validate};

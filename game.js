@@ -51,7 +51,7 @@ function resetCup(){
 }
 function home(){
   logoStart=clock;
- hideMap();
+ $('launch').hidden=true;hideMap();
  stopBoard();school=null;ghost=null;chartState=null;closeQuiz();
  resetCup();if(level>4)level=0;
   closePanel();phase='home';$('home').hidden=false;$('pause').hidden=$('controls').hidden=true;$('help').hidden=false;
@@ -66,16 +66,22 @@ function drawChart(track,mini=false,reveal=false){
   (reveal?'<circle cx="'+pts[track.peak][0]+'" cy="14" r="8" fill="#ffce31" stroke="#172c46"/>':'')+'</svg>'
 }
 function stamp(row){return new Date(row[0]*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}
-function credit(){return '<p class="details"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data by CoinGecko API</a> · Solana</p>'}
+function credit(){return '<p class="details"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a> · Solana</p>'}
 function start(){
   if(phase==='map')hideMap();
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
-  acc=0;closeQuiz();course=currentCourse();
+  acc=0;closeQuiz();course=currentCourse();if(dayRace)dayRace.started=true;
   ghost=(!match&&!school&&!dayRace)?readBest(course):null;
   course.gem=course.start+170*(9+level*5);
   course.found=false;beat=-1;
-  phase='race';run={trace:[],x:0,z:0,vy:0,time:-1.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
-  $('announce').textContent='Get ready for '+names[level];tone(440);tone(440,.1,.6);tone(440,.1,1.2);tone(880,.3,1.8)
+  phase='race';run={trace:[],x:0,z:0,vy:0,time:-6.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
+  readyGrid();tone(440)
+}
+$('pickA').onclick=()=>predict(0);$('pickB').onclick=()=>predict(1);$('skip').onclick=()=>predict(-1);
+function launchStep(a,dt){
+ if(a.time>=-1.8-dt)$('launch').hidden=true;
+ if(a.time>=-.24)$('controls').hidden=false;
+ if(a.time>=0){a.boost=a.rocket?.7:0;tone(880,.25);$('announce').textContent='Go! Tap to jump.'}
 }
 function pause(){
   if(phase!=='race')return;phase='paused';
@@ -92,7 +98,7 @@ function burst(x,y,color){
 function tick(dt){
   clock+=dt;if(phase!=='race')return;
   const a=run,k=course;
-  a.time+=dt;if(a.time<0)return;
+  if(a.time<0){a.time+=dt;launchStep(a,dt);if(a.time<0)return}else a.time+=dt;
   a.boost=Math.max(0,a.boost-dt);a.slow=Math.max(0,a.slow-dt);
   if(a.buffer>0&&a.z<=0){a.vy=690;a.buffer=0;tone(330);tone(550,.14,.06)}
   a.buffer-=dt;
@@ -101,11 +107,11 @@ function tick(dt){
   if(!k.found&&Math.abs(a.x-k.gem)<56&&a.z>53){k.found=true;a.lick=clock+.35;tone(997);tone(1490,.3,.08);burst(k.gem,k.ground(k.gem)-180,'#ff64d1')}
   melody(a.time);
   a.x+=dt*speed*1.32;
-  for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){a.used.add(p);a.boost=.82;a.slow=0;tone(500);tone(820,.14,.08);burst(p,k.ground(p)-30,'#6dffff')}
+  for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){a.used.add(p);a.rush=level===3&&p===k.rush;a.boost=a.rush?1.25:.82;a.slow=0;tone(500);tone(820,.14,.08);burst(p,k.ground(p)-30,'#6dffff')}
   for(const b of k.barriers)if(Math.abs(b-a.x)<44&&a.z<38&&!a.hits.has(b)){
     a.hits.add(b);a.slow=.75;a.boost=0;tone(135,.23,0,'triangle');burst(b,k.ground(b)-20,'#ff6747')
   }
-  for(const item of k.stars)if(!item.got&&Math.abs(item.x-a.x)<56&&Math.abs(item.y-(k.ground(a.x)-a.z-49))<64){
+  for(const item of k.stars)if(!item.got&&(!item.air||a.z>28)&&Math.abs(item.x-a.x)<56&&Math.abs(item.y-(k.ground(a.x)-a.z-49))<64){
     item.got=true;a.score++;tone(850,.1);tone(1150,.12,.055);burst(item.x,item.y,sun)
   }
   for(const b of a.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt}
@@ -121,6 +127,7 @@ dialog.oncancel=e=>{e.preventDefault();if(phase==='paused')resume();else if(phas
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(!dialog.open&&phase==='quiz'&&/^[123]$/.test(e.key)){document.querySelectorAll('[data-answer]')[+e.key-1]?.click();return}
+  if(!dialog.open&&phase==='race'&&!$('launch').hidden&&['1','2','a','b',' '].includes(e.key.toLowerCase())){e.preventDefault();predict(['1','a'].includes(e.key.toLowerCase())?0:e.key===' '?-1:1);return}
   if(dialog.open){if(e.code==='KeyP'&&phase==='paused')resume();return}
   if(phase==='quiz'&&e.code==='Escape'){home();return}
   if(phase==='race'&&['KeyP','Escape'].includes(e.code)){e.preventDefault();pause()}
@@ -144,16 +151,72 @@ function frame(now){
 
 
 function dayCourse(day){
-  const a=(day*37)%97;
-  return makeCourse(currency()==="SOL"?WEEK:BONK,level,a)
+ const d=dayRace,first=(day*37)%97;
+ return d?.route||makeCourse(currency()==='SOL'?WEEK:BONK,level,first)
 }
+async function loadFeeds(){
+ const [a,b,d,e]=await Promise.all([PRICE_URL,VOLUME_URL,altPrice,altPool].map(async u=>{
+  const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw Error();return r.json()
+ }));
+ return [pairHours(a,b),pairHours(d,e)]
+}
+function useDaily(d,pair){
+ const [sol,bonk]=dailyRows(pair,d.day);
+ d.route=makeCourse(currency()==='SOL'?sol:bonk,level,0);
+ d.compare=bonk;d.fresh=true;
+}
+function cupDate(d){return new Date(d.day*86400000).toISOString().slice(0,10)}
 function daily(){
-  resetCup();
-  const day=Math.floor(Date.now()/86400000),old=level;
-  dayRace={day,old};level=day%5;
-  const k=dayCourse(day),best=save.daily?.day===day?save.daily.points:null;
-  panel('Daily cup',ribbon('★',names[level])+'<p>Collect stars and solve the chart for 3 bonus points. Can you get 25?</p>'+drawChart(k)+'<p>'+ (best===null?'First try today':'Best today · '+best+' / 27')+'</p><p class="details">A new route each day from the saved week.<br>'+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' · Resets at midnight UTC</p>'+credit(),[['Back',home],['Race!',start,true]])
+ resetCup();
+ const day=Math.floor(Date.now()/86400000),old=level;
+ const d=dayRace={day,old};level=day%5;
+ d.route=dayCourse(day);d.compare=BONK.slice(day*37%97,day*37%97+48);
+ try{const cache=JSON.parse(localStorage.grCup);if(cache?.day===day)useDaily(d,cache.pair)}catch{}
+ const draw=()=>{
+  const k=d.route,best=save.daily?.day===day&&save.daily?.route===k.data[0][0]?save.daily.points:null;
+  panel('Daily cup',ribbon('★',names[level]+' · '+cupDate(d))+'<p>24 stars + 3 for the graph. Can you get 25?</p>'+drawChart(k)+'<p id="cupStatus" role="status" class="details">'+(d.fresh?'Midnight UTC course':'Saved course')+' · '+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' UTC</p><p>'+(best===null?'First run on this route':'Best today · '+best+' / 27')+' · '+(save.daily?.day>=day-1?save.daily.streak||1:0)+' day streak</p>'+credit(),[['Back',home],['Race!',start,true]])
+ };
+ draw();
+ if(d.fresh||location.protocol==='file:')return;
+ const el=$('cupStatus');
+ el.textContent='Checking midnight UTC data… Race now for the saved course.';
+ loadFeeds().then(pair=>{
+   if(d!==dayRace||el!==$('cupStatus')||!dialog.open||d.started)return;
+   useDaily(d,pair);
+   try{localStorage.grCup=JSON.stringify({day,pair})}catch{}
+   draw()
+ }).catch(()=>{if(el===$('cupStatus'))el.textContent='Saved course · '+stamp(d.route.data[0])+' – '+stamp(d.route.data.at(-1))+' UTC · Update unavailable'})
 }
+function recordCup(a){
+ const prev=save.daily,d=dayRace,route=course.data[0][0];
+ const streak=prev?.day===d.day?prev.streak||1:prev?.day===d.day-1?(prev.streak||1)+1:1;
+ save.daily={day:d.day,route,streak,points:Math.max(prev?.day===d.day&&prev.route===route?prev.points:0,a.points)}
+}
+function downloadFile(url,name){
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()
+}
+function cupCard(a){
+ const d=dayRace,k=course,b=sprite(320,204,()=>{
+  box(0,0,320,204,0);tileFrame(6,6,308,163,7,13);
+  text('GECKO RACING',19,17,26,2,'left',1);text('DAILY CUP',300,21,2,1,'right');
+  text(names[level].toUpperCase(),20,42,0,1,'left');text(cupDate(d),300,42,2,1,'right');
+  tileFrame(18,59,284,54,63);
+  for(let j=0;j<4;j++)box(22+69*j,61,1,50,5);
+  const y=i=>R(106-40*(k.data[i][1]-k.low)/(k.high-k.low||1));
+  for(let i=1;i<48;i++)line(22+(i-1)*5.84,y(i-1),22+i*5.84,y(i),26,2);
+  gecko(263,104,0,1,0,false,0,false,false,true,save.skin,save.kit,save.hat);
+  text(a.points+'/27',20,126,0,2,'left',1);text((a.t/100).toFixed(2)+' S',155,126,26,2);
+  text(save.daily.streak+' DAY STREAK',300,130,2,1,'right');
+  text((d.fresh?'MIDNIGHT UTC':'SAVED')+' / '+currency()+' / '+stamp(k.data[0]).toUpperCase()+' - '+stamp(k.data[47]).toUpperCase(),160,152);
+  text('POWERED BY COINGECKO API / SOLANA',160,182,21)
+ });
+ const out=document.createElement('canvas');out.width=1280;out.height=816;
+ const g=out.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(b,0,0,1280,816);
+ downloadFile(out.toDataURL(),'Gecko-Cup-'+cupDate(d)+'.png')
+}
+
+
 function ribbon(n,txt){return '<div class="ribbon"><strong>'+n+'</strong>'+txt+'</div>'}
 function duel(){
   resetCup();match={};

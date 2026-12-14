@@ -22,7 +22,7 @@ function melody(time){
  if(note!==-1)tone(root*2*Math.pow(2,scale[note]/12),.14,0,level===4?'triangle':'sine')
 }
 function help(){
- panel('Ready to roll?','<div class="info"><p><b>Tap or press Space.</b> The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Grab the pink gem.</b> It unlocks gear in your garage. Blue strips give you a boost.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Race!',start,true]])
+ panel('Ready to roll?','<div class="info"><p><b>Choose the higher dot for turbo.</b> Then tap or press Space to jump. The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Grab the pink gem.</b> It unlocks gear in your garage. The busiest trading hour in each set of 12 puts a blue boost on the road.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Race!',start,true]])
 }
 function garage(){
  const count=save.treasures.length;
@@ -42,8 +42,7 @@ function about(status=''){
 async function refresh(){
  about('Checking both tracks…');const key=$('heading');document.querySelector('.actions button:last-child').disabled=true;
  try{
-  const [a,b,d,e]=await Promise.all([PRICE_URL,VOLUME_URL,altPrice,altPool].map(async u=>{const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();return r.json()}));
-  const left=pairHours(a,b),right=pairHours(d,e);
+  const [left,right]=await loadFeeds();
   if(left[0][0]!==right[0][0]||left[0][0]<week[0][0])throw Error();
   if(dialog.open&&key===$('heading')){week=left;second=right;live=true;about('Both charts updated for solo and two-player races.')}
  }catch{if(key===$('heading')&&dialog.open)about('The two charts could not be aligned. Your current tracks still work.')}
@@ -69,15 +68,15 @@ function finish(){
 }
 function question(k,n){
  const p=k.data.map(a=>a[1]),vol=k.data.map(a=>a[2]),three=['Start','Middle','End'],sum=a=>a.reduce((s,v)=>s+v,0),pct=a=>a.map(v=>100*(v/a[0]-1));
- let ask='Where is the highest point?',explain='The highest dot is the top of the tallest hill.',choices=three,answer=k.answer,values=p,other=null,bars=false;
- if(n===1){ask='Where did you finish?';choices=['Higher','Lower','Same'];answer=p[47]>p[0]?0:p[47]<p[0]?1:2;explain='Compare the last dot with the first. Ignore the bumps in between.'}
+ let ask='Where is the highest point?',explain='Hour '+(k.peak+1)+' had the highest price, '+usd(k.high)+'. That made the tallest hill.',choices=three,answer=k.answer,values=p,other=null,bars=false;
+ if(n===1){ask='Where did you finish?';choices=['Higher','Lower','Same'];answer=p[47]>p[0]?0:p[47]<p[0]?1:2;explain='The first dot was '+usd(p[0])+'. The last was '+usd(p[47])+'. Compare the ends to see the trend.'}
  if(n===2){
   ask='Which part changed the most?';bars=true;values=k.intensity;
   const v=[0,1,2].map(j=>sum(values.slice(j*16,j*16+16)));answer=v.indexOf(Math.max(...v));
   explain='We added the size of each change, up or down. '+v.map((x,i)=>three[i]+' '+x.toFixed(1)+'%').join(' · ')+'.'
  }
- if(n===3){ask='Where was the busiest hour?';bars=true;values=vol;answer=Math.floor(vol.indexOf(Math.max(...vol))/16);explain='Taller bars mean more trading. The tallest bar made a blue boost.'}
- if(n===4){ask='Which line ended higher?';values=pct(p);other=pct((school||dayRace?BONK:second).slice(dayRace?(dayRace.day*37)%97:96).slice(0,48).map(a=>a[1]));choices=['SOL','BONK','Tie'];answer=values[47]>other[47]?0:values[47]<other[47]?1:2;
+ if(n===3){ask='Where was the busiest hour?';bars=true;values=vol;answer=Math.floor(vol.indexOf(Math.max(...vol))/16);explain='Hour '+(vol.indexOf(Math.max(...vol))+1)+' led with '+usd(Math.round(Math.max(...vol)))+' traded. Each dot marks a 12-hour block’s boost. The busiest hour gives the longest boost.'}
+ if(n===4){ask='Which line ended higher?';values=pct(p);other=pct((dayRace?dayRace.compare:(school?BONK:second).slice(96,144)).map(a=>a[1]));choices=['SOL','BONK','Tie'];answer=values[47]>other[47]?0:values[47]<other[47]?1:2;
  explain='Both lines start at zero. SOL changed '+values[47].toFixed(2)+'% and BONK changed '+other[47].toFixed(2)+'%.'}
  return {ask,explain,choices,answer,values,other,bars,n}
 }
@@ -90,6 +89,27 @@ function showQuiz(q){
  $('quiz').onclick=e=>{const {left,width}=e.currentTarget.getBoundingClientRect();if(e.target!==$('quiz')||q.n===1||q.other||e.clientY<h*.27||e.clientY>h*.71||e.clientX<left+width*.08||e.clientX>left+width*.92)return;resolveQuiz(Math.max(0,Math.min(2,Math.floor((e.clientX-left-width*.1)/(width*.8)*3))))};
  $('announce').textContent=q.ask
 }
+// Reuse the quiz scale so the explanation points to the exact evidence.
+function evidence(q){
+ const v=q.values,o=q.other,n=q.n,group=!o&&n!==1;
+ const hi=Math.max(...v,...(o||[])),lo=q.bars?0:Math.min(...v,...(o||[]));
+ const x=i=>8+288*i/47,y=z=>68-55*(z-lo)/(hi-lo||1);
+ const path=(values,color)=>'<polyline points="'+values.map((z,i)=>x(i)+','+y(z)).join(' ')+'" stroke-width="3" stroke="'+color+'" fill="none"/>';
+ const dot=(i,z,color='#ffd545')=>'<circle cx="'+x(i)+'" cy="'+y(z)+'" r="4.7" fill="'+color+'" stroke="#10192f"/>';
+ let s=group?'<rect x="'+(4+q.answer*99)+'" width="99" height="80" fill="#ffeb9d" stroke="none"/>':'';
+ if(q.bars){
+  s+=v.map((z,i)=>'<path d="M'+x(i)+' 68V'+y(z)+'" stroke-width="4" stroke="'+(F(i/16)===q.answer?'#087265':'#8db5ac')+'"/>').join('');
+  if(n===3)for(const pad of course.pads){const i=(pad-course.start)/170;s+=dot(i,v[i],v[i]===hi?'#ffd545':'#6dfff4')}
+ }else{
+  s+=path(v,'#087265');
+  if(o)s+=path(o,'#b12c49')+dot(47,o[47],'#ff77a4')+dot(47,v[47],'#8befcf');
+  else s+=n===1?dot(0,v[0])+dot(47,v[47]):dot(course.peak,hi)
+ }
+ return '<div class="recap">'+(q.chosen===q.answer&&n<5?sticker(n):'')+'<svg role="img" aria-label="'+q.choices[q.answer]+' is correct" viewBox="0 0 305 80">'+s+'</svg></div>'
+}
+function usd(v){return '$'+v.toLocaleString('en-US',{maximumFractionDigits:v<.001?10:2})}
+
+
 function resolveQuiz(i){
  if(phase!=='quiz')return;
  const q=chartState,yes=i===q.answer,first=!q.tried;
@@ -99,14 +119,14 @@ function resolveQuiz(i){
  }
  phase='result';q.chosen=i;closeQuiz();const a={stars:run.score,t:Math.round(run.time*100),trace:run.trace,points:run.score+(yes&&first?3:0)};
  if(yes&&level<5&&!save.patches.includes(level))save.patches.push(level);
- if(dayRace)save.daily={day:dayRace.day,points:Math.max(save.daily?.day===dayRace.day?save.daily.points:0,a.points)};
+ if(dayRace)recordCup(a);
  persist();tone(yes?880:230);if(yes)tone(1175,.24,.1);
  const pass=match&&!match.first;
  let buttons=[['Home',home],['Again',start],['Next world',()=>{level=(level+1)%5;start()},true]];
- if(dayRace)buttons=[['Home',home],['Try again',start,true]];
+ if(dayRace)buttons=[['Home',home],['Save card',()=>cupCard(a)],['Try again',start,true]];
  if(match)buttons=pass?[['Pass to player 2',()=>{match.first=a;panel('Player 2',ribbon('P1',a.points+' points to beat')+'<p>Chase the ghost and solve the chart!</p>',[['Start race',start,true]])},true]]:[['See results',()=>podium(match.first,a),true]];
  if(school)buttons=[];
- const info=(yes&&level<5?'<div class="prize">'+sticker(level)+'</div>':'')+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">Sharing your answer…</p>':'');
+ const info=evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">Sharing your answer…</p>':'');
  panel(yes?'You got it!':'Good race!',info,buttons);
  if(school)sendResult(i,a.stars)
 }

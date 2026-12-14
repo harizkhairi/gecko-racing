@@ -161,3 +161,17 @@ dialog[data-art=school] .details{color:#bef0d9}
  .tall #home button.mini{min-height:33px}
  .tall #home #play{min-height:32px}
 }
+
+#launch{inset:75% 0 auto;height:20%;display:flex;flex-direction:column;align-items:center;gap:1.1vh;font:clamp(13px,2.3vh,22px) Heavy;overflow:visible}
+#launch div{display:flex;gap:2.3vw}
+#launch button{font-size:clamp(15px,2.5vh,27px);width:clamp(78px,16vw,190px);height:clamp(41px,8vh,82px)}
+#launch button:not(:last-child){background:#ffd545}
+#launch button:last-child{background:#dcebe5}
+#launch:not([hidden])~.foot{bottom:1%;font-size:clamp(10px,1vw,14px)}
+.recap{display:flex;gap:14px;align-items:center;justify-content:center}
+.recap svg{width:72%;height:auto;border:2px solid var(--ink);background:#eff7eb}
+.recap .patch{width:20%}
+dialog[data-art=daily] .banner{display:none}
+dialog[data-art=daily] .chart{max-height:21dvh}
+@media(max-height:460px){#launch{top:74%}#launch span{font-size:12px}#launch button{min-height:35px;height:35px}.recap svg{width:48%}.recap .patch{width:13%}.recap~p{margin:4px 0}.recap~.actions{margin-top:8px}}
+

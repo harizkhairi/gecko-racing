@@ -33,14 +33,14 @@ function joinPrompt(code=''){
 function wall(){
  clearInterval(boardTick);dialog.classList.add('wall');
  const link=location.origin+'/'+'#join='+board.room,qr=qrcode(0,'M');qr.addData(link);qr.make();
- panel('Classroom cup','<div class="board"><div><img width="230" height="230" src="'+qr.createDataURL(6,24)+'" alt="Join this room"><b id="pin">'+board.room+'</b><small>Scan or use Join a class</small></div><div><h2 id="timer">5:00</h2><p id="total">Waiting for players…</p><div id="topics"></div><p class="details" id="problem"></p></div></div>',[['Close room',closeRoomPrompt],['Copy join link',async()=>{try{await navigator.clipboard.writeText(link);$('problem').textContent='Link copied.'}catch{if($('problem'))$('problem').textContent=link}},true]]);
+ panel('Classroom cup','<div class="board"><div><img width="230" height="230" src="'+qr.createDataURL(6,24)+'" alt="Join this room"><b id="pin">'+board.room+'</b><small>Scan or use Join a class</small></div><div><h2 id="timer">5:00</h2><p id="total">Waiting for players…</p><div id="topics"></div><p class="details" id="problem"></p></div></div>',[['Close room',closeRoomPrompt],['Save recap',classSummary],['Copy join link',async()=>{try{await navigator.clipboard.writeText(link);$('problem').textContent='Link copied.'}catch{if($('problem'))$('problem').textContent=link}},true]]);
  readBoard();boardTick=setInterval(readBoard,5000)
 }
 async function readBoard(){
  const b=board;if(!b||boardRequest)return;boardRequest=true;
  try{
   const d=await callRoom('board',{room:b.room,secret:b.secret});if(b!==board||!$('timer'))return;
-  $('timer').textContent=d.remaining?Math.floor(d.remaining/60)+':'+String(d.remaining%60).padStart(2,'0'):'Time’s up!';
+  b.report=d; $('timer').textContent=d.remaining?Math.floor(d.remaining/60)+':'+String(d.remaining%60).padStart(2,'0'):'Time’s up!';
   $('total').textContent=d.joined+' joined · '+d.stars+' stars together';
   $('topics').innerHTML=d.topics.map(({total,correct},j)=>'<div>'+lessons[(b.start+j)%5]+' <b>'+correct+' / '+total+'</b></div>').join('')+'<small>Correct / answered</small>';
   if(!d.remaining)clearInterval(boardTick)
@@ -64,3 +64,11 @@ async function sendResult(answer,stars){
 }
 $('classroom').onclick=classroom;
 
+function classSummary(){
+ const d=board?.report;
+ if(!d){$('problem').textContent='The first results are loading. Try again in a few seconds.';return}
+ const topics=d.topics.map(({total,correct},j)=>({total,correct,n:(board.start+j)%5})),weakest=topics.filter(t=>t.total>0&&t.total>t.correct).sort((a,b)=>a.correct/a.total-b.correct/b.total)[0];
+ const prompts=['Point to the tallest hill. How do you know which third it belongs to?','Cover the middle of the graph. Which end is higher?','Can a line move a lot and end where it started?','Why are there four boosts when there is just one tallest bar?','Why do we start both lines at zero?'];
+ const lines=['Gecko Racing / Classroom cup',new Date().toISOString().slice(0,10)+' UTC',d.joined+' joined, '+d.stars+' stars','', 'Correct / answered',...topics.map(t=>names[t.n]+' - '+lessons[t.n]+'   '+t.correct+' / '+t.total),'','Discuss together',...(weakest?[names[weakest.n],prompts[weakest.n]]:['Draw a new line and ask the class to explain one change.']),'','Teacher notes (optional, keep anonymous)','What could the class explain without help?','What was confusing?','Would you use this again? Why?','','Group totals only. Use these for discussion.'];
+ downloadFile('data:text/plain;charset=utf-8,'+encodeURIComponent(lines.join('\n')),'Gecko-Class.txt')
+}
