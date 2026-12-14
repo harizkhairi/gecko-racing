@@ -75,53 +75,7 @@ const skins=dyes.map(v=>[ink[v[2]]]);
 const packed=i=>{let v=parseInt(ink[i].slice(1),16);return (0xff000000 | (v&255)<<16 | v&65280 | (v>>16))>>>0};
 const paintMaps=dyes.map(v=>new Map(dyes[0].map((k,i)=>[packed(k),packed(v[i])])));
 
-// Hand-pixelled parts share a 48 by 40 registration box.
-const rider=sprite(48,40,()=>{
- // Curled tail and lime racing jersey
- oval(12,23,7,5,0);oval(12,23,5,4,27);oval(12,23,4,3,29);oval(13,24,3,3,0);box(12,23,3,2,28);
- oval(22,24,7,6,0);oval(22,24,5,5,27);oval(24,23,4,4,29);box(16,20,12,2,34);
- line(31,24,36,20,0,2);line(32,19,37,24,0,2);line(34,20,36,22,4);
- line(22,22,30,25,0,3);line(30,25,33,22,0,3);line(23,22,30,25,29,2);line(30,25,33,22,29,2);box(33,22,2,2,31)
-});
 function bitmap(rows,pal){return sprite(Math.max(...rows.map(r=>r.length)),rows.length,()=>rows.forEach((r,y)=>[...r].forEach((s,x)=>{if(s in pal)px(x,y,pal[s])})))}
-const head=bitmap([
-'.......#########...............',
-'.....##rrrroowww##.............',
-'....#rrroooorowwww#............',
-'...#rroowworrrowwww#...........',
-'..#rrowwoorrrrrowwww#..........',
-'..#rooworrrrrrrrOWWWW#.........',
-'.#rrooorrRRRRRRRRRRRR######....',
-'.#RrrrRRRR###########rrrrrr##..',
-'.#RR###RR#OOOOOOOOOOOOOOOOOOO#.',
-'.#R#yyy##WWWWWWWWWW############',
-'.##yyYyy#Wwwwwwwww#ggggg#......',
-'.##yYYYy#Wwwwwwwww#GGGGGG###...',
-'.##yyYyy#Wwwwwwwww#GGGGGGGGG#..',
-'..##yyy##WWwwwwwwW#GGGG#GG#GG#.',
-'...####gg#WWWWWWW#gGGGGGGGGGG#.',
-'....#gGGGG#######gGGGGGGGGGGG#.',
-'....#ggGpppGGGGGGGGGGGGGG###.#.',
-'.....#ggGppGGG##GGGGGG####LL#..',
-'......#gggGGGGGL######LLLLL#...',
-'.......##ggggGGGLLLLLLLLL##....',
-'.........###gggggggLLL###......',
-'............##########.........'
-].map((r,i)=>i===16?r.replace('###.#','####.'):r),{'#':0,r:35,R:34,o:36,O:33,w:55,W:63,g:27,G:29,L:31,p:37,y:45,Y:47});
-const shell=bitmap([
-'................................................',
-'.##########.........................####........',
-'..#wwwwwww##......................##oooo##......',
-'...#rrrrrrr########################orrrrrr#.....',
-'....##RRR##rrrooooooooowwwwwwwwwworrRRRrrr#....',
-'.....#RR#oorrrrrrrrrrrrrrrrrrrrrrrrRRRRRRR##...',
-'....##RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR#yy#..',
-'...#RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR#wwy#.',
-'..#EEERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRE###..',
-'..#ssssEEEERRRRRRRRRREEEEEEEEEEEEEEEEEEEEEE###.',
-'...#ssssssEEEEEEEEEEEEEEEEEEEEEEE##ssssssssss#.',
-'....##############################.##########..'
-],{'#':0,r:35,o:37,w:55,R:34,E:33,s:4,y:46});
 const cutie=bitmap([
 '.......##.......','......#yy#......','......#wy#......','.....#wwyy#.....','#####wwyyyy#####','#wwwwyyyyyyyyyo#','.#wyyyyyyyyyyo#.','..#yyyyyyyyyo#..','...#yyyyyyyo#...','...#yyyyyyyo#...','..#yyyyyyyyoo#..','..#yyyo##yyoo#..','..#yo##..##yo#..','..###......###..'
 ],{'#':0,w:55,y:46,o:44});
@@ -146,8 +100,8 @@ function cape(t,dy,fast,windLift){
   if(i<29){
    box(x,top,1,low-top+1,34);box(x,top,1,Math.max(1,R((low-top)*.64)),35);
    box(x,top,1,1,36);
-   if(i>3&&i<12||i>19&&i<26)px(x,top,37);
-   if(i>15)px(x,low-1,36)
+
+
   }
   if(notch){
    const middle=R(fold(i)+1);
@@ -159,84 +113,92 @@ function cape(t,dy,fast,windLift){
 const riderBuff=sprite(62,48,()=>{}),bike=riderBuff.getContext("2d",{willReadFrequently:true});
 // Two art pixels per terrain pixel. Details share the existing paint ramps.
 const fineRider=sprite(124,96,()=>{}),fine=fineRider.getContext('2d');
+// Clean blocks of colour, with one light source above the driver's left.
 function rim(x,y,t){
- ball(x,y,12,0);ball(x,y,11,1);ball(x,y,10,2);
- line(x-8,y-6,x-4,y-10,4);box(x-4,y-10,5,1,5);
- ball(x,y,8,0);ball(x,y,7,44);ball(x,y-1,6,46);ball(x,y,5,42);ball(x,y,4,1);
- // The tread and rim are stable. Only the inset lugs turn.
- for(let j=0;j<4;j++){
-  const u=t+j*Math.PI/2;
-  box(x+4.5*cos(u)-.5,y+4.5*sin(u)-.5,2,2,45)
- }
- ball(x,y,3,0);ball(x,y,2,45);box(x-1,y-1,2,2,7);px(x+1,y+1,42)
-}
-function finishRider(hy,hat,open,jump){
- c.save();c.translate(0,2*hy);
- // Cap seams, the peak's stitched lip and an enamel ear badge.
- if(hat!==2){
-  box(41,1,11,1,36);line(42,3,37,5,37);line(37,5,33,10,37);
-  line(49,3,54,7,34);line(54,7,56,11,34);
-  box(61,7,2,3,4);box(65,10,2,2,4);box(61,6,2,1,55);
-  box(45,5,3,1,55);box(42,6,3,1,55)
- }
- if(hat!==1){
-  box(49,14,15,1,36);box(58,15,19,1,35);
-  box(69,15,9,1,37);box(79,16,3,1,36);box(61,17,20,1,33)
- }
- ball(33,23,6,0);ball(33,23,5,44);ball(33,22,4,46);
- box(31,21,5,1,47);box(31,22,5,1,47);line(35,22,32,25,42);px(30,20,55);
- if(open){
-  const v=jump<0?26:24;
-  ball(54,v,6,0);ball(54,v,5,25);ball(55,v-1,5,0);
-  box(50,v-4,4,4,55);box(54,v-3,1,2,55);box(56,v+2,2,2,20);px(52,v+4,21)
- }
- // Sunlit snout, two freckles, cheek and the underside of the jaw.
- box(65,22,7,1,30);box(72,24,5,1,30);
- box(66,26,2,2,28);px(69,28,28);box(63,29,2,1,28);
- box(68,31,8,1,30);box(78,25,2,1,31);
- box(47,32,6,1,30);box(44,33,3,2,37);box(48,34,2,1,36);
- box(56,38,8,1,7);box(62,39,6,1,30);
- c.restore();
- // Fold at the neck and the driver's glove.
- box(32,39,6,3,33);box(33,39,5,2,35);box(33,39,3,1,37);
- line(46,44,56,49,26,3);line(47,44,56,48,29,2);
- box(57,45,8,5,0);box(58,45,5,3,7);box(59,44,2,1,55);box(62,45,1,3,6);
-}
-function roundel(){
- // No. 7 roundel.
- ball(48,59,11,0);ball(48,59,9,6);ball(48,58,8,7);
- box(44,53,10,3,0);line(52,55,46,64,0,2);line(51,55,45,63,0);
- box(56,56,1,4,55);
-}
-function drawBody(kit){
- c.save();c.scale(2,2);
- blit(shell,0,22);
- box(14,26,20,8,35);box(14,26,17,1,37);box(16,33,16,2,34);box(17,35,14,1,0);
- if(kit===1){c.clearRect(0,31,48,9);poly(0,1,29,11,33,37,33,47,28,42,37,12,39,4,35);poly(60,3,31,11,34,36,34,45,31,40,36,12,37);box(13,35,23,1,7)}
- else if(kit===2){poly(0,1,20,15,28,8,37,1,38,5,29);poly(46,2,22,12,28,7,35,3,36,6,29);box(7,31,8,6,0);box(7,32,7,3,4);box(16,35,21,2,60);box(18,37,16,1,0);ball(38,30,4,0);ball(38,30,3,61)}
- c.restore();
- // Rear wing, vents and lower sill.
- box(2,45,19,2,0);box(4,46,15,2,35);box(5,46,10,1,7);
- box(5,48,15,2,33);box(9,50,5,5,1);box(10,50,2,3,4);
- box(26,51,43,1,37);box(27,52,20,1,36);box(34,65,28,4,33);
- box(34,65,28,1,37);box(35,68,27,1,4);
+ ball(x,y,12,0);ball(x,y,10,2);ball(x,y,8,0);
+ ball(x,y,7,46);ball(x,y,4,0);ball(x,y,2,7);
  for(let i=0;i<3;i++){
-  line(36+i*3,55,34+i*3,59,33);line(37+i*3,55,35+i*3,59,37)
- }
- if(!kit){
-  box(79,52,8,2,37);box(85,55,3,2,47);box(87,58,4,2,7);
-  box(6,56,6,4,33);box(6,56,5,1,36);
-  box(4,61,11,5,1);box(4,61,10,1,5);box(4,64,7,1,4);box(5,62,3,2,0)
- }
- if(kit===1){
-  line(24,72,77,71,61);box(28,74,37,1,20);box(74,69,9,1,7)
- }else{
-  box(14,64,13,1,6);box(15,69,11,1,1);box(37,71,24,1,7);
-  ball(77,60,4,60);ball(78,59,2,55)
+  const a=t+i*Math.PI*2/3;
+  box(x+5.4*cos(a)-.5,y+5.4*sin(a)-.5,2,2,45)
  }
 }
-// Bodywork can follow a slope without rotating the driver's face, the
-// roundel or either tyre. All poses are constructed on the same pixel grid.
+function driver(t,hat,boost,jump,hit,tongue,win){
+ const blink=mod(t,3.8)>3.65&&!jump;
+ // Curl and jersey
+ ball(25,46,13,0);ball(25,46,10,28);ball(25,46,6,0);ball(25,46,3,29);
+ oval(44,47,15,15,0);oval(44,47,12,12,27);oval(46,44,10,9,29);
+ box(32,38,19,9,0);box(32,39,18,5,35);
+ // Cheek, broad snout and cream lower jaw
+ oval(52,27,22,19,0);oval(52,26,19,16,29);
+ oval(65,32,17,13,0);oval(65,32,14,10,31);
+ oval(68,29,18,11,0);oval(68,29,15,8,29);
+ box(46,30,26,7,29);
+ poly(31,47,36,58,39,76,37,73,41,65,43,56,41);
+ line(56,34,63,38,0,2);box(63,38,12,2,0);line(74,38,81,34,0,2);
+ box(76,26,3,3,0);box(70,26,3,3,0);box(44,34,6,3,37);
+ if(tongue){line(74,38,83,42,0,4);line(83,42,91,38,0,4);line(75,39,84,43,59,2);line(84,43,92,39,59,2)}
+ // Keep eye and smile independent of chassis pitch.
+ oval(53,23,13,11,0);oval(53,23,11,9,55);
+ if(hit){line(48,19,56,27,0,3);line(56,19,48,27,0,3)}
+ else if(blink||win){line(46,25,51,21,0,3);line(51,21,57,25,0,3)}
+ else {
+  const y=jump<0?25:23;
+  ball(56,y,8,0);box(51,y-5,5,5,55);box(58,y+3,2,2,55);
+  if(boost)line(44,17,62,22,0,3)
+ }
+ // Single racing stripe and crisp peak
+c.save();c.translate(0,-4);
+ poly(0,24,24,25,14,30,7,38,2,55,2,63,6,69,14,79,14,85,18,85,21,43,21,39,27,27,27);
+ poly(35,27,23,28,15,33,9,40,5,54,5,61,8,66,15,42,15,37,23);
+ poly(7,48,5,54,5,61,8,66,15,59,15,54,9);
+ poly(36,30,15,34,9,40,6,45,6,38,10,34,15);
+ box(42,17,39,2,hat===1?46:35);
+ c.restore();
+ ball(34,22,8,0);ball(34,22,5,46);box(32,19,4,3,47);
+ if(hat===2){
+  poly(0,28,-4,39,2,48,-7,56,2,68,-4,65,13,31,13);
+  poly(46,31,0,40,6,48,-3,56,6,65,0,63,10,33,10);box(46,5,4,4,35)
+ }
+ if(hat===3){line(34,9,25,-4,0,3);ball(25,-4,5,0);ball(25,-4,3,61)}
+ // Elbow, gloved hand and steering wheel
+ line(41,43,55,49,0,6);line(43,44,55,49,29,3);
+ line(67,41,73,53,0,4);
+ stepped(57,42,13,11,0);stepped(59,44,9,7,7);
+ if(win){line(37,47,23,30,0,7);line(38,48,24,31,29,4);ball(24,30,6,0);ball(24,30,4,7)}
+}
+
+function drawBody(kit){
+ // Undercarriage, solid side pod and swept rear wing
+ poly(0,3,54,15,52,25,48,62,48,70,43,82,43,93,54,95,65,88,71,10,71,2,64);
+ poly(35,5,56,17,54,26,50,64,50,71,46,81,46,90,55,92,63,87,68,11,68,5,63);
+ box(23,52,46,3,7);box(18,65,60,3,34);
+ box(10,44,5,12,0);poly(0,0,40,22,40,19,48,3,48);
+ box(4,42,15,3,35);
+ if(!kit){
+  box(3,59,8,4,0);box(85,56,7,4,47)
+ }else if(kit===1){
+  poly(0,0,59,18,66,75,66,95,56,88,71,77,77,18,77,6,71);
+  poly(60,6,64,17,69,76,69,90,62,85,70,76,74,18,74,8,69);
+  box(18,69,55,2,7)
+ }else{
+  poly(0,2,40,30,59,15,72,1,75,6,58);
+  poly(46,6,46,24,59,12,70,5,71,10,58);
+  box(9,60,16,10,0);box(9,63,12,4,60);box(21,69,49,3,61);
+  ball(78,59,8,0);ball(78,59,5,61)
+ }
+}
+// The plate and its 7 use the axle direction and a shared body-space origin.
+// Rebuild the digit as an integer polygon once per pose, never rotate a bitmap.
+function racingNumber(dx,dy){
+ const x=50+R(7*dy/26),y=48-R(7*dx/26);
+ ball(x,y,11,0);ball(x,y,9,7);
+ const mark=[];
+ for(const [u,v] of [[-5,-6],[5,-6],[5,-3],[-1,6],[-5,6],[1,-3],[-5,-3]]){
+  mark.push(x+R((u*dx-v*dy)/26),y+R((u*dy+v*dx)/26))
+ }
+ poly(0,...mark)
+}
+
 const chassisArt=[],poses=new Map();
 function kartPose(angle){
  const dy=R(26*sin(cap(angle,-.79,.79))),dx=R(Math.sqrt(26*26-dy*dy));
@@ -250,9 +212,10 @@ function deck(kit,dx,dy){
  const part=sprite(100,96,()=>{
   const edge=R(48*dx/26);
   for(let u=-edge;u<edge;u++){
-   const source=F(48+(u+.5)*26/dx);
+   const source=cap(F(48+(u+.5)*26/dx),0,95);
    c.drawImage(flat,source,40,1,40,50+u,22+R(cap(u,-dx-3,dx+3)*dy/dx),1,40)
   }
+  racingNumber(dx,dy);
  });
  poses.set(key,part);
  return part
@@ -270,7 +233,7 @@ function assemble(kit,angle,wheelAngle,skin){
  line(lean+13,lift-17,dx-4,dy-5,4,2);
  blit(fineRider,lean-76,lift-82);
  blit(deck(kit,dx,dy),-50,-48);
- c.save();c.translate(-48,-66);roundel();c.restore();
+
  if(!kit)for(const side of [-1,1]){
   const x=side*dx,y=side*dy;
   rim(x,y,wheelAngle);
@@ -287,22 +250,10 @@ function assemble(kit,angle,wheelAngle,skin){
 function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat,wheelAngle=0){
  const old=c;c=bike;c.clearRect(0,0,62,48);c.save();c.translate(14,8);
  cape(t,0,boost,Math.max(0,17*sin(angle)));
- blit(rider,0,0);
- const hy=1,eye=hy+10;blit(head,12,hy);
- if(hit){line(24,eye,28,eye+4,0);line(28,eye,24,eye+4,0)}
- else if((mod(t,3.8)>3.65&&!jump)||win){line(24,eye+3,26,eye+1,0);line(26,eye+1,28,eye+3,0)}
- else {let ey=eye+(jump<0?1:0);oval(27,ey+1,3,3,0);box(25,ey-1,2,2,55);px(28,ey+2,4);
- if(boost){line(22,eye-1,29,eye+1,0,2)}}
- box(36,17+hy,2,1,35);box(37,18+hy,2,1,59);
- if(tongue){line(35,hy+17,42,hy+20,0,2);line(42,hy+20,46,hy+18,0,2);line(35,hy+17,42,hy+20,59);line(42,hy+20,46,hy+18,59)}
- if(win){line(22,24,15,15,0,4);line(23,24,16,15,29,2);box(14,14,6,4,0);box(15,15,4,2,30)}
- if(hat===1){box(26,8+hy,17,2,46);box(24,7+hy,12,1,45)}
- if(hat===2){poly(0,16,7,14,0,21,4,25,0,29,4,36,0,34,8);poly(46,17,7,16,2,22,5,25,1,29,5,34,2,33,7);px(25,5,35)}
- if(hat===3){line(18,9,12,3,0,2);ball(12,3,3,0);ball(12,3,2,61)}
  c.restore();
  c=fine;c.clearRect(0,0,124,96);c.drawImage(riderBuff,0,0,124,96);
  c.save();c.translate(28,16);
- finishRider(hy,hat,!hit&&!win&&!boost&&!(mod(t,3.8)>3.65&&!jump),jump);
+ driver(t,hat,boost,jump,hit,tongue,win);
  c.restore();
  assemble(kit,angle,wheelAngle,skin);
  c=old;
