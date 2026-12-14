@@ -1,0 +1,38 @@
+// Align CoinGecko hourly USD observations to the preceding completed Orca hour.
+const POOL = 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE';
+const PRICE_URL = 'https://api.coingecko.com/api/v3/coins/solana/market_chart?vs_currency=usd&days=7';
+const VOLUME_URL = 'https://api.geckoterminal.com/api/v2/networks/solana/pools/'+POOL+'/ohlcv/hour?aggregate=1&limit=169&currency=usd';
+function pairHours(market, chain) {
+  const hours=new Map(chain.data.attributes.ohlcv_list.map(row=>[row[0]+3600,row[5]]));
+  const rows=market.prices.filter(([t])=>t%3600000===0 && hours.has(t/1000))
+    .map(([t,p])=>[t/1000,p,hours.get(t/1000)]).sort((a,b)=>a[0]-b[0]);
+  return validate(rows.slice(-144));
+}
+function validate(rows) {
+  if(rows.length!==144 || rows.some(([t,p,v],i)=>!Number.isSafeInteger(t)||!Number.isFinite(p)||p<=0||!Number.isFinite(v)||v<0||(i&&t-rows[i-1][0]!==3600))) throw Error('Incomplete observations');
+  return rows;
+}
+function makeCourse(rows,level) {
+  const data=rows.slice(96-level*48,144-level*48);
+  const price=data.map(r=>r[1]), low=Math.min(...price), high=Math.max(...price);
+  const height=price.map(p=>(p-low)/(high-low||1)*(130+level*38));
+  const spacing=170, start=460, end=start+47*spacing;
+  function ground(x){
+    const f=Math.max(0,Math.min(47,(x-start)/spacing)), i=Math.min(46,Math.floor(f)), t=f-i;
+    return 465-(height[i]+(height[i+1]-height[i])*t*t*(3-2*t));
+  }
+  const pads=[];
+  for(let i=0;i<4;i++){
+    const from=3+i*12, vols=data.slice(from,from+7).map(r=>r[2]);
+    pads.push(start+(from+vols.indexOf(Math.max(...vols)))*spacing);
+  }
+  const barriers=[6,14,22,30,38,44].map(i=>start+i*spacing);
+  const stars=[];
+  for(let i=0;i<48;i+=2){
+    const x=start+spacing*i;
+    stars.push({x,y:ground(x)-(barriers.includes(x)?145:55),got:false});
+  }
+  const peak=price.indexOf(high), answer=Math.floor(peak/16);
+  return {data,ground,pads,barriers,stars,answer,peak,start,end,finish:end+400,low,high};
+}
+if(typeof module!=='undefined')module.exports={pairHours,makeCourse,PRICE_URL,VOLUME_URL,validate};
