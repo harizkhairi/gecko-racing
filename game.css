@@ -57,7 +57,7 @@ body.atlas .right,body.graphing .right,body.graphing>a,body.graphing main>a{disp
 #topics div{text-align:left;border-top:1px solid #c2c9b8;padding:8px 0}#topics b{float:right}#topics div:first-letter{text-transform:uppercase}
 @media(max-width:640px){.board{grid-template-columns:1fr;gap:3px}.board img{width:158px}#pin{font-size:23px}.board h2{font-size:28px}#topics div{padding:4px 0}}
 @font-face{font-family:Grid;src:url(grid.ttf)}
-:root{--ink:#10192f;--cream:#fff9de;--yellow:#ffd545;--ui:clamp(12px,2vw,36px)}
+:root{--ink:#10192f;--cream:#fff9de;--yellow:#ffd545;--ui:clamp(13px,min(1.72vw,3.3vh),32px)}
 body{background:#10192f}
 canvas,.patch,.banner{image-rendering:pixelated}
 main>canvas{position:absolute}
@@ -73,13 +73,17 @@ button.primary,#play,#jump,#answerRow button{background:#ffd545;box-shadow:0 4px
 .right{position:absolute;top:2.5%;right:2%;display:flex;gap:.9vw}
 .right button{width:max(36px,5.3vw);height:max(36px,5.3vw);font-size:clamp(19px,3vw,52px)}
 .right svg{width:56%;height:56%}
-#play{left:19.8%;top:60%;width:29.5%;height:13%;font-size:clamp(24px,4.8vw,100px)!important;-webkit-text-stroke:.1vw}
-#play::before{content:"";position:absolute;left:-14%;border:solid transparent;border-width:1.7vw 0 1.7vw 2.1vw;border-left-color:#fff9de}
-#duel,#daily{top:2%;height:8%;min-height:32px}#duel{width:21%;left:2%}#daily{width:21%;left:24%;background:#ffd545}
-#garage,#track,#book,#classroom{top:81%;height:10%;min-height:32px}
-#garage{left:3%;width:20%}#track{left:24.5%;width:24%;background:#8befcf}#book{left:50%;width:20%;background:#ffe5bf}#classroom{left:71.5%;width:25.5%}
-.foot,#home #data{position:fixed;bottom:1.4%;left:2%;font:clamp(11px,1.1vw,19px) Heavy;line-height:1.2;color:#fffbdf;text-decoration:none;background:#10192fee;box-shadow:none;border:0;border-radius:2px;padding:3px 6px;letter-spacing:0;text-transform:none}
-#home #data{left:auto;right:2%}
+/* Keep the start button aligned with the logo centre at 32.5%. */
+#play{left:19.5%;top:61%;width:26%;height:11.8%;font-size:clamp(23px,min(4.2vw,7.6vh),88px)!important;-webkit-text-stroke:.09vw}
+#play::before{content:"";position:absolute;left:-14%;border:solid transparent;border-width:1.4vw 0 1.4vw 1.8vw;border-left-color:#fff9de}
+#duel,#daily{top:4.6%;width:17%;height:7.6%;min-height:34px}
+#duel{left:5.5%}#daily{left:24.5%;background:#ffd545}
+#home:not([hidden])~.right{top:4.6%;right:5.5%;gap:1.6vw}
+#home:not([hidden])~.right button{width:max(36px,7.6vh);height:max(36px,7.6vh);font-size:min(4vh,2.7vw)}
+#garage,#track,#book,#classroom{top:82%;height:8.7%;min-height:35px}
+#garage{left:9%;width:16%}#track{left:27.5%;width:20.5%;background:#8befcf}#book{left:50.5%;width:18%;background:#ffe5bf}#classroom{left:71%;width:20%}
+.foot,#home #data{position:fixed;bottom:1.9%;left:3%;font:clamp(11px,1.1vw,19px) Heavy;line-height:1.2;color:#fffbdf;text-decoration:none;background:#10192fee;box-shadow:none;border:0;border-radius:2px;padding:3px 6px;letter-spacing:0;text-transform:none}
+#home #data{left:auto;right:3%}
 #jump{position:fixed;right:2.5%;bottom:4.5%;width:max(105px,16%);height:max(47px,10%);touch-action:none;font-size:clamp(21px,2.4vw,42px)}
 #map{text-align:center}
 #map h1,.mapNote{position:absolute;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
@@ -111,13 +115,15 @@ dialog[data-art=school] .details{color:#bef0d9}
 #answerRow button{font:clamp(14px,2.3vw,34px) Grid,Heavy;width:92%;min-height:42px}
 .board h2{font-family:Grid}
 .tall{--ui:clamp(12px,min(3.8vw,2.5vh),25px)}
-.tall #duel,.tall #daily{height:6%;width:29%;top:2.4%}.tall #daily{left:33%}
+.tall #duel,.tall #daily{height:5.8%;min-height:39px;width:27%;top:3.8%}.tall #duel{left:4.5%}.tall #daily{left:34%}
+.tall #home:not([hidden])~.right{top:3.8%;right:4.5%;gap:2vw}
+.tall #home:not([hidden])~.right button{width:clamp(39px,5.8vh,12vw);height:max(39px,5.8vh);font-size:5.2vw}
 .tall .right{gap:1.6vw;top:2.4%}.tall .right button{width:min(13vw,7vh);height:min(13vw,7vh)}
-.tall #play{top:61%;left:24%;width:52%;height:9%;font-size:min(8vw,5.3vh)!important}
+.tall #play{top:61%;left:26%;width:48%;height:8.5%;font-size:min(8vw,5.3vh)!important}
 .tall #play::before{border-width:3vw 0 3vw 4vw}
-.tall #garage,.tall #track,.tall #book,.tall #classroom{width:42%;height:7%}
-.tall #garage,.tall #book{left:6%}.tall #track,.tall #classroom{left:52%}
-.tall #garage,.tall #track{top:74%}.tall #book,.tall #classroom{top:83.5%}
+.tall #garage,.tall #track,.tall #book,.tall #classroom{width:39.5%;height:6.8%;min-height:41px}
+.tall #garage,.tall #book{left:8%}.tall #track,.tall #classroom{left:52.5%}
+.tall #garage,.tall #track{top:74%}.tall #book,.tall #classroom{top:84%}
 .tall #map h1{font-size:6vw;top:6%}.tall #mapBack{width:17%!important;font-size:3vw!important}
 .tall .isle{width:45%;font-size:min(3.4vw,2.4vh)!important;min-height:45px!important;padding:5px 1px!important}
 .tall .isle:before{height:13vw}.tall .isle small{font-size:min(3.3vw,2vh)}
@@ -130,6 +136,14 @@ dialog[data-art=school] .details{color:#bef0d9}
 
 @media(max-aspect-ratio:1/1){.tall .right button{height:min(12vw,6vh);width:min(12vw,6vh)}}
 @media(max-height:450px){#garage,#track,#book,#classroom{top:80%}#home #data,.foot{bottom:.6%}#duel,#daily{min-height:29px}#jump{min-height:45px}}
-@media(min-aspect-ratio:203/100){#home button{font-size:3.5dvh}#play{font-size:8.6dvh!important}.mapNote{font-size:3dvh}#quiz .ask h1{font-size:6dvh}}
+@media(min-aspect-ratio:203/100){#home button{font-size:3.5dvh}#play{font-size:7.6dvh!important}.mapNote{font-size:3dvh}#quiz .ask h1{font-size:6dvh}}
 .tall #jump{width:39%;height:8%;bottom:8%}
-.banner{pointer-events:none}
+.banner{pointer-events:none;position:static;height:auto}
+@media(max-height:450px){
+ #duel,#daily,#home:not([hidden])~.right{top:3.4%}
+ #home:not([hidden])~.right button{font-size:18px}
+ #home .mini{border-width:2px}
+ #home button{border-radius:4px}
+}
+@media(max-width:365px){.tall #duel,.tall #daily{font-size:11px}}
+@media(prefers-reduced-motion:reduce){button,.prize svg{transition:none;animation:none}}

@@ -135,6 +135,7 @@ function frame(now){
     acc+=dt;while(acc>=1/120&&phase==='race'){tick(1/120);acc-=1/120}
   }
   if(phase==='home')title();else if(phase==='reveal'||phase==='quiz')revealFrame(now);else if(phase==='map')drawMap();else if(run)race();else title();
+  if(dialog.open&&paintBanner)paintBanner(now);
   requestAnimationFrame(frame)
 }
 

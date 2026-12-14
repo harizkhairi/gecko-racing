@@ -112,12 +112,41 @@ const cutie=bitmap([
 ],{'#':0,w:55,y:46,o:44});
 const gemIcon=bitmap(['...###########...','..#wppppppphhh#..','.#wwqhppppphhhq#.','#wwqhhpppppphhqq#','#################','.#qqhhppppphhqq#.','..#qqhhppphhqq#..','...#qqhhphhqq#...','....#qqhphqq#....','.....#qqhqq#.....','......#qhq#......','.......#q#.......','........#........'],{'#':0,w:55,p:59,h:58,q:57});
 function wheel(x,y,t){blit(rubber,x-6,y-6);for(let i=0;i<3;i++){const v=2.0944*i+t;px(x+cos(v)*2,y+sin(v)*2,42)}}
-const riderBuff=sprite(48,40,()=>{}),bike=riderBuff.getContext("2d",{willReadFrequently:true});
-const rot=sprite(64,60,()=>{}),rr=rot.getContext("2d"),pixels=rr.createImageData(64,60);
+// Leave 14 columns behind the kart for the free edge of the cape.
+// The neck stays fixed. The travelling fold grows toward the pointed hem.
+function cape(t,dy,fast){
+ const phase=t*(fast?14:8);
+ function fold(i){
+  const u=i/29;
+  return 20+dy-u*(fast?4:6)+(3.6*sin(phase-i*.29)+1.3*sin(phase*.68-i*.16))*u;
+ }
+ function edge(i){
+  const u=i/29,wind=fold(i);
+  return [R(wind-1-3*u),R(wind+1+5*u)]
+ }
+ for(let i=0;i<30;i++){
+  const x=19-i,[top,low]=edge(i),[p,q]=edge(Math.max(0,i-1));
+  const notch=Math.max(0,i-24);
+  box(x,Math.min(top,p)-1,1,Math.max(low,q)-Math.min(top,p)+3,0);
+  if(i<29){
+   box(x,top,1,low-top+1,34);box(x,top,1,Math.max(1,R((low-top)*.64)),35);
+   box(x,top,1,1,36);
+   if(i>3&&i<12||i>19&&i<26)px(x,top,37);
+   if(i>15)px(x,low-1,36)
+  }
+  if(notch){
+   const middle=R(fold(i)+1);
+   box(x,middle-notch+1,1,2*notch-1,0);
+   if(notch>1)c.clearRect(x,middle-notch+2,1,2*notch-3)
+  }
+ }
+}
+const riderBuff=sprite(62,48,()=>{}),bike=riderBuff.getContext("2d",{willReadFrequently:true});
+const rot=sprite(96,72,()=>{}),rr=rot.getContext("2d"),pixels=rr.createImageData(96,72);
 function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat){
- const old=c;c=bike;c.clearRect(0,0,48,40);
- const scarf=R(sin(18*t)),shift=R(sin(t*13)),dy=jump?1:shift===1?1:0;
- for(let i=0;i<16;i++){let yt=R(18+.2*i+2*sin(t*13+i*.42));box(i,yt,1,5,0);box(i,yt+1,1,3,34);px(i,yt+1,36)}
+ const old=c;c=bike;c.clearRect(0,0,62,48);c.save();c.translate(14,8);
+ const shift=R(sin(t*13)),dy=jump?1:shift===1?1:0;
+ cape(t,dy,boost);
  blit(rider,0,0);
  const hy=1+dy,eye=hy+10;blit(head,12,hy);
  if(hit){line(24,eye,28,eye+4,0);line(28,eye,24,eye+4,0)}
@@ -136,29 +165,30 @@ function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,w
  if(kit===1){c.clearRect(0,31,48,9);poly(0,1,29,11,33,37,33,47,28,42,37,12,39,4,35);poly(60,3,31,11,34,36,34,45,31,40,36,12,37);box(13,35,23,1,7)}
  else if(kit===2){poly(0,1,20,15,28,8,37,1,38,5,29);poly(46,2,22,12,28,7,35,3,36,6,29);box(7,31,8,6,0);box(7,32,7,3,4);box(16,35,21,2,60);box(18,37,16,1,0);ball(38,30,4,0);ball(38,30,3,61)}
  else for(let u of [11,37])wheel(u,33,t*17);
- if(skin){let image=c.getImageData(0,0,48,40),pixels=new Uint32Array(image.data.buffer),map=paintMaps[skin];for(let i=0;i<pixels.length;i++)pixels[i]=map.get(pixels[i])??pixels[i];c.putImageData(image,0,0)}
+ c.restore();
+ if(skin){let image=c.getImageData(0,0,62,48),pixels=new Uint32Array(image.data.buffer),map=paintMaps[skin];for(let i=0;i<pixels.length;i++)pixels[i]=map.get(pixels[i])??pixels[i];c.putImageData(image,0,0)}
  c=old;
  angle=R(cap(angle,-.62,.62)*32)/32;
- if(!angle)blit(riderBuff,x-24*sz,base-40*sz,sz);
+ if(!angle)blit(riderBuff,x-38*sz,base-48*sz,sz);
  else {
-  const src=new Uint32Array(bike.getImageData(0,0,48,40).data.buffer),out=new Uint32Array(pixels.data.buffer),co=cos(angle),si=sin(angle);
+  const src=new Uint32Array(bike.getImageData(0,0,62,48).data.buffer),out=new Uint32Array(pixels.data.buffer),co=cos(angle),si=sin(angle);
   out.fill(0);
-  for(let j=0;j<60;j++)for(let i=0;i<64;i++){
-   const X=R(24+co*(i-32)+si*(j-40)),Y=R(33+co*(j-40)-si*(i-32));
-   if(X>=0&&X<48&&Y>=0&&Y<40)out[j*64+i]=src[Y*48+X]
+  for(let j=0;j<72;j++)for(let i=0;i<96;i++){
+   const X=R(38+co*(i-48)+si*(j-48)),Y=R(41+co*(j-48)-si*(i-48));
+   if(X>=0&&X<62&&Y>=0&&Y<48)out[j*96+i]=src[Y*62+X]
   }
-  rr.putImageData(pixels,0,0);blit(rot,x-32*sz,base-47*sz,sz)
+  rr.putImageData(pixels,0,0);blit(rot,x-48*sz,base-55*sz,sz)
  }
 }
 function crab(x,y,t){
- x=R(x);y=R(y);let bob=R(sin(11*t));
+ x=R(x);y=R(y);let bob=R(sin(6*t));
  for(let dir of [-1,1]){
- let arm=x+dir*10,level=y-10+dir*bob;
+ let arm=x+dir*10,level=y-10+dir*bob*2;
  line(x+5*dir,y-6,arm-1,level,0,2);oval(arm,level,3,3,0);oval(arm,level,2,2,35);box(arm-1,level-3,2,2,0);px(arm-2,level-1,38);
  for(let k=0;k<2;k++){line(x+dir*(3+2*k),y-4,x+dir*(5+3*k),y-2,0,2);box(x+dir*(5+3*k),y-2,2,2,0)}
  }
  oval(x,y-6,8,5,0);oval(x,y-6,7,4,35);oval(x,y-4,4,2,37);
- for(let d of [-3,3]){oval(x+d,y-10+bob,3,3,0);oval(x+d,y-10+bob,2,2,7);box(x+d-1,y-11+bob,2,3,0)}
+ for(let d of [-3,3]){oval(x+d,y-10+bob,3,3,0);oval(x+d,y-10+bob,2,2,7);box(x+d-1,y-10+bob,2,mod(t,2.3)>2.15?1:2,0)}
  box(x-1,y-5,3,1,0)
 }
 
