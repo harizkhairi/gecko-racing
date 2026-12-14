@@ -6,6 +6,10 @@
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
+## Pixel edition
+
+The kart, animals, terrain, map and the Grid lettering are original pixel art. During races, each course uses two cached scenery layers. Their colours move toward a local sky tone by 39–42% for distant features and 30–33% for closer features. The racer, track, pickups, hazards and controls keep their full colours. Title art retains its original contrast. Run `node test.cjs` to check the course rules and classroom logic.
+
 ## Try it in 40 seconds
 
 Choose **Race!** The kart drives itself. Tap the playfield or press Space to jump. Pick up stars and a pink gem. Watch the road at the finish, then choose where the highest point was. A correct first answer earns three extra points. Solo players get a hint and a second try. Use P to pause and the speaker for optional sound.
