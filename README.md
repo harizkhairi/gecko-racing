@@ -19,7 +19,7 @@ The guided tour freezes the published film example. A **Market battle** button o
 ## Try it on one screen
 
 1. Choose **Start tour**. Pick the higher dot for a boost, then tap or press Space to jump. Watch for the tallest hill.
-2. Answer the finish question. In **Explore replay**, compare **Highest hill** with **Busiest hour**. Tap any hill or bar to see the underlying price and pool activity.
+2. Answer the finish question. In **Race Recap**, compare **Highest hill** with **Busiest hour**. Tap any hill or bar to see the underlying price and pool activity.
 3. Choose **Compare pools**. Switch between SOL/USDC and BONK/SOL. Look for changes in the four boost positions. In the offline example the last one moves from hour 46 to 45. Pick the larger dollar total.
 4. Answer the scale puzzle. Drag the slider left to match the scales. **My report** shows your first answers on this lap. Choose **Solo lesson** for a longer before-and-after exercise.
 
@@ -110,7 +110,7 @@ Classmates see animal names and points. The server stores hashed room tickets, q
 
 The recorded demo uses one teacher screen and three automated players in a test room. It shows the real classroom workflow with time condensed. Tests do not represent a school trial.
 
-**On one device** use Classroom → Build a track. Try a mystery ride and discover the source after answering. Choose **Replay** after a solo race to scrub your recorded progress over the price line and the volume bars. Look for the jumps, bumps and boost locations. In **2 players**, the first answer stays hidden until both racers have made their choice.
+**On one device** use Classroom → Build a track. Try a mystery ride and discover the source after answering. Choose **Race Again** to start a fresh attempt. Choose **Race Recap** after a solo race to scrub your recorded progress over the price line and the volume bars. Look for the jumps, bumps and boost locations. In **2 players**, the first answer stays hidden until both racers have made their choice.
 
 ## Self-paced classroom cup
 

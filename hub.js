@@ -308,7 +308,7 @@ function secondClue(a){
 }
 function specialResult(a){
  const s=special;
- let label='',detail='',primary='Again',action=start;
+ let label='',detail='',primary='Race Again',action=start;
  if(s.kind==='hour'){
   const best=s.record;
   label=!best?'First lap':ahead(run,best)>0?'New best!':'Hourly race';
@@ -321,12 +321,12 @@ function specialResult(a){
   primary='Race hub';action=raceHub
  }else if(s.rival){
   const delta=ahead(run,s.rival);label=delta>0?'You win!':delta<0?'Ghost wins!':'Dead heat!';
-  detail='Ghost · '+lapText(s.rival);primary='Retry'
+  detail='Ghost · '+lapText(s.rival);primary='Race Again'
  }else{label='Lap recorded';detail='More stars win. Faster time breaks a tie.'}
  const link=lapChallenge();
  panel(label,'<div class="lapResult"><h2>You · '+lapText(run)+'</h2><p>'+detail+'</p>'+evidence(chartState)+'<p><b>'+(a.right?'Correct! ':'Answer · ')+chartState.choices[chartState.answer]+'</b> · '+chartState.explain+'</p>'+
  (s.kind==='mystery'?'<p><b>'+(s.extra.q.answer===s.extra.i?'Correct! ':'Second clue · ')+s.extra.q.choices[s.extra.q.answer]+'</b> · '+s.extra.q.explain+'</p><p>Today · '+a.points+' / 30 &nbsp; Best · '+save.mystery.points+'</p>':'')+'</div>',
- [['Home',home],['Replay',replayLap],...(link?[['Challenge',()=>shareLap(link),true]]:[]),[primary,action,!link]])
+ [['Home',home],['Race Recap',replayLap],...(link?[['Challenge',()=>shareLap(link),true]]:[]),[primary,action,!link]])
 }
 function eventHash(){
  const f=location.hash;

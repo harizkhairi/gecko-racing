@@ -198,7 +198,7 @@ function battleReport(){
  '<details class="bProof"><summary>Solana boosts · '+poolName(pair.source)+'</summary><p>Each block of 12 hours has one boost at its busiest hour. Both karts get the same pads.</p>'+
  pair.pads.map(i=>'<div><bdi>'+acTime(pair.pool[i])+' · '+usd(pair.pool[i][2])+'</bdi></div>').join('')+
  '<a target="_blank" rel="noopener noreferrer" href="'+poolURL(pair.source)+'">Orca · '+poolName(pair.source)+'</a></details>'+credit()+'</div>',
- [['Home',home],['Again',()=>startBattleAgain()],['Next battle',()=>battleLobby((pair.mode+1)%4,pair.source),true]]);
+ [['Home',home],['Race Again',()=>startBattleAgain()],['Next battle',()=>battleLobby((pair.mode+1)%4,pair.source),true]]);
  const update=()=>{
   const i=+$('scrubRace').value;
   $('hourMarker').setAttribute('d','M'+(12+i*356/(pair.n-1))+' 5v88');

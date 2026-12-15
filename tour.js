@@ -121,16 +121,16 @@ function resolveQuiz(i){
  if(special){specialResult(a);return}
  if(academyLap?.guide){tourFinishLap(a,q);return}
  const pass=match&&!match.first;
- let buttons=[['Home',home],['Again',start],['Next world',()=>{level=(level+1)%5;start()},true]];
- if(dayRace)buttons=[['Home',home],['Save card',()=>cupCard(a)],['Try again',start,true]];
+ let buttons=[['Home',home],['Race Again',start],['Next world',()=>{level=(level+1)%5;start()},true]];
+ if(dayRace)buttons=[['Home',home],['Save card',()=>cupCard(a)],['Race Again',start,true]];
  if(match)buttons=pass?[['Pass to player 2',()=>{match.first=a;panel('Player 2',ribbon('P1','Answer locked')+'<p>Chase the ghost and solve the chart!</p>',[['Start race',start,true]])},true]]:[['See results',()=>podium(match.first,a),true]];
  if(pass){panel('Answer locked','<p>Hand the device to player 2. Both results appear after the second race.</p>',buttons);return}
- if(lab&&!school)buttons=[['Home',home],['Again',start],['New line',()=>{home();dataLab()},true]];
- if(!match&&!school)buttons.splice(1,0,['Replay',replayLap]);
+ if(lab&&!school)buttons=[['Home',home],['Race Again',start],['New line',()=>{home();dataLab()},true]];
+ if(!match&&!school)buttons.splice(1,0,['Race Recap',replayLap]);
  if(school)buttons=[];
  const link=lapChallenge();if(link)buttons.splice(2,0,['Challenge',()=>shareLap(link)]);
- if(academyLap?.pool!=null)buttons=[['Home',home],['Replay',()=>replayLap()],['Switch pool',()=>poolLab(null,1-academyLap.pool,academyLap.offset),true]];
- else if(academyLap)buttons=[['Home',home],['Replay',()=>replayLap()],['Passport',academyPassport],['5-day plan',academyPlan],level===4?['Graph scale',()=>academyCase(),true]:['Detective',()=>academyCase(6),true]];
+ if(academyLap?.pool!=null)buttons=[['Home',home],['Race Recap',()=>replayLap()],['Switch pool',()=>poolLab(null,1-academyLap.pool,academyLap.offset),true]];
+ else if(academyLap)buttons=[['Home',home],['Race Recap',()=>replayLap()],['Passport',academyPassport],['5-day plan',academyPlan],level===4?['Graph scale',()=>academyCase(),true]:['Detective',()=>academyCase(6),true]];
  else if(!school&&!match&&!dayRace&&!lab&&level<5)buttons.splice(1,0,['Passport',academyPassport]);
  const info=(academyLap?'<p>'+academyPrompts[level]+'</p>':'')+(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  panel(yes?'You got it!':'Good race!',info,buttons);

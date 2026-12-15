@@ -231,7 +231,7 @@ function replayLap(guide=null){
  }
  const pool=academyLap?.pool??((lab?lab.asset===1:currency()==='BONK')?1:0);
  const hot=(k.rush-k.start)/170;
- panel('Race replay','<canvas id="film" width="352" height="147" aria-label="Recorded kart path, jumps and volume boosts"></canvas><input type="range" aria-label="Replay time" id="seek" value="0" min="0" max="1000"><div id="sample"></div>'+credit()+replayControls(k)+
+ panel('Race Recap','<canvas id="film" width="352" height="147" aria-label="Recorded kart path, jumps and volume boosts"></canvas><input type="range" aria-label="Race Recap" id="seek" value="0" min="0" max="1000"><div id="sample"></div>'+credit()+replayControls(k)+
  '<details class="acSource"><summary>How to read this lap · CoinGecko + Solana</summary><p>Tap any hill or bar to see that hour. The line follows '+sourceName()+' prices. Blue bars show dollars traded on <a target="_blank" rel="noreferrer" href="'+poolURL(pool)+'">Orca '+poolName(pool)+'</a> on Solana in the preceding hour. The tallest bar in each group of 12 is gold and places a boost. Pink marks a jump. Red marks a bump.</p><p>'+acTime(data[0])+' – '+acTime(data[47])+' · GeckoTerminal</p></details>',
  [['Back',back],[play?'Pause':'Play',()=>{if(elapsed>=a.time)elapsed=0;play=!play;redraw()},!guide],...(guide?[['Compare pools',()=>poolLab(guide),true]]:[])]);
  const film=$('film'),seek=$('seek'),label=document.querySelectorAll('dialog .actions button')[1];
@@ -263,7 +263,7 @@ function replayLap(guide=null){
   const note=idx===hot?'Boost · busiest of all 48 hours':pad?'Boost · busiest in hours '+(12*F(idx/12)+1)+'–'+(12*F(idx/12)+12):'No boost here';
   $('sample').innerHTML='Hour '+(idx+1)+' · '+sourceName()+' '+usd(p)+' · '+usd(Math.round(v))+' traded<small>'+(idx===k.peak?'Highest hill · ':'')+note+' · '+poolName(pool)+'</small>';
   document.querySelectorAll('[data-pad]').forEach(el=>el.setAttribute('aria-pressed',boostHours(k)[+el.dataset.pad]===idx+1));
-  label.textContent=play?'Pause':elapsed>=a.time?'Again':'Play';
+  label.textContent=play?'Pause':elapsed>=a.time?'Watch Again':'Play';
   seek.value=R(1000*elapsed/a.time)
  }
  function animate(now){
@@ -307,7 +307,7 @@ function soloReport(){
  gpTopics.map((name,j)=>'<tr><th>'+name+'</th><td>'+mark(s.before[j])+'</td><td>'+mark(s.after[j])+'</td></tr>').join('')+
  '<tr><th>Graphs</th><td>'+score(s.before)+' / 3</td><td>'+score(s.after)+' / 3</td></tr></tbody></table>'+
  '<p>'+(s.after.includes('0')?'Let’s look at '+['the highest dot','the first and last dots','the tallest bar'][first]+'.':'Three for three! Can you explain how you knew?')+'</p><p class="details">Solo practice · Only visible on this screen</p>',
- [['Home',home],['Race again',soloGrid],['See the clues',()=>soloReview(first),true]])
+ [['Home',home],['Race Again',soloGrid],['See the clues',()=>soloReview(first),true]])
 }
 function soloReview(j){
  const s=school;

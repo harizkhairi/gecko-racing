@@ -29,7 +29,7 @@ function tourFinishLap(a,q){
  academyCard('Your tallest hill',guideBand('2 / 4','COCONUT COAST')+evidence(q)+
  '<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+
  '<div class="guideHint">Did the most money change hands at the top?</div>'+
- '<p>Find the busiest hour in your replay.</p>',[['Home',home],['Explore replay',()=>replayLap(g),true]])
+ '<p>Where was the busiest hour?</p>',[['Home',home],['Race Recap',()=>replayLap(g),true]])
 }
 function poolTrial(pool=0,offset=96){
  home(true);academyLap={old:level,pool,offset};level=0;start()
