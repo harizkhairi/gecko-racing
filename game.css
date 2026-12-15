@@ -459,11 +459,7 @@ dialog:has(.pilotCard) .actions button{min-height:42px;font:15px Heavy}
 dialog:has(.mix){width:min(490px,95vw)}
 .mix fieldset{border:0;margin:0;padding:0;min-width:0}
 .mix legend{font:16px Heavy;margin:0 auto 8px}
-.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .langs button,.mixRow,.mix button,dialog:has(.mix) .actions button{font:16px Heavy;letter-spacing:0;text-transform:none}
-.langs button{padding:9px 4px}
-.langs [aria-pressed=true]{background:#8befcf}
-.langs [aria-pressed=true]::before{content:"✓ ";color:#08574c}
 .jukebox{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:14px 10px;margin:20px 0 14px;background:#142341;color:#fff9de;border-block:4px solid #0c1629;gap:6px}
 .jukebox>button{padding:8px 2px;color:var(--ink);background:#fff9de;box-shadow:0 3px #7888a6}
 .jukebox strong{display:block;font:22px/1.25 Heavy;margin:4px auto 10px;color:#ffde58}
@@ -473,7 +469,6 @@ dialog:has(.mix){width:min(490px,95vw)}
 .mixRow{display:grid;grid-template-columns:30% 1fr 49px;gap:8px;align-items:center;text-align:left;min-height:40px}
 .mixRow input{width:100%;accent-color:#087265;min-width:0;height:30px;cursor:pointer}
 .mixRow output{text-align:right;font-variant-numeric:tabular-nums}
-dialog .languageQuick{background:transparent;font:14px Bold;color:#0d5d62;text-transform:none;letter-spacing:0;border:0;box-shadow:none;text-decoration:underline;padding:3px 10px;margin:0 auto 7px}
 dialog:has(.languageQuick) h1{margin-bottom:2px}
 html[lang=ms] #answerRow button{width:96%;font-size:clamp(11px,1.55vw,25px);padding-inline:2px}
 html[lang=ms] .tall #answerRow button{font-size:clamp(10px,2.8vw,19px)}
@@ -492,8 +487,6 @@ html[lang=ms] .rpTools button,html[lang=ms] .rpPads button{padding-inline:3px}
  dialog:has(.mix) .actions{margin-top:8px}
 }
 
-.langPicker{display:block;width:100%;min-width:0;height:44px;border:2px solid #10192f;border-radius:4px;background:#8befcf;color:#10192f;font:700 16px system-ui,sans-serif;padding:0 10px;cursor:pointer;text-align:center}
-dialog select.languageQuick{display:block;width:min(100%,225px);background:#e1f8ed;text-decoration:none;height:32px;margin:4px auto 8px;border:1px solid #40857e;font:600 14px system-ui;color:#142341}
 .mix .langs{display:block}.mix .jukebox{direction:ltr}.mixRow span{text-align:start}
 #pulse{display:flex;align-items:center;justify-content:center;gap:.65em;top:5.35%;left:54%;transform:translateX(-50%);min-height:6.3%;max-width:34%;border:0!important;background:#10192ff2;color:#fff9de;box-shadow:none;font:clamp(10px,1.12vw,19px) Heavy!important;font-variant-numeric:tabular-nums;letter-spacing:0;padding:4px 10px!important;text-transform:none}
 #pulse:before{content:"";width:7px;height:7px;background:#ffd545;flex:none}
@@ -676,3 +669,76 @@ dialog[data-art=dev] .actions{margin:6px 0 3px}
  .pitLinks a{padding:8px}.pitLinks small{font-size:11px}.pitSource{margin:7px 0 0}
  dialog[data-art=dev] .actions{grid-column:1/-1;justify-self:center;width:40%}
 }
+/* Language selection stays inside the viewport, including above a mobile keyboard. */
+svg.worldIcon,svg.regionMark{stroke:none;fill:none}
+svg.worldIcon{width:26px;height:26px}
+dialog button.langPicker{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:7px 13px;background:#99efd7;color:#10192f;border:2px solid #10192f;box-shadow:0 3px #10192f,inset 0 -3px #73c9b7,inset 0 3px #cdfbe9;text-decoration:none;letter-spacing:0;text-transform:none}
+dialog .langPicker span{display:flex;align-items:baseline;flex-wrap:wrap;flex:1;gap:3px 10px;font:17px Heavy,system-ui,sans-serif;text-align:start}
+dialog .langPicker small{font:14px Bold,system-ui,sans-serif;color:#18515a}
+dialog .langPicker>svg:last-child{width:17px;height:17px}
+dialog button.languageQuick{width:fit-content;max-width:100%;justify-content:center;gap:7px;margin:6px auto 10px;min-height:35px;padding:4px 9px;background:#def7ec;box-shadow:0 2px #285964;border:2px solid #285964}
+dialog .languageQuick .worldIcon{width:18px;height:18px}
+dialog .languageQuick span{font-size:14px;justify-content:center;gap:3px 7px}
+dialog .languageQuick small{font-size:13px}
+#localeDialog{position:fixed;inset:auto;margin:0;left:50%;top:50%;transform:translate(-50%,-50%);padding:0;width:min(624px,94vw);height:min(589px,calc(var(--vh,100dvh) - 30px));max-height:none;max-width:none;overflow:hidden;background:#fff9de;border:4px solid #10192f;border-radius:9px;box-shadow:0 6px #10192f;text-align:start;user-select:none}
+#localeDialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#localeDialog::backdrop{background:#10192fb8}
+body:has(#localeDialog[open]) main dialog{opacity:0}
+body:has(#localeDialog[open]) main dialog::backdrop{background:transparent}
+#localeDialog header{display:flex;align-items:center;gap:13px;background:#152749;color:#fff9de;padding:12px 16px;border-bottom:4px solid #10192f}
+#localeDialog header .worldIcon{width:34px;height:34px}
+#localeDialog h2{margin:0;min-width:0;font:clamp(16px,4vw,21px)/1.25 Grid,Heavy,system-ui;text-transform:uppercase;overflow-wrap:anywhere}
+#localeDialog header:after{content:"";order:1;flex:1;height:16px;background:repeating-conic-gradient(#fff9de 0 25%,transparent 0 50%) 0 0/16px 16px;max-width:80px;margin-inline-start:auto;opacity:.4}
+#localeDialog button{font:16px/1.2 Heavy,system-ui,sans-serif;text-transform:none;letter-spacing:0;transform:none;filter:none}
+#localeDialog .dismiss,#localeDialog .erase{width:40px;height:40px;flex:none;padding:0}
+#localeDialog .dismiss{order:2;background:#ffd545;box-shadow:0 2px #0b152a,inset 0 -3px #f4a94b}
+#localeDialog .dismiss svg,#localeDialog .erase svg{width:18px;height:18px;stroke-width:3}
+#localeDialog .localeBar{display:flex;align-items:center;gap:5px;background:#fffef5;border:2px solid #314663;border-radius:5px;padding:0 9px;margin:16px 18px 10px}
+#localeDialog label{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+#localeDialog label svg{width:22px;height:22px}
+#localeDialog input{font:16px Bold,system-ui,sans-serif;min-width:0;width:100%;height:44px;outline:none;border:0;background:none;color:#10192f;text-align:start;user-select:text}
+#localeDialog input::placeholder{color:#516078;opacity:1}
+#localeDialog .localeBar:focus-within{border-color:#087265;box-shadow:0 0 0 2px #81e2c8}
+#localeDialog output{font:14px Heavy;color:#465b6b;white-space:nowrap}
+#localeDialog .erase{background:none;border:none;box-shadow:none}
+#localeDialog .localeList{grid-row:3;grid-column:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#528c88 #eae4cb;scrollbar-width:thin;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-content:start;margin-inline:8px 5px;padding:5px 10px 14px;scroll-padding:8px}
+#localeDialog .localeList button{display:flex;align-items:center;gap:13px;min-width:0;min-height:64px;padding:9px 12px;text-align:start;justify-content:start;background:#fffdf2;box-shadow:0 2px #dbd5bd;border:2px solid #e0dac3;border-radius:5px;color:#10192f;overflow-wrap:anywhere}
+#localeDialog .regionMark{width:33px;height:22px;box-shadow:0 0 0 1px #1229444a;flex:none;border-radius:1px}
+#localeDialog .localeList span{display:grid;justify-items:start;flex:1;gap:3px;min-width:0}
+#localeDialog .localeList bdi{font:17px/1.2 Heavy,system-ui,sans-serif}
+#localeDialog .localeList small{color:#485667;font:14px/1.25 Bold,system-ui,sans-serif}
+#localeDialog .localeList button[aria-pressed=true]{background:#99efd7;border-color:#10192f;box-shadow:0 2px #10192f}
+#localeDialog .localeList button[aria-pressed=true] small{color:#164f53}
+#localeDialog .localeList svg:not(.regionMark){width:20px;height:20px;stroke-width:3}
+#localeDialog button:focus-visible{outline:3px solid #087265;outline-offset:1px}
+#localeDialog .dismiss:focus-visible{outline-color:white}
+#localeDialog p{grid-row:3;grid-column:1;text-align:center;align-self:center;font:18px Heavy,system-ui;color:#42506b}
+@media(hover:hover){
+ #localeDialog .localeList button:hover{border-color:#10192f;box-shadow:0 2px #10192f}
+ #localeDialog .localeList button[aria-pressed=false]:hover,#localeDialog .erase:hover{background:#fff1ad}
+ #localeDialog .dismiss:hover{background:#ffe987}
+}
+@media(max-width:560px){
+ #localeDialog .localeList{grid-template-columns:minmax(0,1fr);padding:4px 6px 12px;margin-inline:5px;gap:7px}
+ #localeDialog .localeBar{margin:12px 11px 8px}
+ #localeDialog output{display:none}
+ #localeDialog header{padding:9px 11px;gap:9px}
+ #localeDialog header:after{max-width:32px}
+ #localeDialog .localeList button{min-height:59px;padding:7px 12px}
+ #localeDialog .localeList span{gap:2px}
+ #localeDialog header .worldIcon{width:26px;height:26px}
+}
+@media(max-height:520px) and (min-width:561px){
+ #localeDialog[open]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #localeDialog header{grid-row:1;grid-column:1/-1;padding:7px 10px;gap:8px}
+ #localeDialog h2{max-width:39%;font-size:16px}
+ #localeDialog header:after{max-width:none;background:none}
+ #localeDialog .localeBar{grid-row:1;grid-column:2;margin:7px 62px 11px 0;z-index:1}
+ [dir=rtl] #localeDialog .localeBar{margin:7px 0 11px 62px}
+ #localeDialog .localeList{grid-row:2;grid-column:1/-1;padding-top:9px}
+ #localeDialog .localeList button{min-height:54px;padding:6px 9px}
+ #localeDialog p{grid-row:2;grid-column:1/-1}
+ #localeDialog input{height:36px}
+ #localeDialog output{display:none}
+}
+

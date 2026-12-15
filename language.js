@@ -2,6 +2,7 @@ const prefs={lang:null,music:60,fx:55,muted:false};
 try{
  const p=JSON.parse(localStorage.getItem('gr-prefs'))||{};
  prefs.locale=p.locale||p.lang;
+ if(typeof p.lastLocale==='string')prefs.lastLocale=p.lastLocale;
  for(const k of ['music','fx'])if(Number.isInteger(p[k])&&p[k]>=0&&p[k]<=100)prefs[k]=p[k];
  prefs.muted=p.muted===true
 }catch{}
@@ -872,23 +873,207 @@ function activateLocale(id){
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
 activateLocale(knownLocale(requestedLanguage)||knownLocale(prefs.locale)||knownLocale(prefs.lang)||navigator.languages.map(knownLocale).find(Boolean)||'en-GB');
 function langQuery(){return '?lang='+encodeURIComponent(prefs.locale)}
+// A separate modal keeps the underlying race, language, room and audio controls intact.
+const langGlobe='<svg class="worldIcon" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#10192f" d="M6 0h8v1h2v2h2v2h1v2h1v6h-1v2h-1v2h-2v2h-2v1H6v-1H4v-2H2v-2H1v-2H0V7h1V5h1V3h2V1h2z"/><path fill="#55cef3" d="M6 2h8v1h2v2h1v2h1v6h-1v2h-2v2h-2v1H7v-1H5v-2H3v-2H2V7h1V5h1V3h2z"/><path fill="#327dc0" d="M3 12h2v2h3v1h5v-1h3v-3h2v2h-1v2h-2v2h-2v1H7v-1H5v-2H3z"/><path fill="#b7f553" d="M6 2h6v2h-2v2H7v2H5v2H2V7h1V5h1V3h2zM6 10h5v2h2v2h-2v3H9v-3H7v-2H6zM14 5h2v1h1v2h1v3h-4V9h-2V7h2z"/><path fill="white" d="M5 4h2v2H5zM4 6h1v1H4z"/></svg>';
+function langIcon(d){
+ return '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="'+d+'"/></svg>'
+}
+const langTick=langIcon('M3 10l5 5 9-10'),langClose=langIcon('M4 4l12 12M16 4 4 16');
+function languageNames(locale,type){
+ try{const names=new Intl.DisplayNames([locale,'en'],{type});return code=>names.of(code)||code}
+ catch{return code=>code}
+}
+function showLanguage(button){
+ const code=prefs.locale,region=code.split('-')[1];
+ const native=languages[prefs.lang],country=languageNames(code,'region')(region);
+ button.setAttribute('aria-label',localLine('Language')+' · '+native+' · '+country);
+ button.innerHTML=langGlobe+'<span><bdi lang="'+code+'"></bdi><small></small></span>'+langIcon('M4 7l6 6 6-6');
+ button.querySelector('bdi').textContent=native;
+ button.querySelector('small').textContent=country
+}
 function selector(){
- const s=document.createElement('select');s.className='langPicker';s.translate=false;s.dir='ltr';s.setAttribute('aria-label',localLine('Language'));
- for(const [name,list] of chapterChoices){
-  const g=document.createElement('optgroup');g.label=name;
-  for(const code of list.split(' ')){
-   const lang=langOf(code),o=new Option(languages[lang]+' · '+code.split('-')[1],code);o.lang=code;g.append(o)
-  }
-  s.append(g)
+ const button=document.createElement('button');
+ button.type='button';button.className='langPicker';button.translate=false;
+ button.setAttribute('aria-haspopup','dialog');
+ showLanguage(button);button.onclick=()=>openLanguages(button);
+ return button
+}
+// Local, dependency-free flag emblems. Each drawing uses a 30 × 20 grid.
+function regionMark(region){
+ const C={r:'#d93346',w:'#fff',k:'#172135',g:'#139363',b:'#2149a1',n:'#1a326c',s:'#61bbeb',y:'#ffcf33',o:'#ff9535'};
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+C[c]+'"/>';
+ const path=(d,c)=>'<path d="'+d+'" fill="'+C[c]+'"/>';
+ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+C[c]+'"/>';
+ const star=(x,y,c,r=4)=>'<path fill="'+C[c]+'" transform="translate('+x+' '+y+') scale('+r/5+')" d="M0-5 1-1.6 5-1.6 2 .8 3.1 4.5 0 2.3-3.1 4.5-2 .8-5-1.6-1-1.6Z"/>';
+ const stripes=(colors,v=false)=>[...colors].map((c,i)=>v?rect(i*30/colors.length,0,30/colors.length+.1,20,c):rect(0,i*20/colors.length,30,20/colors.length+.1,c)).join('');
+ const cross=(x,y,r,t,c)=>rect(x-r,y-t,r*2,t*2,c)+rect(x-t,y-r,t*2,r*2,c);
+ const moon=(x,y,r,c,b)=>dot(x,y,r,c)+dot(x+r*.32,y-r*.12,r*.83,b);
+ const uk=rect(0,0,30,20,'n')+path('M0 0H4L30 17V20H26L0 3ZM30 0H26L0 17V20H4L30 3Z','w')+path('M0 0H1L30 19V20H29L0 1ZM30 0H29L0 19V20H1L30 1Z','r')+cross(15,10,16,3.4,'w')+cross(15,10,16,2,'r');
+ const base={AE:'gwk',ES:'ryyr',PL:'wr',BR:'g',UA:'by',NL:'rwb',KZ:'s',AR:'sws',TH:'rwnnwr',VN:'r',JP:'w',SG:'rw',AL:'r',BA:'b',BG:'wgr',HR:'rwb',GR:'bwbwbwbwb',MK:'r',RS:'rbw',SI:'wbr',KR:'w',DE:'kry',US:'rwrwrwrwrwrwr',GE:'w',MY:'rwrwrwrwrwrwrw',TR:'r',IN:'owg',AU:'n'};
+ const vertical={CA:'rwwr',IE:'gwo',RO:'byr',NG:'gwg'};
+ let art=vertical[region]?stripes(vertical[region],true):stripes(base[region]||'w');
+ switch(region){
+  case 'AE':art+=rect(0,0,8,20,'r');break;
+  case 'ES':art+=rect(7,7,4,6,'r')+rect(8,8,2,3,'w');break;
+  case 'BR':art+=path('M2 10 15 2 28 10 15 18Z','y')+dot(15,10,5,'b')+path('M10 8 19 11 19 12 10 9Z','w');break;
+  case 'KZ':art+=rect(2,1,1,18,'y')+dot(16,8,4,'y')+path('M9 12 16 14 23 12 16 17Z','y');break;
+  case 'AR':art+=dot(15,10,2.6,'y');break;
+  case 'VN':art+=star(15,10,'y',6);break;
+  case 'JP':art+=dot(15,10,6,'r');break;
+  case 'SG':art+=moon(6,5,4,'w','r')+star(8,5,'w',2);break;
+  case 'AL':art+=path('M7 4 13 7 11 3 15 5 19 3 17 7 23 4 22 11 17 10 19 15 16 14 15 17 14 14 11 15 13 10 8 11Z','k');break;
+  case 'BA':art+=path('M5 0H25V20Z','y');for(let i=0;i<5;i++)art+=star(4*i+4,4*i+2,'w',1.5);break;
+  case 'HR':for(let j=0;j<4;j++)for(let i=0;i<5;i++)art+=rect(10+i*2,6+j*2,2,2,(i+j)%2?'w':'r');break;
+  case 'GR':art+=rect(0,0,11,11,'b')+cross(5.5,5.5,5.5,1.1,'w');break;
+  case 'MK':art+=path('M0 0H4L26 20H30L0 0M30 0H26L4 20H0L30 0','y')+cross(15,10,15,1,'y')+dot(15,10,5,'r')+dot(15,10,4,'y');break;
+  case 'RS':case 'SI':art+=path('M6 5H12V11L9 14 6 11Z','r')+path('M7 10 9 7 11 10 9 12Z','w');break;
+  case 'KR':art+=dot(15,10,5.2,'r')+path('M10 10Q12 7 15 10T20 10A5 5 0 0 1 10 10','b');for(const x of [6,24])for(const y of [5,15])art+='<g transform="rotate('+((x-15)*(y-10)<0?40:-40)+' '+x+' '+y+')">'+rect(x-2,y-2,4,.9,'k')+rect(x-2,y,4,.9,'k')+rect(x-2,y+2,4,.9,'k')+'</g>';break;
+  case 'US':art+=rect(0,0,14,11,'n');for(let i=0;i<12;i++)art+=rect(1+3.5*(i%4),1+3*Math.floor(i/4),1.5,1.5,'w');break;
+  case 'GE':art+=cross(15,10,15,2,'r');for(const x of [6,24])for(const y of [4,16])art+=cross(x,y,2.4,.7,'r');break;
+  case 'GB':art=uk;break;
+  case 'MY':art+=rect(0,0,15,11.5,'n')+moon(6,5.7,4.4,'y','n')+star(9.2,5.5,'y',3);break;
+  case 'TR':art+=moon(12,10,6,'w','r')+star(19,10,'w',3);break;
+  case 'CA':art+=path('M15 3 17 7 19 6 18 10 21 9 20 11 21 12 16 14 15 18 14 14 9 12 10 11 9 9 12 10 11 6 13 7Z','r');break;
+  case 'IN':art+=dot(15,10,3,'b')+dot(15,10,2,'w')+dot(15,10,1,'b');break;
+  case 'AU':art+='<g transform="scale(.5)">'+uk+'</g>'+star(7,15,'w',3)+star(22,4,'w',2)+star(19,10,'w',1.8)+star(27,8,'w',1.8)+star(23,16,'w',2)
  }
- s.value=prefs.locale;
- s.onchange=()=>useLanguage(s.value);
- return s
+ return '<svg aria-hidden="true" class="regionMark" viewBox="0 0 30 20">'+art+'</svg>'
+}
+// The field also accepts localized country names, including in languages
+// where the original translation table did not have a search prompt.
+const localeCopy={
+ en:['Choose language','Search language or country','No languages found'],
+ ms:['Pilih bahasa','Cari bahasa atau negara','Bahasa tidak ditemui'],
+ ar:['اختر اللغة','ابحث عن لغة أو بلد','لم يتم العثور على لغات'],
+ es:['Elige un idioma','Buscar idioma o país','No se encontraron idiomas'],
+ pl:['Wybierz język','Szukaj języka lub kraju','Nie znaleziono języków'],
+ pt:['Escolha o idioma','Buscar idioma ou país','Nenhum idioma encontrado'],
+ uk:['Виберіть мову','Пошук мови чи країни','Мов не знайдено'],
+ nl:['Kies een taal','Zoek taal of land','Geen talen gevonden'],
+ kk:['Тілді таңдаңыз','Тіл немесе ел іздеу','Тілдер табылмады'],
+ ru:['Выберите язык','Поиск языка или страны','Языки не найдены'],
+ th:['เลือกภาษา','ค้นหาภาษาหรือประเทศ','ไม่พบภาษา'],
+ vi:['Chọn ngôn ngữ','Tìm ngôn ngữ hoặc quốc gia','Không tìm thấy ngôn ngữ'],
+ ja:['言語を選択','言語または国を検索','言語が見つかりません'],
+ zh:['选择语言','搜索语言或国家','未找到相关语言'],
+ ta:['மொழியைத் தேர்வு செய்','மொழி அல்லது நாடு','மொழிகள் எதுவும் இல்லை'],
+ sr:['Изабери језик','Претражи језике или земље','Нема резултата'],
+ hr:['Odaberi jezik','Traži jezik ili državu','Nema rezultata'],
+ bs:['Izaberi jezik','Pretraži jezike ili države','Nema rezultata'],
+ sl:['Izberi jezik','Poišči jezik ali državo','Ni zadetkov'],
+ mk:['Избери јазик','Пребарај јазик или земја','Нема резултати'],
+ bg:['Изберете език','Търсене на език или държава','Няма резултати'],
+ sq:['Zgjidh gjuhën','Kërko gjuhën ose shtetin','Nuk u gjet asnjë gjuhë'],
+ el:['Επιλογή γλώσσας','Αναζήτηση γλώσσας ή χώρας','Δεν βρέθηκαν γλώσσες'],
+ ro:['Alege limba','Caută limba sau țara','Nu s-au găsit limbi'],
+ ko:['언어 선택','언어 또는 국가 검색','검색 결과가 없습니다'],
+ de:['Sprache wählen','Sprache oder Land suchen','Keine Sprachen gefunden'],
+ ga:['Roghnaigh teanga','Cuardaigh teanga nó tír','Níor aimsíodh teanga'],
+ ka:['აირჩიეთ ენა','ენის ან ქვეყნის ძიება','ენა ვერ მოიძებნა'],
+ tr:['Dil seç','Dil veya ülke ara','Dil bulunamadı'],
+ fr:['Choisir la langue','Chercher une langue ou un pays','Aucune langue trouvée'],
+ hi:['भाषा चुनें','भाषा या देश खोजें','कोई भाषा नहीं मिली'],
+ bn:['ভাষা বেছে নিন','ভাষা বা দেশ খুঁজুন','কোনো ভাষা পাওয়া যায়নি'],
+ mr:['भाषा निवडा','भाषा किंवा देश शोधा','भाषा सापडली नाही'],
+ te:['భాషను ఎంచుకోండి','భాష లేదా దేశం కోసం వెతకండి','భాషలు కనుగొనబడలేదు'],
+ pa:['ਭਾਸ਼ਾ ਚੁਣੋ','ਭਾਸ਼ਾ ਜਾਂ ਦੇਸ਼ ਖੋਜੋ','ਕੋਈ ਭਾਸ਼ਾ ਨਹੀਂ ਮਿਲੀ'],
+ ur:['زبان منتخب کریں','زبان یا ملک تلاش کریں','کوئی زبان نہیں ملی'],
+ ha:['Zaɓi harshe','Nemo harshe ko ƙasa','Ba a sami harshe ba'],
+ yo:['Yan èdè','Wá èdè tàbí orílẹ̀-èdè','A kò rí èdè kankan'],
+ ig:['Họrọ asụsụ','Chọọ asụsụ ma ọ bụ obodo','Ahụghị asụsụ ọ bụla']
+};
+function searchKey(s){
+ // Strip Latin accents without dropping vowels in Indic or Thai scripts.
+ return s.toLowerCase().normalize('NFD').replace(/([a-z])\p{M}+/gu,'$1').normalize('NFC').replace(/[-_.']/g,' ').trim()
+}
+function openLanguages(trigger){
+ if(document.getElementById('localeDialog'))return;
+ const sheet=document.createElement('dialog');
+ sheet.id='localeDialog';sheet.setAttribute('aria-labelledby','localeHeading');sheet.translate=false;
+ sheet.innerHTML='<header>'+langGlobe+'<h2 id="localeHeading"></h2><button type="button" class="dismiss">'+langClose+'</button></header>'+
+ '<div class="localeBar"><label>'+langIcon('M14 9a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0M13 13l5 5')+'<input type="text" dir="auto" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button type="button" class="erase" hidden>'+langClose+'</button><output aria-live="polite"></output></div>'+
+ '<div class="localeList" id="localeList"></div><p role="status" hidden></p>';
+ const find=s=>sheet.querySelector(s),list=find('.localeList'),input=find('input'),clear=find('.erase'),exit=find('.dismiss'),empty=find('p');
+ const tr=k=>localLine(k)||k;
+ const [title,placeholder,notFound]=localeCopy[prefs.lang]||localeCopy.en;
+ find('h2').textContent=title;exit.setAttribute('aria-label',tr('Close'));
+ input.placeholder=placeholder;input.setAttribute('aria-label',input.placeholder);input.setAttribute('aria-controls',list.id);
+ clear.setAttribute('aria-label',tr('Clear'));empty.textContent=notFound;
+ const regionLocal=languageNames(prefs.locale,'region'),regionEN=languageNames('en','region'),langLocal=languageNames(prefs.locale,'language'),langEN=languageNames('en','language');
+ const collate=new Intl.Collator(prefs.locale,{sensitivity:'base'});
+ const entries=localeList.map(code=>{
+  const [lang,region]=code.split('-'),native=languages[lang],country=regionLocal(region),name=langLocal(lang);
+  const self=languageNames(code,'region')(region),chapter=chapterChoices.find(([,ids])=>ids.split(' ').includes(code))[0];
+  const alias=({GB:'UK Britain',US:'USA America',AE:'UAE',KR:'Korea',TR:'Turkey',MY:'Malaya'})[region]||'';
+  const keywords=[native,name,langEN(lang),country,self,regionEN(region),code,lang,region,chapter,alias,...alias.split(' ')].map(searchKey);
+  const rank=code===prefs.locale?0:code===prefs.lastLocale?1:2;
+  return {code,lang,region,country,native,name,keywords,rank}
+ }).sort((a,b)=>a.rank-b.rank||collate.compare(a.name,b.name)||collate.compare(a.country,b.country));
+ let rows=[];
+ function draw(){
+  const query=searchKey(input.value),terms=query.split(/\s+/);
+  clear.hidden=!input.value;
+  const byCode=terms.length===1&&query.length===2&&entries.some(e=>[e.lang,e.region.toLowerCase()].includes(query));
+  const hits=entries.filter(e=>byCode?[e.lang,e.region.toLowerCase()].includes(query):terms.every(word=>e.keywords.some(s=>s.includes(word))));
+  const score=e=>e.keywords.includes(query)?0:e.keywords.some(k=>k.startsWith(query))?1:2;
+  if(query)hits.sort((a,b)=>score(a)-score(b));
+  const count=find('output');count.textContent=hits.length+' / '+entries.length;count.dir='ltr';
+  empty.hidden=!!hits.length;
+  const frag=document.createDocumentFragment();
+  rows=hits.map(e=>{
+   const btn=document.createElement('button'),on=e.code===prefs.locale;
+   btn.type='button';btn.dataset.locale=e.code;btn.setAttribute('aria-pressed',String(on));
+   btn.innerHTML=regionMark(e.region)+'<span><bdi dir="auto"></bdi><small></small></span>'+(on?langTick:'');
+   const native=btn.querySelector('bdi');native.lang=e.code;native.textContent=e.native;
+   btn.querySelector('small').textContent=e.country;
+   btn.onclick=()=>{if(!on){prefs.lastLocale=prefs.locale;useLanguage(e.code)}sheet.close()};
+   frag.append(btn);return btn
+  });
+  list.replaceChildren(frag);list.scrollTop=0
+ }
+ input.oninput=draw;
+ clear.onclick=()=>{input.value='';draw();input.focus()};
+ exit.onclick=()=>sheet.close();
+ sheet.addEventListener('click',event=>{
+  if(event.target!==sheet)return;
+  const r=sheet.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)sheet.close()
+ });
+ sheet.addEventListener('keydown',event=>{
+  event.stopPropagation();
+  if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return;
+  const i=rows.indexOf(event.target),key=event.key;
+  if(event.target===input){
+   if(key==='Enter'&&input.value.trim()){event.preventDefault();rows[0]?.click()}
+   if(key==='ArrowDown'){event.preventDefault();rows[0]?.focus()}
+   return
+  }
+  if(i<0)return;
+  const step=rows[1]&&rows[0].offsetTop===rows[1].offsetTop?2:1,dir=document.documentElement.dir==='rtl'?-1:1;
+  const next={ArrowDown:i+step,ArrowUp:i-step,ArrowLeft:i-dir,ArrowRight:i+dir,Home:0,End:rows.length-1}[key];
+  if(next===undefined)return;
+  event.preventDefault();
+  if(next<0)input.focus();else rows[Math.min(next,rows.length-1)].focus()
+ });
+ function sizeSheet(){
+  const v=window.visualViewport;
+  if(v){sheet.style.setProperty('--vh',v.height+'px');sheet.style.top=(v.offsetTop+v.height/2)+'px'}
+ }
+ sheet.onclose=()=>{
+  window.visualViewport?.removeEventListener('resize',sizeSheet);
+  window.visualViewport?.removeEventListener('scroll',sizeSheet);
+  trigger.removeAttribute('aria-expanded');sheet.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})
+ };
+ window.visualViewport?.addEventListener('resize',sizeSheet);
+ window.visualViewport?.addEventListener('scroll',sizeSheet);
+ draw();document.body.append(sheet);sizeSheet();
+ if(matchMedia('(pointer:fine)').matches)input.autofocus=true;else exit.autofocus=true;
+ trigger.setAttribute('aria-expanded','true');sheet.showModal()
 }
 function useLanguage(id){
  activateLocale(id);
  storePrefs();localizeNodes(document.querySelector('main'));
- document.querySelectorAll('.langPicker').forEach(s=>{s.value=prefs.locale;s.setAttribute('aria-label',localLine('Language'))});
+ document.querySelectorAll('.langPicker').forEach(showLanguage);
  if(location.protocol!=='file:'&&requestedLanguage){
   try{const u=new URL(location.href);u.searchParams.set('lang',prefs.locale);history.replaceState(null,'',u)}catch{}
  }
