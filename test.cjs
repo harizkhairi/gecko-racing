@@ -45,6 +45,9 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  db.exec(fs.readFileSync(__dirname+'/0002_prix.sql','utf8'));
  const DB={prepare:q=>({bind:(...args)=>{const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}})};
  db.exec(fs.readFileSync(__dirname+'/0003_hourly.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0004_pilot_tomorrow.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0005_pilot_vote.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0006_pilot_returned.sql','utf8'));
  const {hourly}=await import('./hourly.mjs');
  {
   const h=WEEK.at(-1)[0]/3600+1;
@@ -125,6 +128,31 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  await post('gpClose',racer,403);time+=305000;
  await post('gpWait',mate,403);await post('gpClose',gp);await post('gpBoard',gp,403);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM grandprix').get().n,0);
+ const pilot=await post('gpCreate',{asset:0,offset:96,pilot:true});
+ const p1=await post('join',{room:pilot.room}),p2=await post('join',{room:pilot.room});
+ assert.equal(p1.tomorrow,pilot.tomorrow);
+ await post('gpVote',{...p1,vote:'01'},400);
+ await post('gpPre',{...p1,bits:'010'});await post('gpGo',pilot);time+=5200;
+ for(let round=0;round<3;round++)await post('gpAnswer',{...p1,round,stars:20,right:1,rocket:0});
+ await post('gpPost',{...p1,bits:'111'});
+ await post('gpVote',{...p1,vote:'lol'},400);
+ await post('gpVote',{...p1,vote:'0x'});await post('gpVote',{...p1,vote:'22'});
+ await post('gpBoard',p1,403);
+ await post('gpReturn',p1,403);
+ time=pilot.tomorrow;
+ await post('gpReturn',p2,403);
+ await post('gpReturn',p1);await post('gpReturn',p1);
+ const summary=await post('gpBoard',pilot);
+ assert.deepEqual(summary.pilot,{fun:[1,0,0],again:[0,0,0],returns:1,open:true});
+ assert(!JSON.stringify(summary).includes('0x'));
+ await post('gpVote',{...p1,vote:'22'},400);
+ time+=86400000;
+ await post('gpBoard',pilot,403);await post('gpReturn',p1,403);
+ const next=await post('gpCreate',{asset:0,offset:0});
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM grandprix').get().n,1);
+ await post('gpClose',next);
+ console.log('Passed pilot roles, optional feedback, next-day gating, single counting and expiry.');
+
  console.log('Passed shared start, progress, paired checks, duplicate handling, expiry and deletion.');
 
  console.log('Passed classroom capacity, role separation, duplicate handling, time limits, cleanup and deletion.');

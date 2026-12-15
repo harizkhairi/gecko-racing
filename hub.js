@@ -332,5 +332,7 @@ function eventHash(){
  else if(f==='#week')academyPlan()
  else if(f==='#passport')academyPassport()
  else if(f==='#teacher')academyKit()
+ else if(f==='#pilot')pilotHome()
+ else if(/^#join=[A-Z2-9]{8}$/.test(f))pilotJoin(f.slice(6))
 }
 

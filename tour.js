@@ -147,7 +147,7 @@ function resolveQuiz(i){
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
 }
 home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
-if(/^#join=[A-Z2-9]{8}$/.test(location.hash))joinPrompt(location.hash.slice(6));
+
 
 if(location.hash==='#solo')soloGrid();
 

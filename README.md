@@ -75,6 +75,15 @@ Open [Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) 
 
 Each skill uses two distinct 12-hour windows outside its own race. The graphs are selected for readability, so the two checks can differ in difficulty. They are practice feedback. Solo answers stay in memory in this tab and never count towards a class report. Returning home clears them.
 
+## Class pilot
+
+[Open the teacher link](https://gecko-racing.victoriousrose7.chatgpt.site/#pilot) in a regular browser. Use with school and family permission. Choose **Open class**, share the room QR or join link with up to 40 players, then press **Start race** after the three warm-up questions. The join window lasts five minutes. The three races and three final questions have a separate five-minute timer. Allow a few minutes for optional feedback.
+
+Choose **Keep for tomorrow**. Reopen the teacher link in the same browser. Offer the same join link on the next calendar day in Malaysia. Only finishers who chose to save a temporary pass and start a replay in the same browser count, once per pass. A browser change or a declined pass misses a return. Opening a link alone does not count. Save the group report before midnight on replay day, then delete the room. These observations cannot establish a learning effect.
+
+Classmates see animal names and points. The server stores hashed room tickets, quiz correctness, scores, progress, optional choices and a replay flag. No real names, emails or free text are requested. Teacher access and optional replay passes use local browser storage. Pilot rooms expire at the end of replay day and are purged on later Grand Prix creation. The teacher can delete the room sooner. Never share the teacher browser profile or its storage.
+
+
 ## Class Grand Prix
 
 **On the projector** choose Classroom → Grand Prix. Select a source and the first 48-hour window. Open the lobby. The QR code and the eight characters are two ways to join. Up to 40 devices can join in the first five minutes. Each gets an animal name.
@@ -169,7 +178,7 @@ node build.cjs
 node preview.mjs
 ```
 
-Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql` before serving the Worker. The demo and source links point to the public repository.
+Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql`, followed by the three `0004`–`0006` pilot migrations in order before serving the Worker. The demo and source links point to the public repository.
 
 Tests cover all 97 paired pool windows, replay seeking, 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 

@@ -59,23 +59,37 @@ async function prix(sql,obj,now){
  const expired=()=>fail('This Grand Prix has ended.',403);
  if(action==='gpCreate'){
   if(!Number.isInteger(asset)||asset<0||asset>5||!Number.isInteger(offset)||offset<0||offset>96)return fail('Choose a course.');
-  await sql('DELETE FROM grandprix WHERE stop<=?',now-300000).run();
+  // A pilot spans two calendar dates in Malaysia. Ordinary rooms keep their short TTL.
+  const tomorrow=obj.pilot===true?(Math.floor((now+28800000)/86400000)+1)*86400000-28800000:0;
+  await sql('DELETE FROM grandprix WHERE stop<=? AND (tomorrow=0 OR tomorrow+86400000<=?)',now-300000,now).run();
   const code=random(8),token=random(32),stop=now+300000;
-  const r=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset) SELECT ?,?,0,?,?,? WHERE (SELECT count(*) FROM grandprix WHERE slot=0)<200',code,await digest(token),stop,asset,offset).run();
+  const r=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset,tomorrow) SELECT ?,?,0,?,?,?,? WHERE (SELECT count(*) FROM grandprix WHERE slot=0 AND stop>?)<200',code,await digest(token),stop,asset,offset,tomorrow,now).run();
   if(!r.meta.changes)return fail('Try again later.',429);
-  return reply({gp:true,room:code,secret:token,asset,offset,stop})
+  return reply({gp:true,room:code,secret:token,asset,offset,stop,tomorrow})
  }
  if(typeof room!=='string'||!/^[A-Z2-9]{8}$/.test(room))return fail('Check the room code.');
  if(action==='join'){
   const token=random(32);
-  const player=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset) SELECT ?,?,max(slot)+1,max(stop),max(asset),max(offset) FROM grandprix WHERE room=? AND stop>? AND launch=0 HAVING count(*) BETWEEN 1 AND 40 RETURNING slot,asset,offset,stop',room,await digest(token),room,now).first();
+  const player=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset,tomorrow) SELECT ?,?,max(slot)+1,max(stop),max(asset),max(offset),max(tomorrow) FROM grandprix WHERE room=? AND stop>? AND launch=0 HAVING count(*) BETWEEN 1 AND 40 RETURNING slot,asset,offset,stop,tomorrow',room,await digest(token),room,now).first();
   if(!player)return fail('Room full, already racing or code incorrect.');
   return reply({...player,gp:true,room,secret:token})
  }
  if(typeof secret!=='string'||!/^[A-Z2-9]{32}$/.test(secret))return fail('Please rejoin.',403);
  const key=await digest(secret);
  const who=await sql('SELECT * FROM grandprix WHERE room=? AND ticket=?',room,key).first();
- if(!who||who.stop+300000<=now)return expired();
+ if(!who||(who.tomorrow?who.tomorrow+86400000:who.stop+300000)<=now)return expired();
+ if(who.tomorrow&&who.slot>0){
+  if(action==='gpVote'){
+   if(who.post.length!==3||now>=who.stop+300000||typeof obj.vote!=='string'||!(/^[012x]{2}$/.test(obj.vote))||obj.vote==='xx')return fail('Check your responses.');
+   await sql("UPDATE grandprix SET vote=? WHERE room=? AND ticket=? AND vote=''",obj.vote,room,key).run();
+   return reply({ok:true})
+  }
+  if(action==='gpReturn'){
+   if(now<who.tomorrow||who.post.length!==3)return fail('Replay opens tomorrow after a completed class.',403);
+   await sql('UPDATE grandprix SET returned=1 WHERE room=? AND ticket=? AND returned=0',room,key).run();
+   return reply({ok:true})
+  }
+ }
  const state=r=>({remaining:Math.max(0,r.stop-now),go:r.launch?r.launch-now:null});
  if(!who.slot){
   if(action==='gpClose'){await sql('DELETE FROM grandprix WHERE room=?',room).run();return reply({closed:true})}
@@ -86,10 +100,12 @@ async function prix(sql,obj,now){
    return reply({go:5000})
   }
   if(!['gpBoard','gpGo'].includes(action))return fail('Racer access only.',403);
-  const {results}=await sql('SELECT slot,position,stars,points,answers,pre,post FROM grandprix WHERE room=? AND slot>0 ORDER BY slot',room).all();
+  const {results}=await sql('SELECT slot,position,stars,points,answers,pre,post,vote,returned FROM grandprix WHERE room=? AND slot>0 ORDER BY slot',room).all();
   const paired=results.filter(r=>r.post.length===3);
   const counts=(rows,key)=>[0,1,2].map(i=>rows.filter(r=>r[key][i]==='1').length);
-  return reply({...state(who),ready:results.filter(r=>r.pre.length===3).length,
+  const tally=i=>[0,1,2].map(v=>paired.filter(r=>r.vote[i]===String(v)).length);
+  const pilot=who.tomorrow?{fun:tally(0),again:tally(1),returns:paired.filter(r=>r.returned).length,open:now>=who.tomorrow}:null;
+  return reply({...state(who),pilot,ready:results.filter(r=>r.pre.length===3).length,
    paired:paired.length,pre:counts(paired,'pre'),post:counts(paired,'post'),
    totals:[0,1,2].map(i=>results.filter(r=>r.answers.length>i).length),right:counts(results,'answers'),
    racers:results.map(r=>({slot:r.slot,ready:!!r.pre,position:r.position,stars:r.stars,points:r.points,round:r.answers.length,done:!!r.post}))})

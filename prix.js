@@ -80,6 +80,7 @@ async function submitCheck(post,bits){
   const d=await callRoom(post?'gpPost':'gpPre',{...auth(s),bits});
   if(s!==school)return;
   if(post){
+   if(s.tomorrow)return pilotFeedback(s,bits);
    const count=v=>v.split('1').length-1;
    panel('Grand Prix finish',ribbon('★',s.points+' / 96 points')+'<p>'+s.nick+' · Three races complete</p><p>Warm-up '+count(s.before)+'/3 · Final '+count(bits)+'/3</p>'+bits.split('').map((v,i)=>ribbon(v==='1'?'✓':'?',gpTopics[i]+(v==='1'?' · Got it':' · Try again together'))).join('')+'<p class="details">Different charts, same skills. Ask your teacher about the class result.</p>',[['Home',home,true]]);return
   }
@@ -148,20 +149,25 @@ function grandBanner(){
 function prixWall(){
  clearInterval(boardTick);dialog.classList.add('wall','grand');
  const host=board,link=location.origin+'/#join='+host.room,qr=qrcode(0,'M');qr.addData(link);qr.make();
- panel('Class Grand Prix','<div id="lobby"><div><img width="174" height="174" alt="Join the Grand Prix" src="'+qr.createDataURL(6,24)+'"><b id="pin">'+host.room+'</b></div><div><h2>'+gpNames[host.asset]+' · 3 races</h2><p>Scan to join. Complete the warm-up and wait for the flag.</p><small>5 minutes to join · Up to 40 racers</small></div></div>'+
- '<div id="gpStatus" role="status"></div><img id="stages" hidden alt="Peak, direction, volume" src="'+grandBanner()+'"><div id="lanes"></div><div id="growth"></div><p id="problem"></p>',
+ panel(host.tomorrow?'Class pilot':'Class Grand Prix','<div id="lobby"><div><img width="174" height="174" alt="Join the Grand Prix" src="'+qr.createDataURL(6,24)+'"><b id="pin">'+host.room+'</b></div><div><h2>'+gpNames[host.asset]+' · 3 races</h2><p>Scan to join. Complete the warm-up and wait for the flag.</p><small>5 minutes to join · Up to 40 racers</small></div></div>'+
+ '<div id="gpStatus" role="status"></div><img id="stages" hidden alt="Peak, direction, volume" src="'+grandBanner()+'"><div id="lanes"></div><div id="growth"></div><div id="pilotTotals" hidden></div><p id="problem"></p>',
  [['Close room',closeRoomPrompt],['Copy join link',async()=>{try{await navigator.clipboard.writeText(link);$('problem').textContent='Copied!'}catch{$('problem').textContent=link}}],['Save recap',prixReport],['Start race',async()=>{
   const b=$('goPrix');if(!b)return;b.disabled=true;
   try{await callRoom('gpGo',auth(host));if(host===board){host.started=true;refreshPrix()}}catch(e){if(host===board&&$('problem')){$('problem').textContent=e.message;b.disabled=false}}
  },true]]);
  const buttons=document.querySelectorAll('.actions button');buttons[3].id='goPrix';buttons[3].disabled=true;buttons[1].id='copyPrix';
+ if(host.tomorrow){
+  buttons[2].textContent='Save report';
+  const leave=document.createElement('button');leave.textContent='Keep for tomorrow';leave.onclick=()=>{home();pilotHome()};
+  if(pilotGet('host')?.room===host.room)buttons[0].parentNode.append(leave)
+ }
  refreshPrix();boardTick=setInterval(refreshPrix,1300)
 }
 function pairedLines(d){
  return gpTopics.map((topic,i)=>topic+'   '+d.pre[i]+'/'+d.paired+' → '+d.post[i]+'/'+d.paired)
 }
 function prixReport(){
- const d=board.report;if(!d)return;
+ const d=board.report;if(!d)return;if(d.pilot)return pilotDownload(board,d);
  const txt=['Gecko Racing / Class Grand Prix',new Date().toISOString().slice(0,10)+' UTC · '+gpNames[board.asset],d.racers.length+' joined · '+d.ready+' ready · '+d.paired+' completed both checks','',
  'Race questions · correct / answered',...gpTopics.map((t,i)=>t+'   '+d.right[i]+' / '+d.totals[i]),'',
  'Only racers who completed both checks · correct before → after',...(d.paired?pairedLines(d):['No pairs yet.']),'','Discuss which part of the graph supports your answer.','These are different charts. This short activity cannot establish a learning effect.','Teacher notes (optional, anonymous)','What could the group explain?','Where did they need help?','Would you use this again?'];
@@ -182,6 +188,11 @@ async function refreshPrix(){
   if(!start&&b.started)return;
   $('lobby').hidden=$('copyPrix').hidden=$('goPrix').hidden=start;
   $('goPrix').disabled=!d.ready||!secs;
+  if(d.pilot){
+   $('copyPrix').hidden=false;$('copyPrix').textContent=start?'Copy replay link':'Copy join link';
+   if(!secs&&!start){$('lobby').hidden=true;$('goPrix').hidden=true;$('copyPrix').hidden=true}
+   pilotTotals(b,d)
+  }
   dialog.classList.toggle('projector',start);
   $('stages').hidden=!start||d.racers.length>9;
   const complete=d.racers.filter(r=>r.done),top=Math.max(0,...complete.map(r=>r.points));
@@ -202,7 +213,8 @@ async function refreshPrix(){
    el.classList.toggle('done',r.done);el.classList.toggle('winner',!!(r.done&&over&&r.points===top))
   });
   $('growth').innerHTML=start?'<p class="splitKey">24 stars + 2 turbo + 6 graph per race</p><b>Before → after · '+d.paired+' paired</b>'+(d.paired?'<div>'+pairedLines(d).map(t=>'<span>'+t+'</span>').join('')+'</div>':'<small> · Waiting for final checks</small>'):'';
-  if(!secs)clearInterval(boardTick)
+  if(!secs&&!d.pilot)clearInterval(boardTick);
+  if(!secs&&d.pilot&&!b.slow){b.slow=true;clearInterval(boardTick);boardTick=setInterval(refreshPrix,12000)}
  }catch(e){if(board===b&&$('problem'))$('problem').textContent=e.message}finally{b.fetching=false}
 }
 
