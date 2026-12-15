@@ -132,9 +132,11 @@ function resolveQuiz(i){
  if(lab&&!school)buttons=[['Home',home],['Again',start],['New line',()=>{home();dataLab()},true]];
  if(!match&&!school)buttons.splice(1,0,['Replay',replayLap]);
  if(school)buttons=[];
- const info=(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">Sharing your answer…</p>':'');
+ const info=(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  panel(yes?'You got it!':'Good race!',info,buttons);
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
 }
 home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
 if(/^#join=[A-Z2-9]{8}$/.test(location.hash))joinPrompt(location.hash.slice(6));
+
+if(location.hash==='#solo')soloGrid();

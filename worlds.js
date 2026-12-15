@@ -915,7 +915,7 @@ function decorate(title){
    ball(110,32,18,0);text('VS',110,25,46,2,'center',1)
   }else if(style==='school'){
    box(0,0,220,64,25);gecko(49,55,t,1,0,false,0,false,false,true);
-   line(13,56,71,56,7);line(71,56,90,44,7);gleam(90,44,46,1+R(sin(t*3)));text('5 WORLDS',151,17,46,2,'center',1);text('5 MINUTES',151,36,7,2,'center',1)
+   line(13,56,71,56,7);line(71,56,90,44,7);gleam(90,44,46,1+R(sin(t*3)));text('RACE',151,17,46,2,'center',1);text('SCHOOL',151,36,7,2,'center',1)
   }else{
    blit(sky,0,-40);blit(isles[0],35,10);breeze(trees[0],-48,-17,t);breeze(trees[1],159,-17,t+1);checker(0,56,37,2,0,7);
    gecko(116,55,t,1,0,false,0,false,false,style==='win');cup(51,22);if(mod(t,2)<.35)gleam(58,21,55,2);flag(152,16)

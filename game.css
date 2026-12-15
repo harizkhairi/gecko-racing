@@ -204,3 +204,45 @@ dialog[data-view="You got it!"] .actions button,dialog[data-view="Good race!"] .
 .lane>div{background:linear-gradient(90deg,#bef0d9 0 32.8%,#8db5ac 32.8% 33.3%,#ffe5bf 33.3% 66.1%,#8db5ac 66.1% 66.66%,#b6e9f4 66.66% 100%)}
 dialog.projector #problem:empty{display:none}
 @media(max-height:480px){#stages{display:none}}
+
+/* Classroom practice */
+.gp-strip{display:block;width:100%;image-rendering:pixelated;margin:6px 0 12px}
+.gp-score{display:flex;justify-content:space-around;padding:10px 0;gap:4px;flex-wrap:wrap;background:#10192f;color:#fff9de}
+.gp-score b:last-child{color:#ffdb37}
+.gp-total{font:20px Heavy}
+.gp-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.gp-table th,.gp-table td{padding:7px 2px}
+.gp-table thead,.gp-table tr:last-child td,.gp-table tbody tr:last-child{background:#10192f;color:var(--cream);font-family:Heavy}
+.gp-table tbody tr:nth-child(odd):not(:last-child){background:#f5e9ca}
+.gp-ok{color:#006354}.gp-retry{color:#90324d}
+dialog[data-view="Read the clues"]{width:min(760px,95vw)}
+.gp-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gp-cards article{border:3px solid var(--ink);background:#fffef3;padding:10px 6px;line-height:1.24}
+.gp-cards article strong{background:#10192f;color:#fff9de;padding:2px 6px}
+.gp-cards article b{color:#006354}
+.gp-cards .chart{max-height:19dvh}
+dialog[data-view="Classroom"] .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog[data-view="Classroom"] .actions button{min-height:44px;padding:8px}
+dialog[data-view="Classroom"] .actions button:first-child{background:#8af1cf}
+dialog[data-view="Classroom"] .actions button:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:595px){.gp-cards{grid-template-columns:1fr;gap:8px}.gp-cards .chart{max-height:14dvh}}
+@media(max-height:520px){dialog[data-view="Classroom"] .banner,.gp-strip{display:none}.gp-cards .chart{max-height:23dvh}}
+
+@media(max-height:540px) and (orientation:landscape){
+ dialog:is([data-view^="Warm-up"],[data-view^="Final check"],[data-view="Classroom"],[data-view="Solo Grand Prix"],[data-view="Your race report"],[data-view="Read the clues"],[data-view="You got it!"],[data-view="Good race!"]){padding:8px 16px;font-size:15px}
+ dialog:is([data-view^="Warm-up"],[data-view^="Final check"]) .chart{max-height:34dvh;margin:0}
+ dialog:is([data-view^="Warm-up"],[data-view^="Final check"],[data-view="Classroom"],[data-view="Solo Grand Prix"],[data-view="Your race report"],[data-view="Read the clues"],[data-view="You got it!"],[data-view="Good race!"]) :is(h1,h2,p,.actions){margin:4px 0;line-height:1.18}
+ dialog:has(.gp-table) :is(th,td){padding:4px}
+ dialog[data-view="Classroom"] .actions{grid-template-columns:repeat(3,1fr);margin-top:10px}
+ dialog[data-view="Classroom"] .actions button{min-height:39px}
+ dialog:has(.recap) .ribbon{margin:4px 0;padding:3px 8px;font-size:16px}
+ dialog:has(.recap) .ribbon strong{min-width:30px;height:30px;font-size:16px}
+ dialog:has(.recap) .recap svg{max-height:16dvh}
+ dialog:has(.recap) .patch{max-width:54px}
+ .gp-cards .chart{max-height:19dvh}
+ .gp-cards{grid-template-columns:1fr 1fr}
+ .gp-cards article{padding:5px}
+}
+@media(max-height:360px){dialog[data-view="Read the clues"] h1,dialog[data-view="Your race report"] .details{display:none}}
+
+@media(prefers-reduced-motion:reduce){button:hover{transform:none}}

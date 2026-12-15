@@ -102,3 +102,27 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
 
  console.log('Passed classroom capacity, role separation, duplicate handling, time limits, cleanup and deletion.');
 })();
+
+// Exercise all 97 starts against the same functions used in the browser.
+{
+ const vm=require('node:vm');
+ const {warmQuestion,gridStart}=vm.runInNewContext(fs.readFileSync(__dirname+'/prix.js','utf8')+'\n;({warmQuestion,gridStart})',{WEEK,BONK,F:Math.floor,abs:Math.abs});
+ for(let asset=0;asset<5;asset++)for(let offset=0;offset<97;offset++){
+  const d={asset,offset};
+  for(let j=0;j<3;j++){
+   const start=gridStart(d,j),seen=new Set();
+   for(const post of [false,true]){
+    const q=warmQuestion(d,j,post);
+    const peak=q.v.indexOf(Math.max(...q.v));
+    const right=j===1?(q.v[11]>q.v[0]?0:q.v[11]<q.v[0]?1:2):Math.floor(peak/4);
+    assert.equal(q.v.length,12);assert.equal(q.answer,right);
+    for(const row of q.data){
+     assert(row[0]<WEEK[start][0]||row[0]>WEEK[start+47][0]);
+     assert(!seen.has(row[0]));seen.add(row[0]);
+    }
+   }
+  }
+ }
+ console.log('Passed 1,455 pairs of distinct warm-up and final graphs, including answer and race-window checks.');
+}
+

@@ -56,21 +56,25 @@ function warmQuestion(d,j,post){
  const q=options[0],choice=post?(options.slice(1).find(t=>t.answer!==q.answer&&t.clarity>.05)||options[1]):q;
  return {...choice,ask:['Where is the highest dot?','Did the line finish higher or lower?','Where is the tallest bar?'][j],choices:j===1?['Higher','Lower','Same']:['Start','Middle','End']}
 }
-function warmCheck(post=false,bits=''){
- const s=school,j=bits.length;
- if(!s?.gp)return;
- if(j===3){submitCheck(post,bits);return}
- const q=warmQuestion(s,j,post);
+function checkArt(q,j,proof=''){
  let art='<svg viewBox="0 0 300 104" class="chart" role="img" aria-label="Twelve real hourly readings">';
  if(j!==1)art+='<path d="M100 1V102M200 1V102" stroke="#8db5ac" stroke-dasharray="4 4"/>';
  const y=x=>92-80*(x-q.low)/(q.high-q.low);
  if(j===2)art+=q.v.map((x,i)=>'<path d="M'+(12+i*25)+' 96V'+(96-86*x/q.high)+'" stroke="#087265" stroke-width="14"/>').join('');
  else art+='<polyline points="'+q.v.map((x,i)=>(12+i*25)+','+y(x)).join(' ')+'" stroke="#087265" stroke-width="4"/>'+q.v.map((x,i)=>'<circle cx="'+(12+i*25)+'" cy="'+y(x)+'" r="4" fill="#ffd545"/>').join('');
- panel((post?'Final check':'Warm-up')+' '+(j+1)+'/3','<p>'+s.nick+' · '+(post?'New charts':'Before the race')+'</p><h2>'+q.ask+'</h2>'+art+'</svg><small>'+(j===2?'Orca trading volume':sourceName()+' price')+' · '+stamp(q.data[0])+' UTC</small>'+credit(),
- q.choices.map((t,i)=>[t,()=>warmCheck(post,bits+(i===q.answer?'1':'0')),true]))
+ return art+proof+'</svg>'
+}
+function warmCheck(post=false,bits=''){
+ const s=school,j=bits.length;
+ if(!s?.gp)return;
+ if(j===3){submitCheck(post,bits);return}
+ const q=warmQuestion(s,j,post);
+ panel((post?'Final check':'Warm-up')+' '+(j+1)+'/3','<p>'+s.nick+' · '+(post?'New charts':'Before the race')+'</p><h2>'+q.ask+'</h2>'+checkArt(q,j)+'<small>'+(j===2?'Orca trading volume':sourceName()+' price')+' · '+stamp(q.data[0])+' UTC</small>'+credit(),
+ q.choices.map((t,i)=>[t,()=>recordGraphChoice(s,j,post,bits,i,q.answer),true]))
 }
 async function submitCheck(post,bits){
  const s=school;
+ if(s.solo)return soloCheck(s,post,bits);
  panel('Check complete','<p id="sendCheck">Saving your three answers…</p>');
  try{
   const d=await callRoom(post?'gpPost':'gpPre',{...auth(s),bits});
@@ -107,7 +111,7 @@ function waitFlag(state){
 function trackRacer(){
  clearInterval(prixPulse);
  const s=school,a=run;
- if(!s?.gp)return;
+ if(!s?.gp||s.solo)return;
  let pending=false,last=-1;
  prixPulse=setInterval(async()=>{
   if(s!==school||run!==a||phase==='result'){clearInterval(prixPulse);return}
@@ -121,7 +125,7 @@ async function sendPrix(right){
  const s=school,msg=$('sendMsg'),group=document.querySelector('.actions');
  group.innerHTML='';
  try{
-  await callRoom('gpAnswer',{...auth(s),right,stars:run.score,round:s.round,rocket:+!!run.rocket});
+  if(!s.solo)await callRoom('gpAnswer',{...auth(s),right,stars:run.score,round:s.round,rocket:+!!run.rocket});
   if(s!==school||msg!==$('sendMsg'))return;
   s.round++;s.points+=run.score+6*right+2*!!run.rocket;
   msg.textContent=s.nick+' · '+s.points+' pts · '+s.round+' / 3 races';
@@ -243,3 +247,59 @@ function replayLap(){
  }
  redraw();requestAnimationFrame(animate)
 }
+
+// Solo runs follow the classroom scoring rules. Only this tab holds the checks.
+function soloGrid(){
+ panel('Solo Grand Prix','<img class="gp-strip" src="'+grandBanner()+'" alt="Coconut Coast, Volcano Valley and Ocean Rush">'+
+ '<h2>Three races on one screen</h2><p>Try three quick graphs. Race the hills, then read three different graphs and see which clues you spotted.</p>'+
+ '<div class="gp-score"><b>24 stars</b><b>+2 turbo</b><b>+6 answer</b></div>'+
+ '<p class="details">Each race is worth 32 points. Your graph checks are separate. No timer, room or shared results.</p>'+credit(),
+ [['Home',home],['Start warm-up',()=>{
+  const offset=Math.floor(Math.random()*97);
+  lab={asset:0,offset,old:level};
+  school={gp:true,solo:true,nick:'Solo',round:0,points:0,asset:0,offset,picks:[[],[]]};
+  warmCheck()
+ },true]])
+}
+function recordGraphChoice(s,j,post,bits,index,answer){
+ if(s!==school)return;
+ if(s.solo)s.picks[+post][j]=index;
+ warmCheck(post,bits+(index===answer?'1':'0'))
+}
+function soloCheck(s,post,bits){
+ if(post){s.after=bits;soloReport();return}
+ s.before=bits;
+ level=gpLevels[0];start()
+}
+function soloReport(){
+ const s=school,score=v=>[...v].filter(x=>x==='1').length;
+ const mark=b=>b==='1'?'<b class="gp-ok">Got it</b>':'<b class="gp-retry">Review</b>';
+ const first=Math.max(0,s.after.indexOf('0'));
+ panel('Your race report','<img class="gp-strip" src="'+grandBanner()+'" alt="">'+
+ '<p class="gp-total">'+s.points+' / 96 race points</p>'+
+ '<table class="gp-table"><thead><tr><th>Skill</th><th>Before</th><th>After</th></tr></thead><tbody>'+
+ gpTopics.map((name,j)=>'<tr><th>'+name+'</th><td>'+mark(s.before[j])+'</td><td>'+mark(s.after[j])+'</td></tr>').join('')+
+ '<tr><th>Graphs</th><td>'+score(s.before)+' / 3</td><td>'+score(s.after)+' / 3</td></tr></tbody></table>'+
+ '<p>'+(s.after.includes('0')?'Let’s look at '+['the highest dot','the first and last dots','the tallest bar'][first]+'.':'Three for three! Can you explain how you knew?')+'</p><p class="details">Solo practice · Only visible on this screen</p>',
+ [['Home',home],['Race again',soloGrid],['See the clues',()=>soloReview(first),true]])
+}
+function soloReview(j){
+ const s=school;
+ const cards=s.picks.map((p,k)=>{
+  const q=warmQuestion(s,j,!!k),idx=q.v.indexOf(q.high);
+  const spots=j===1?[0,11]:[idx],v=q.v;
+  const proof=spots.map(i=>{
+   const y=j===2?96-86*v[i]/q.high:92-80*(v[i]-q.low)/(q.high-q.low);
+   return '<circle cx="'+(12+25*i)+'" cy="'+y+'" r="9" stroke="#10192f" stroke-width="3" fill="#ffd545"/>'
+  }).join('');
+  const explain=j===1?'The last dot is '+['higher than','lower than','level with'][q.answer]+' the first.':
+    (j===2?'Bar ':'Dot ')+(idx+1)+' of 12 is '+(j===2?'tallest':'highest')+'.';
+  const picked=p[j]===q.answer?'You got it':'You picked '+q.choices[p[j]];
+  return '<article><div><strong>'+(k?'After':'Before')+'</strong> · '+picked+'</div>'+checkArt(q,j,proof)+
+   '<b>'+q.choices[q.answer]+'</b> · '+explain+'</article>'
+ }).join('');
+ panel('Read the clues','<h2>'+warmQuestion(s,j,true).ask+'</h2><div class="gp-cards">'+cards+'</div>'+
+ '<p class="details">'+(j===2?'Orca SOL/USDC trading volume':'SOL price')+' · 12 hours per graph</p>'+credit(),
+ [['Report',soloReport],['Next skill',()=>soloReview((j+1)%3),true]])
+}
+

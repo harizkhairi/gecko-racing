@@ -2,7 +2,7 @@
 
 **Can you read a graph by racing on it?** Pick the higher of two dots for a turbo start. Watch that same chart stretch out into a road. When you cross the finish line, the hills flatten onto a grid. Spot the highest point and win your first sticker.
 
-[Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://gecko-racing.victoriousrose7.chatgpt.site/demo.mp4) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
+[Try Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) · [Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://youtu.be/wZ0lQdaRdbw) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
@@ -29,6 +29,16 @@ Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher
 ![Choose a world on the illustrated island map](select.png)
 
 Find gems in three different worlds to open **Starfall Sprint** in Stickers. Race your best run, unlock helmets and vehicles, or try the Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
+
+## Try the lesson on one device
+
+Open [Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) or choose **Classroom → Solo Grand Prix**. This is the self-guided version of the class lesson. It works offline with no account, room or second device.
+
+1. Answer three warm-up questions about a peak, direction and trading volume.
+2. Race Coconut Coast, Volcano Valley and Ocean Rush on the saved SOL and Orca SOL/USDC data. Each race awards up to 24 stars, 2 turbo points and 6 points for reading the finish graph.
+3. Read three different graphs. **Your race report** separates the race score from the graph answers. Choose **See the clues** to inspect both attempts. The yellow circles show which observations decided the answer.
+
+Each skill uses two distinct 12-hour windows outside its own race. The graphs are selected for readability, so the two checks can differ in difficulty. They are practice feedback. Solo answers stay in memory in this tab and never count towards a class report. Returning home clears them.
 
 ## Class Grand Prix
 
@@ -91,7 +101,7 @@ node preview.mjs
 
 Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` and then `0002_prix.sql` before serving the Worker. The demo and source links point to the public repository.
 
-Tests cover time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
+Tests cover 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
 
 Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.
