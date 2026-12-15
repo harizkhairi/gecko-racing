@@ -62,13 +62,13 @@ function modeButton(id,icon,title,note){
 function raceHub(){
  home();
  panel('Race hub','<div class="tickets">'+
- modeButton('openSprint',0,'Minute race','Two days. One lap. Three questions.')+
+ '<button class="ticket" id="openSprint"><span><b>Minute race</b><small>Two days. One lap. Three questions.</small></span><canvas aria-hidden="true" id="hubSky" width="196" height="68"></canvas></button>'+
  modeButton('stormRace',3,'Beat my ghost','Set a lap for a friend to chase')+
  modeButton('hourRace',hourLevel(utcHour()),'Hourly race','One course for the hour')+
  modeButton('dayPuzzle',4,'Daily mystery','Read the hills. Reveal the source.')+
  modeButton('oldCup',1,'Daily cup','Collect stars and save your card')+
- '</div>',[['Home',home],['Market battle',()=>battleLobby(),true],['Pool race',()=>poolLab()],['Quick tour',tourIntro,true]]);
- $('openSprint').onclick=()=>minuteLobby();
+ '</div>',[['Home',home],['Market battle',()=>battleLobby()],['Pool race',()=>poolLab()],['Quick tour',tourIntro,true]]);
+ hubArt();$('openSprint').onclick=()=>minuteLobby();
  $('hourRace').onclick=()=>hourLobby();
  $('dayPuzzle').onclick=mysteryLobby;
  $('stormRace').onclick=()=>ghostLobby();

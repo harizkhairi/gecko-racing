@@ -42,7 +42,7 @@ function panel(title,html,buttons=[]){
   buttons.forEach(([name,action,primary])=>{
     const b=document.createElement('button');b.textContent=name;b.onclick=action;if(primary)b.className='primary';list.append(b)
   });
-  decorate(title);if(['Join a class','Class pilot','Race a real graph','Classroom'].includes(title))quickLanguage();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  decorate(title);if(['Join a class','Class pilot','Race a real graph','Classroom'].includes(title))quickLanguage();dressPanel(title,buttons);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
 }
 function closePanel(){dialog.close()}
 let match=null,dayRace=null;
@@ -90,7 +90,7 @@ function launchStep(a,dt){
 }
 function pause(){
   if(phase!=='race')return;if(battle)return battlePause();phase='paused';
-  panel('Pit stop','<p>'+names[level]+' · '+run.score+' stars</p>',[['Home',home],['Settings',settings],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
+  panel('Pit stop','<p>'+names[level]+' · '+run.score+(run.score===1&&prefs.lang==='en'?' star':' stars')+'</p>',[['Home',home],['Settings',settings],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
 }
 function resume(){closePanel();phase='race'}
 function jump(){
@@ -116,6 +116,7 @@ canvas.addEventListener('pointerdown',jump);
 dialog.oncancel=e=>{e.preventDefault();if(settingsFrom)settingsBack();else if(phase==='paused')resume();else if(phase==='result'||match||dayRace||school)home();else if(board)closeRoomPrompt();else home()};
 addEventListener('keydown',e=>{
   if(e.repeat)return;
+  if(e.key==='Escape'&&!dialog.open&&phase==='map'){e.preventDefault();home();$('track').focus();return}
   if(!dialog.open&&phase==='quiz'&&/^[123]$/.test(e.key)){document.querySelectorAll('[data-answer]')[+e.key-1]?.click();return}
   if(!dialog.open&&phase==='race'&&!$('launch').hidden&&['1','2','a','b',' '].includes(e.key.toLowerCase())){e.preventDefault();predict(['1','a'].includes(e.key.toLowerCase())?0:e.key===' '?-1:1);return}
   if(dialog.open){if(e.code==='KeyP'&&phase==='paused'&&!settingsFrom)resume();return}

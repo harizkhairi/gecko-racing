@@ -930,6 +930,13 @@ function hud(){
   const m=x+1+f*122;
   box(m-2,py(f)-6,5,5,0);box(m-1,py(f)-5,3,3,59);
  }
+ // Small cyan ticks mark the boost pads on the same horizontal scale as the hills.
+ for(const pad of k.pads){
+  const p=(pad-k.start)/(k.end-k.start);
+  if(p<0||p>1)continue;
+  const px=R(x+1+p*122);
+  box(px-2,y+14,5,3,0);box(px-1,y+14,3,2,p<=fraction?26:61)
+ }
  ball(x+1+fraction*122,py(fraction),3,0);ball(x+1+fraction*122,py(fraction),2,46);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(x+123+i*2,y+1+j*2,2,2,(i+j)%2?1:55);
  const tag=special?({hour:'HOURLY RACE',mystery:'MYSTERY',chase:'GHOST '+(special.rival?.score??0)+' STARS',pace:'SET THE PACE'}[special.kind]):school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
@@ -1023,7 +1030,7 @@ function decorate(title){
   c=old;
  };
  paintBanner(0);
- pic.className='banner';pic.setAttribute('aria-hidden','true');$('heading').after(pic)
+ pic.className='banner';pic.setAttribute('aria-hidden','true');($('heading').closest('.panelBar')||$('heading')).after(pic)
 }
 // Launch challenge. Use separated points on opposite sides of the chart.
 function readyGrid(){

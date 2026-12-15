@@ -22,8 +22,8 @@ function help(){
 function garage(){
  const count=save.treasures.length;
  const row=(type,labels,max)=>'<div class="parts">'+labels.map((n,i)=>'<button data-part="'+type+'" data-pick="'+i+'" aria-pressed="'+(save[type]===i)+'" '+(i>max?'disabled':'')+'>'+(type==='skin'?'<i style="background:'+skins[i][0]+'"></i>':'')+n+(i>max?'<small>'+i+(type==='skin'?' finishes':' gems')+'</small>':'')+'</button>').join('')+'</div>';
- panel('Garage','<p>'+save.wins+' finishes · '+count+' of 5 gems</p><h2>Kart paint</h2>'+row('skin',colours,save.wins)+'<h2>Helmet</h2>'+row('hat',['Classic','Sun cap','Crown','Antenna'],count)+'<h2>Body</h2>'+row('kit',['Kart','Surfboard','Rocket'],count),[['Stickers',book],['Done',home,true]]);
- document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{save[b.dataset.part]=+b.dataset.pick;persist();tone(760);garage()})
+ panel('Garage','<p>'+save.wins+(save.wins===1&&prefs.lang==='en'?' finish · ':' finishes · ')+count+' of 5 gems</p><h2>Kart paint</h2>'+row('skin',colours,save.wins)+'<h2>Helmet</h2>'+row('hat',['Classic','Sun cap','Crown','Antenna'],count)+'<h2>Body</h2>'+row('kit',['Kart','Surfboard','Rocket'],count),[['Stickers',book],['Done',home,true]]);
+ garageMenu()
 }
 function book(){
  panel('Sticker book','<p>Answer a world’s question to earn its sticker. Find three pink gems to open Starfall Sprint.</p><div class="album">'+names.slice(0,6).map((s,i)=>'<button data-w="'+i+'" class="'+((i===5?save.treasures.length>=3:save.patches.includes(i))?'earned':'blank')+'">'+sticker(i)+'<span>'+s+'<small>'+(i===5?(save.treasures.length>=3?'Unlocked':'Find 3 gems'):lessons[i]+' · '+(save.treasures.includes(i)?'Gem found':'Gem hidden'))+'</small></span></button>').join('')+'</div>',[['Home',home],...(save.treasures.length>=3?[['Starfall Sprint',()=>{level=5;start()},true]]:[])]);
@@ -47,6 +47,8 @@ function tracks(){
  closePanel();phase='map';$('home').hidden=true;$('map').hidden=false;document.body.classList.add('atlas');
  $('map').innerHTML='<button id="mapBack" class="mini">Home</button><h1>World Tour</h1>'+names.slice(0,5).map((n,i)=>'<button class="isle '+(i===level?'selected':'')+'" id="isle'+i+'">'+n+'<small>'+lessons[i]+'</small></button>').join('')+'<div class="mapNote">Pick an island to race</div>';
  $('mapBack').onclick=home;drawMap();
+ $('isle'+level)?.setAttribute('aria-current','true');
+ if(document.body.matches(':focus-within'))$('isle'+level)?.focus({preventScroll:true})
  for(let j=0;j<5;j++)$('isle'+j).onclick=()=>{level=j;start()}
 }
 window.addEventListener('keydown',e=>{if(phase==='map'&&e.key==='Escape')home()});
@@ -79,10 +81,10 @@ function closeQuiz(){$('quiz').hidden=true;$('quiz').innerHTML='';document.body.
 function showQuiz(q){
  phase='quiz';document.body.classList.add('graphing');$('quiz').hidden=false;
  const unit=q.n===3?'Dollars traded · '+((lab?lab.asset===1:currency()==='BONK')?'BONK / SOL':'SOL / USDC'):q.n===2?'Size of each hourly change':q.other?'Change from the start':routeName()+' price · 48 hours';
- $('quiz').innerHTML='<div class="ask"><small>'+unit+'</small><h1>'+q.ask+'</h1>'+(q.other?'<b class="legend">SOL · green &nbsp; <span>BONK · pink</span></b>':'')+'</div><div id="answerRow" class="'+(q.other||q.n===1?'compact':'')+'">'+q.choices.map((txt,i)=>'<button data-answer="'+i+'">'+txt+'</button>').join('')+'</div><div class="graphSource">'+stamp(course.data[0])+' – '+stamp(course.data[47])+' UTC · '+dataLinks()+'</div>';
+ $('quiz').innerHTML='<div class="ask"><small>'+unit+'</small><h1>'+q.ask+'</h1>'+(q.other?'<b class="legend">SOL · green &nbsp; <span>BONK · pink</span></b>':'')+'</div><div id="answerRow" class="'+(q.other||q.n===1?'compact':'')+'">'+q.choices.map((txt,i)=>'<button data-answer="'+i+'" aria-keyshortcuts="'+(i+1)+'">'+txt+'</button>').join('')+'</div><div class="graphSource">'+stamp(course.data[0])+' – '+stamp(course.data[47])+' UTC · '+dataLinks()+'</div>';
  document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>resolveQuiz(+b.dataset.answer));
  $('quiz').onclick=e=>{const {left,width}=e.currentTarget.getBoundingClientRect();if(e.target!==$('quiz')||q.n===1||q.other||e.clientY<h*.27||e.clientY>h*.71||e.clientX<left+width*.08||e.clientX>left+width*.92)return;resolveQuiz(Math.max(0,Math.min(2,Math.floor((e.clientX-left-width*.1)/(width*.8)*3))))};
- $('announce').textContent=q.ask
+ guideChoices(q);$('announce').textContent=q.ask
 }
 // Reuse the quiz scale so the explanation points to the exact evidence.
 function evidence(q){
@@ -106,12 +108,12 @@ function usd(v){return '$'+v.toLocaleString('en-US',{maximumFractionDigits:v<.00
 
 
 function resolveQuiz(i){
- if(phase!=='quiz')return;
+ if(phase!=='quiz'||document.querySelector('[data-answer="'+i+'"]')?.disabled)return;
  const q=chartState,yes=i===q.answer,first=!q.tried;
  if(first&&academyLap?.pool==null&&!school&&!match&&!dayRace&&!lab&&!special&&level<5)academyMark(level,lapId(course.data,level),yes);
  if(!yes&&first&&!match&&!school&&!dayRace){
-  q.tried=true;tone(235);document.querySelector('[data-answer="'+i+'"]').disabled=true;
-  document.querySelector('.ask h1').textContent=['Find the tallest hill','Check the first and last dots','Look for lots of tall bars','Find the tallest bar','Compare the last two dots','Find the tallest hill'][q.n];return
+  q.tried=true;tone(235);$('quiz').removeAttribute('data-look');document.querySelector('[data-answer="'+i+'"]').disabled=true;
+  document.querySelector('.ask h1').textContent=['Find the tallest hill','Check the first and last dots','Look for lots of tall bars','Find the tallest bar','Compare the last two dots','Find the tallest hill'][q.n];$('announce').textContent=document.querySelector('.ask h1').textContent;return
  }
  phase='result';q.chosen=i;closeQuiz();const a={stars:run.score,t:Math.round(run.time*100),trace:run.trace,points:run.score+(yes&&first?3:0)};
  a.right=yes;
@@ -133,7 +135,7 @@ function resolveQuiz(i){
  if(academyLap?.pool!=null)buttons=[['Home',home],['Race Recap',()=>replayLap()],['Switch pool',()=>academyLap.sea?openCircuit(1-academyLap.pool):poolLab(null,1-academyLap.pool,academyLap.offset),true]];
  else if(academyLap)buttons=[['Home',home],['Race Recap',()=>replayLap()],['Passport',academyPassport],['5-day plan',academyPlan],level===4?['Graph scale',()=>academyCase(),true]:['Detective',()=>academyCase(6),true]];
  else if(!school&&!match&&!dayRace&&!lab&&level<5)buttons.splice(1,0,['Passport',academyPassport]);
- const info=(academyLap?'<p>'+academyPrompts[level]+'</p>':'')+(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
+ const info=(academyLap?'<p>'+academyPrompts[level]+'</p>':'')+(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+lapScores(a)+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+(run.hits.size===1&&prefs.lang==='en'?' bump':' bumps'):' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  if(academyLap?.sea)buttons.splice(1,0,['Solana Circuit',()=>openCircuit(academyLap.pool)]);
  panel(yes?'You got it!':'Good race!',info+(dayRace?cupProgress(a):''),buttons);
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)

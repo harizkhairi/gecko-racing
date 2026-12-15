@@ -17,7 +17,8 @@ function stopBoard(){clearInterval(boardTick);board=null;dialog.classList.remove
 function classroom(){
  const online=location.protocol!=='file:';
  panel('Classroom','<p>Try all three races on one screen, or host a Grand Prix for up to 40 players.</p>'+(online?'<p class="details">Join with a code. The class sees animal names and points. The teacher sees group results. Rooms expire automatically.</p>':'<a href="'+roomURL+'">Open the online game for rooms</a>'),
- [['Solo Grand Prix',soloGrid],...(online?[['Class pilot',pilotHome],['Grand Prix',()=>dataLab(true),true],['Host a class',hostPrompt],['Join a class',()=>joinPrompt(),true]]:[]),['Build a track',()=>dataLab()],['5-day plan',academyPlan],['2 players',duel],['Home',home]])
+ [['Solo Grand Prix',soloGrid],...(online?[['Class pilot',pilotHome],['Grand Prix',()=>dataLab(true),true],['Host a class',hostPrompt],['Join a class',()=>joinPrompt(),true]]:[]),['Build a track',()=>dataLab()],['5-day plan',academyPlan],['2 players',duel],['Home',home]]);
+ classMenu(online)
 }
 function hostPrompt(){
  panel('Host a class','<label for="first">Start with</label><select id="first">'+lessons.map((v,i)=>'<option value="'+i+'">'+names[i]+' · '+v+'</option>').join('')+'</select><p>Up to 40 players. The timer starts when you create the room. Keep this tab open for results.</p><p class="details">Close the room to delete its scores. Abandoned results become inaccessible after ten minutes and are cleared on the next room creation.</p><p id="problem" role="status"></p>',[['Back',classroom],['Create room',async()=>{
