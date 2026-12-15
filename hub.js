@@ -233,7 +233,7 @@ function storeHour(){
  }catch{}
 }
 function lapChallenge(){
- if(special?.secret)return "";
+ if(special?.secret||special?.kind==='giant')return "";
  if(school||match||lab&&!special)return '';
  const asset=special?.asset??(currency()==='BONK'?1:0);
  const rows=labRows(asset),off=rows.findIndex(v=>v[0]===course.data[0][0]);
@@ -312,7 +312,7 @@ function secondClue(a){
 function specialResult(a){
  const s=special;
  let label='',detail='',primary='Race Again',action=start;
- if(s.kind==='secret'){label=PitRewards.find(s.secret).name;detail=gpNames[s.asset]+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC'}else if(s.kind==='hour'){
+ if(s.kind==='secret'||s.kind==='giant'){label=s.kind==='giant'?Giants.places[s.giant].name:PitRewards.find(s.secret).name;detail=gpNames[s.asset]+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC'}else if(s.kind==='hour'){
   const best=s.record;
   label=!best?'First lap':ahead(run,best)>0?'New best!':'Hourly race';
   storeHour();detail='<b>Best · '+lapText(s.record)+'</b>';primary='Chase best'
@@ -330,7 +330,7 @@ function specialResult(a){
  const link=lapChallenge();
  panel(label,'<div class="lapResult"><h2>You · '+lapText(run)+'</h2><p>'+detail+'</p>'+evidence(chartState)+'<p><b>'+(a.right?'Correct! ':'Answer · ')+chartState.choices[chartState.answer]+'</b> · '+chartState.explain+'</p>'+
  (s.kind==='mystery'?'<p><b>'+(s.extra.q.answer===s.extra.i?'Correct! ':'Second clue · ')+s.extra.q.choices[s.extra.q.answer]+'</b> · '+s.extra.q.explain+'</p><p>Today · '+a.points+' / 30 &nbsp; Best · '+save.mystery.points+'</p>':'')+'</div>',
- [['Home',home],['Race Recap',replayLap],...(link?[['Challenge',()=>shareLap(link),true]]:[]),[primary,action,!link]])
+ [['Home',home],['Race Recap',replayLap],...(link?[['Challenge',()=>shareLap(link),true]]:[]),[primary,action,!link&&s.kind!=='giant'],...(s.kind==='giant'?[['Giant Clash',()=>Giants.menu(s.giant)],['Next arena',()=>Giants.go((s.giant+1)%Giants.places.length),true]]:[])])
  pitReceipt(run,dialog.querySelector('.lapResult'))
 }
 function eventHash(){
@@ -340,6 +340,7 @@ function eventHash(){
  else if(f==='#mystery')mysteryLobby();
  else if(f==='#ghost')ghostLobby();
  else if(['#rewards','#shop','#missions','#collection'].includes(f)){home();pitPage(f==='#missions'?'tasks':f==='#collection'?'book':'shop')}
+ else if(/^#clash(?:-[1-7])?$/.test(f))Giants.menu(f.length>6?Number(f.at(-1))-1:0)
  else if(f==='#hub')raceHub()
  else if(f==='#minute')minuteLobby()
  else if(f==='#island')minuteIsland()

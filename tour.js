@@ -46,7 +46,10 @@ function hideMap(){$('map').hidden=true;$('map').innerHTML='';document.body.clas
 function tracks(){
  closePanel();phase='map';$('home').hidden=true;$('map').hidden=false;document.body.classList.add('atlas');
  $('map').innerHTML='<button id="mapBack" class="mini">Home</button><h1>World Tour</h1>'+names.slice(0,5).map((n,i)=>'<button class="isle '+(i===level?'selected':'')+'" id="isle'+i+'">'+n+'<small>'+lessons[i]+'</small></button>').join('')+'<div class="mapNote">Pick an island to race</div>';
- $('mapBack').onclick=home;drawMap();
+ $('mapBack').onclick=home;
+ const clash=document.createElement('button');clash.id='clash';clash.setAttribute('translate','no');
+ clash.innerHTML=pixelSign('boost')+'Giant Clash';clash.onclick=()=>Giants.menu();
+ $('map').append(clash);drawMap();
  $('isle'+level)?.setAttribute('aria-current','true');
  if(document.body.matches(':focus-within'))$('isle'+level)?.focus({preventScroll:true})
  for(let j=0;j<5;j++)$('isle'+j).onclick=()=>{level=j;start()}

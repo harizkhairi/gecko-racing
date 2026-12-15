@@ -25,6 +25,21 @@ const tunes=[
  '7-4.7-4.9-7-6-4-','5-2.5-2.7-5-4-2-','1.2.4.6.8-6-4-2-','4-6-7-9.b---....',
  'a-9.7-6.5.7.9.a.','b-9.7-4.6.8.a.b.','9.7.5.4.2.4.5.6.','7---9-b.7---....']]
 ];
+// Giant Clash. Each score has its own motif, rhythm and harmonic progression.
+const arenaScores=[
+ ['Surf Alarm',152,58,'dorian','wave','03560534','0.4.7--.6.4-2.0.','7---9.7.4-2-4-..','2.4.6.7.9--.7-6-','4-2.0---..2.4.6.'],
+ ['Solar Sprint',164,62,'mix','spark','04503504','7.7.4.5.7-9-a-..','9-7-5-4-2.4.5-..','5-7.9-7.4-5.7-9.','b---9-7-5-4-2-..'],
+ ['Docking Ring',148,60,'minor','glass','05436524','0.7.2.9.4.b.2.9.','4---5-7-9-7.4-..','2.9.4.b.5.c.4.b.','7-5-4-2.0---..4.'],
+ ['Violet Echo',133,56,'minor','bell','06230536','9---a-9-7---4-..','5-4-2--.0---..4.','a---9-7-5---7-..','4-2-0---....7-5-'],
+ ['Shunt Yard',170,57,'dorian','pulse','00350643','0.0.4-0.0.7.4.2.','0.0.5-0.0.8.7.5.','4.4.7-4.4.b.9.7.','5-5.4-4.2.4.0-..'],
+ ['Stone Choir',128,63,'major','reed','03514045','0---4.5.7---9-..','a-9-7.5.4---2-..','4-5-7---9.7.4-..','5---2-4-0---....'],
+ ['Deep Bell',156,55,'minor','pan','06530254','4.0.4.0.7---..6.','5.2.5.2.9---..7.','6.4.6.4.b-9-7-..','5.4.2-4.0---..2.']
+];
+arenaScores.forEach(([name,bpm,k,scale,voice,chords,...phrases],j)=>{
+ const bass=['0..7.4..0.0.407.','0.0.407.0..4..7.','0..4.7..4.0.7.4.'][j%3];
+ const drums=['K.h.S.hhK.hKS.h.','K..hS.K.K.h.S.hh','K.hhS.h.KK.hS.h.'][j%3];
+ tunes.push([name,bpm,k,scale,voice,chords,bass,drums,[...phrases,phrases[2],phrases[0],phrases[1],phrases[3]]])
+});
 const modes={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],mix:[0,2,4,5,7,9,10],dorian:[0,2,3,5,7,9,10]};
 function arrange(index,step,hit){
  const [,bpm,key,mode,lead,chords,bass,kit,lines]=tunes[index],bar=step>>4,i=step%16,b=bar%8,root=+chords[b],unit=15/bpm;
@@ -94,7 +109,7 @@ function theme(){
  if(document.hidden||!sound||!prefs.music)return -1;
  if(previewSong>=0)return previewSong;
  if(settingsFrom||phase==='paused')return -1;
- return ['race','result','quiz','reveal'].includes(phase)?level+1:0
+ return ['race','result','quiz','reveal'].includes(phase)?(special?.kind==='giant'?7+special.giant:level+1):0
 }
 function pump(){
  if(!audio||audio.state!=='running')return;

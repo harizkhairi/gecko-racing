@@ -90,7 +90,7 @@ function launchStep(a,dt){
 }
 function pause(){
   if(phase!=='race')return;if(battle)return battlePause();phase='paused';
-  panel('Pit stop','<p>'+(special?.secret?PitRewards.find(special.secret).name:names[level])+' · '+run.score+(run.score===1&&prefs.lang==='en'?' star':' stars')+'</p>',[['Home',home],['Settings',settings],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
+  panel('Pit stop','<p>'+(special?.kind==='giant'?Giants.places[special.giant].name:special?.secret?PitRewards.find(special.secret).name:names[level])+' · '+run.score+(run.score===1&&prefs.lang==='en'?' star':' stars')+'</p>',[['Home',home],['Settings',settings],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
 }
 function resume(){closePanel();phase='race'}
 function jump(){

@@ -1,0 +1,43 @@
+#map #clash{position:absolute;top:5%;right:4%;min-height:39px;height:8%;padding:0 1.1em;font:clamp(13px,1.5vw,24px) Heavy;background:var(--yellow);gap:.5em}
+#map #clash .sign{width:1.3em}
+.tall #map #clash{top:auto;bottom:17%;right:4%;width:44%;height:7%;font-size:clamp(12px,3.9vw,23px);padding:0 4px}
+main>dialog[data-view="Giant Clash"]{width:min(760px,95vw);padding-bottom:14px!important}
+#clashDeck canvas{display:block;position:static;inset:auto;width:100%;height:auto;touch-action:pan-y}
+#clashPoster{position:relative;border:3px solid var(--ink);background:var(--navy);border-radius:5px;overflow:hidden}
+#content #clashPoster button{position:absolute;top:50%;transform:translateY(-50%);min-width:36px;min-height:42px;padding:4px;background:var(--paper);font:16px system-ui;color:var(--ink)}
+#clashPrev{left:2%}
+#clashNext{right:2%}
+#clashTitle{display:flex;align-items:center;justify-content:space-between;margin:14px 0;text-align:start;gap:8px;color:var(--navy);font:18px/1.2 Heavy,system-ui}
+#content #clashTitle h2{color:var(--ink);font:clamp(17px,2vw,22px) Grid,Heavy;margin:0 0 4px;text-transform:uppercase}
+#clashTitle b{color:#9a3146;margin:0 .18em}
+#clashTitle small{font-size:14px;color:var(--teal)}
+#clashRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;direction:ltr}
+#content #clashRow button{display:block;min-width:0;min-height:42px;overflow:hidden;padding:0 0 3px;font:14px Heavy;background:var(--pale)}
+#content #clashRow button[aria-pressed=true]{background:var(--yellow);box-shadow:0 3px var(--ink),0 0 0 2px #de8b22}
+#clashRow canvas{margin-bottom:3px}
+#content #clashDeck+.actions button{font-size:18px}
+@media(max-width:570px){
+ #clashTitle{flex-direction:column;text-align:center;font-size:16px;gap:4px}
+ #clashTitle small{display:block;margin:6px 0}
+ #clashRow{gap:6px}
+ #content #clashRow button{font-size:12px}
+ #content #clashPoster button{min-width:29px;min-height:39px;font-size:12px}
+}
+@media(max-height:540px) and (min-width:580px){
+ main>dialog[data-view="Giant Clash"]{width:min(97vw,146dvh);--pad:10px}
+ #clashTitle{margin:7px 0;font-size:14px}
+ #content #clashTitle h2{font-size:15px}
+ #content #clashDeck+.actions{margin-top:9px}
+ #content #clashDeck+.actions button{font-size:15px}
+ #clashDeck{display:grid;grid-template-columns:minmax(0,1fr) 100px;column-gap:10px}
+ #clashRow{grid-column:2;grid-row:1/3;grid-template-columns:1fr 1fr;gap:5px}
+ #clashRow canvas{display:none}
+ #clashTitle{grid-column:1;grid-row:2}
+ #clashPoster{align-self:center}
+}
+@media(max-height:380px) and (min-width:580px){
+ main>dialog[data-view="Giant Clash"]{width:95vw}
+ [data-view="Giant Clash"] #content{display:grid;grid-template-columns:1fr 125px;align-items:center;column-gap:10px}
+ #content #clashDeck+.actions{flex-direction:column;margin:auto;width:100%}
+ #clashTitle{margin-bottom:0}
+}

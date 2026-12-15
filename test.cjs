@@ -143,8 +143,8 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  {
   const vm=require('node:vm');
   const music=vm.runInNewContext(fs.readFileSync(__dirname+'/music.js','utf8')+';({tunes,arrange,makeVoice})',{addEventListener(){},document:{addEventListener(){}}});
-  assert.equal(music.tunes.length,7);
-  for(let i=0;i<7;i++){
+  assert.equal(music.tunes.length,14);
+  for(let i=0;i<music.tunes.length;i++){
    const [name,bpm,key,mode,sound,chords,bass,kit,lines]=music.tunes[i];
    assert.equal(chords.length,8);assert([bass,kit,...lines].every(v=>v.length===16));
    for(let j=0;j<256;j++)music.arrange(i,j,(kind,n,d,v)=>assert(Number.isFinite(n)&&d>0&&v>0));
@@ -155,7 +155,7 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
   assert.equal(market.verifyMarkets(rows,rows.at(-1)[0]*1000).length,144);
   assert.throws(()=>market.verifyMarkets(rows.slice(2)));
   assert.throws(()=>market.verifySpot([[1,50]]));
-  console.log('Passed all seven arrangements and market data guards.')
+  console.log('Passed all fourteen arrangements and market data guards.')
  }
 
  const pilot=await post('gpCreate',{asset:0,offset:96,pilot:true});

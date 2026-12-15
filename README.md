@@ -4,6 +4,12 @@
 
 **[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the submitted 90-second demo](https://youtu.be/d8-AMQ5Q8Ng) · [Earlier 2:20 walkthrough](https://youtu.be/eiFmfWVd9sw) · [Earlier film captions](demo.srt) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
 
+## [Giant Clash](https://gecko-racing.harizkhairi116.workers.dev/#clash)
+
+Choose **World map → Giant Clash**. Use the arrows, swipe the picture or choose a numbered arena. Seven free courses pair original animated giants with a different soundtrack in each arena. Each race locks in 48 hours of SOL or BONK prices and its paired Orca pool volume from the game's available week. Race Recap shows the hours behind the road. The animation never affects jumps, scores or obstacles. System reduced motion freezes the fights.
+
+Share a preview with #clash-1 through #clash-7. After the quiz, choose Next arena to keep racing.
+
 ## [Garage rewards](https://gecko-racing.harizkhairi116.workers.dev/#rewards)
 
 Open **Garage → Rewards** or tap the green row after a race. Preview any item, check the balance after unlocking, then confirm. Earn 50 points to try your first paint. Collect four weekly capes or save for Aurora Run and Lantern Bay, bonus routes built from historical BTC and ETH prices. All items are free to earn and have no effect on speed, scores or leaderboards.
@@ -235,6 +241,7 @@ With Node.js 24 or newer, run these from the repository root.
 node test.cjs
 node minute.test.cjs
 node rewards.test.cjs
+node giants.test.cjs
 node build.cjs
 node preview.mjs
 ```

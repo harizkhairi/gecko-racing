@@ -704,6 +704,7 @@ function centrepiece(n,cx,y,t,d){
  }
 }
 function scenery(n,d,t,y=0,hide=0){
+ if(special?.kind==="giant")return Giants.draw(viewW,viewH,y+122,d);
  if(special?.secret)return secretSky(special.secret,viewW,viewH,y+122,d,reduced?0:t);
  if(n===3)return stormCoast(d,reduced?0:t,y,horizonX(viewW));
  const {far,near}=backdrop(n),W=viewW,H=viewH;
@@ -940,7 +941,7 @@ function hud(){
  }
  ball(x+1+fraction*122,py(fraction),3,0);ball(x+1+fraction*122,py(fraction),2,46);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(x+123+i*2,y+1+j*2,2,2,(i+j)%2?1:55);
- const tag=special?.secret?PitRewards.find(special.secret).name:special?({hour:'HOURLY RACE',mystery:'MYSTERY',chase:'GHOST '+(special.rival?.score??0)+' STARS',pace:'SET THE PACE'}[special.kind]):school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
+ const tag=special?.kind==='giant'?Giants.places[special.giant].name:special?.secret?PitRewards.find(special.secret).name:special?({hour:'HOURLY RACE',mystery:'MYSTERY',chase:'GHOST '+(special.rival?.score??0)+' STARS',pace:'SET THE PACE'}[special.kind]):school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
  caption(tag.toUpperCase(),compact?W/2:edge+tag.length*3+6,y+23,7)
 }
 
@@ -1049,7 +1050,7 @@ function readyGrid(){
  if(gap===0){run.time=-1.8;run.pair=null}
  $('launch').hidden=!run.pair;
  $('controls').hidden=!!run.pair;
- $('announce').textContent=names[level]+'. '+$('launchHint').textContent+'. Press 1 for A or 2 for B. Space skips.';
+ $('announce').textContent=(special?.kind==='giant'?Giants.places[special.giant].name:names[level])+'. '+$('launchHint').textContent+'. Press 1 for A or 2 for B. Space skips.';
 }
 function predict(i){
  if(phase!=='race'||run.time>=-1.8||!run.pair)return;

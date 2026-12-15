@@ -1244,7 +1244,7 @@ function settingsBack(){
  if(was==='paused'){phase='race';pause()}else home()
 }
 function settings(){
- settingsFrom=phase;let choice=phase==='paused'?level+1:0;
+ settingsFrom=phase;let choice=phase==='paused'?(special?.kind==='giant'?7+special.giant:level+1):0;
  const slider=(key,name)=>'<label class="mixRow" for="mix'+key+'"><span>'+name+'</span><input id="mix'+key+'" type="range" min="0" max="100" step="5" value="'+prefs[key]+'"><output id="val'+key+'">'+prefs[key]+'%</output></label>';
  panel('Settings','<div class="mix"><fieldset><legend>Language</legend><div class="langs"></div></fieldset><div class="jukebox"><button id="prevTune" aria-label="Previous song">◀</button><div><small id="album"></small><strong translate="no" id="record"></strong><button id="listen"></button></div><button id="nextTune" aria-label="Next song">▶</button></div>'+
  slider('music','Music')+slider('fx','Sound effects')+'</div>',[['Mute',toggleMixer],['Developer',()=>developerPage(settings)],['Done',settingsBack,true]]);
@@ -1252,7 +1252,7 @@ function settings(){
  function display(){
   mute.textContent=sound?'Mute':'Turn on audio';
   for(const k of ['music','fx']){$('mix'+k).value=prefs[k];$('val'+k).textContent=prefs[k]+'%'}
-  $('album').textContent=(choice+1)+' / 7 · '+(choice?names[choice-1]:'Home screen');
+  $('album').textContent=(choice+1)+' / '+tunes.length+' · '+(choice>=7?Giants.places[choice-7].name:choice?names[choice-1]:'Home screen');
   $('record').textContent=tunes[choice][0];
   $('listen').textContent=previewSong>=0&&sound&&prefs.music?'Stop':'Preview';
   $('listen').setAttribute('aria-pressed',String(previewSong>=0&&sound&&!!prefs.music))
@@ -1262,8 +1262,8 @@ function settings(){
   previewSong=choice;prefs.muted=false;if(!prefs.music)prefs.music=60;syncSpeaker();display()
  }
  $('listen').onclick=()=>{if(previewSong<0)preview();else{previewSong=-1;pump();display()}};
- $('prevTune').onclick=()=>{choice=(choice+6)%7;preview()};
- $('nextTune').onclick=()=>{choice=(choice+1)%7;preview()};
+ $('prevTune').onclick=()=>{choice=mod(choice-1,tunes.length);preview()};
+ $('nextTune').onclick=()=>{choice=mod(choice+1,tunes.length);preview()};
  for(const k of ['music','fx']){
   $('mix'+k).oninput=e=>{
    prefs[k]=+e.target.value;if(prefs[k])prefs.muted=false;
