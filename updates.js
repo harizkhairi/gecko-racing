@@ -4,7 +4,7 @@ let rolling=null,quotes=null,installed=null,liveTick=0;
 const marketTime=()=>Math.floor(Date.now()/1000);
 const marketEnd=rows=>rows?.[143]?.[0]||0;
 function installReadings(rows){
- if(installed===rows)return;
+ if(installed===rows){live=!!rows&&marketTime()-marketEnd(rows)<10800;return}
  if(rows)verifyMarkets(rows);
  const next=!rows?savedPack:[rows.map(r=>[r[0],r[3],r[1]]),rows.map(r=>[r[0],r[4],r[2]]),...[5,6,7].map(n=>rows.map(r=>r[n]))];
  [WEEK,BONK,...extraUSD].forEach((set,i)=>set.splice(0,set.length,...next[i]));
@@ -25,6 +25,8 @@ function watchMarket(){
  if(document.hidden)return;
  const now=marketTime(),stamp=new Date().toISOString().slice(11,19)+' UTC',asset=currency()==='BONK'?1:0;
  const pulse=$('pulse');
+ live=!!installed&&now-marketEnd(installed)<10800;
+ watchWeather(now);
  if(!$('home').hidden){
   const quote=quotes?.[asset];
   $('utcNow').textContent=stamp;
@@ -43,22 +45,23 @@ function watchMarket(){
    $('markets').innerHTML=(info?'<h2>'+(quotes.some(r=>now-r[0]>=300)?'Last known':'Latest price')+' · USD</h2>'+info:'<p>Unavailable</p>')+'<p><b>'+(rolling&&now-marketEnd(rolling)<10800?'Track through':'Saved data')+'</b> · '+utcLabel((rolling||WEEK)[143][0])+'</p>'
   }
  }
- if(dialog.open&&dayRace&&!dayRace.started&&$('cupStatus')&&dayRace.day!==Math.floor(now/86400)){home();daily()}
+ if(dialog.open&&dayRace&&!dayRace.started&&$('cupStatus')&&dayRace.day!==Math.floor(now/86400)){if(dayRace.target)expiredCup();else{home();daily()}}
 }
-function marketPage(){
- panel('Market data','<div id="wallTime" dir="ltr"></div><div id="markets"></div><p class="details">New prices are checked every minute. Tracks use completed hours.</p>'+credit(),[['Back',home],['How tracks work',()=>about(),true]]);
+function allPrices(){
+ panel('Market data','<div id="wallTime" dir="ltr"></div><div id="markets"></div><p class="details">New prices are checked every minute. Tracks use completed hours.</p>'+credit(),[['Back',marketPage],['How tracks work',()=>about(),true]]);
  watchMarket()
 }
 const latestCheck={spot:0,week:0},fetchingNow={};
-let retryChart=false;
+const misses={week:0,spot:0};
+function nextCheck(k){return misses[k]?Math.min(300000,75000*2**(misses[k]-1)):k==='spot'?60000:300000}
 function syncMarket(k,force=false){
  if(location.protocol==='file:'||document.hidden)return Promise.resolve(null);
  if(fetchingNow[k])return fetchingNow[k];
- if(!force&&Date.now()-latestCheck[k]<(k==='spot'?60000:retryChart?75000:300000))return Promise.resolve(k==='week'?rolling:quotes);
+ if(!force&&Date.now()-latestCheck[k]<nextCheck(k))return Promise.resolve(k==='week'?rolling:quotes);
  latestCheck[k]=Date.now();
  return fetchingNow[k]=(async()=>{
   const validate=k==='spot'?verifySpot:verifyMarkets;
-  let data;
+  let data,failed=false;
   try{
    const r=await fetch('/market?kind='+k,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9500)});
    if(!r.ok)throw Error();
@@ -67,14 +70,15 @@ function syncMarket(k,force=false){
    if(k==='spot'?data.some(v=>marketTime()-v[0]>=300):marketTime()-marketEnd(data)>10800)throw Error()
   }catch{
    try{data=await readMarkets(k,fetch,Date.now(),keepQuotes)}catch{
-    if(k==='week')retryChart=true;
+    misses[k]++;failed=true;
     if(!data)return null
    }
   }
+  if(!failed){const stale=k==='spot'?data.some(v=>marketTime()-v[0]>=300):marketTime()-marketEnd(data)>=10800;misses[k]=stale?misses[k]+1:0}
   if(k==='spot'){
    keepQuotes(data);return quotes
   }else{
-   retryChart=false;
+
    if(marketEnd(data)<Math.max(marketEnd(rolling),savedPack[0][143][0]))return null;
    const last=data.at(-1);
    if(!quotes||quotes.some(v=>v[0]<last[0]))try{keepQuotes(last.slice(3).map(p=>[last[0],p]))}catch{}
@@ -83,7 +87,7 @@ function syncMarket(k,force=false){
    rolling=data;
    const view=dialog.open?dialog.dataset.view:'';
    if((phase==='home'||phase==='map')&&!school&&!match&&!board&&!lab&&!special&&!academyLap&&!dayRace){
-    if(!view||['Inside the hills','Market data','Classroom','Settings','Race hub','Solo Grand Prix','Join a class','Class pilot'].includes(view)){
+    if(!view||['Inside the hills','Market data','Market Weather','Solana Circuit','Classroom','Settings','Race hub','Solo Grand Prix','Join a class','Class pilot'].includes(view)){
      installReadings(data);
      if(view==='Inside the hills')about();
 
@@ -94,7 +98,7 @@ function syncMarket(k,force=false){
      installReadings(data);poolLab(null,id)
     }
    }
-   if(dayRace&&!dayRace.started&&!dayRace.fresh&&dialog.open&&$('cupStatus')){home();daily()}
+   if(dayRace&&!dayRace.target&&!dayRace.started&&!dayRace.fresh&&dialog.open&&$('cupStatus')){home();daily()}
   }
   try{localStorage.setItem('gr-'+k,JSON.stringify(data))}catch{}
   watchMarket();return data
@@ -102,10 +106,11 @@ function syncMarket(k,force=false){
 }
 function launchFeeds(){
  $('pulse').onclick=marketPage;
+ restoreWeather();
  try{const r=verifyMarkets(JSON.parse(localStorage.getItem('gr-week')));if(marketEnd(r)>WEEK[143][0]){rolling=r;installReadings(r)}}catch{}
  try{quotes=verifySpot(JSON.parse(localStorage.getItem('gr-spot')))}catch{}
  const check=()=>{if(!document.hidden){watchMarket();syncMarket('spot');syncMarket('week')}};
- addEventListener('online',()=>{latestCheck.week=latestCheck.spot=0;check()});
+ addEventListener('online',()=>{latestCheck.week=latestCheck.spot=0;misses.week=misses.spot=0;check()});
  addEventListener('pageshow',check);document.addEventListener('visibilitychange',check);
  liveTick=setInterval(check,1000);check()
 }

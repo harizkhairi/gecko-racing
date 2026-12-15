@@ -572,3 +572,82 @@ dialog:has(.battleCard) h1{font-size:clamp(17px,min(4vw,4vh),30px);margin:0 auto
 #padProof a{color:#075951}
 @media(max-height:480px) and (orientation:landscape){#padProof{grid-column:2;font-size:12px}#padList button{min-height:27px}.battling #jump{min-height:32px}}
 
+
+#home #pulse{gap:.42em;max-width:37%;padding:3px 8px!important}
+#home #pulse:before{display:none}
+#pulse #wxIcon{width:2em;height:1.38em;flex:none;pointer-events:none}
+#wxHome{color:#ffdb63;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+#pulse time{color:#ffe5ac}#pulse.fresh time{color:#8befcf}
+#pulse #ticker{min-width:3.5em}
+dialog:has(.harbor){width:min(94vw,516px);padding:clamp(10px,2vh,18px)}
+dialog:has(.harbor) h1{font-size:clamp(18px,4vh,29px);margin:0 0 10px}
+.harbor{font:clamp(13px,2.55vw,16px)/1.32 Heavy}
+.harbor .skyline{background:var(--ink);color:#fff9de;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:.4em;font-size:.91em}
+.skyline b{color:#ffda5b}.skyline time,.skyline bdi{white-space:nowrap;font-variant-numeric:tabular-nums}.skyline time{color:#8befcf}
+.harbor canvas{display:block;height:auto;width:100%;touch-action:pan-y}
+#wxSky{cursor:crosshair}
+#wxIndex{display:block;width:94%;margin:0 auto;height:25px;accent-color:#0b5153;cursor:ew-resize}
+#wxHour,.wxSmall{font-size:.86em;color:#365063;margin:4px 0;line-height:1.34;font-variant-numeric:tabular-nums}
+#wxHour{font-size:clamp(10px,2.57vw,13px);margin:0 0 8px}
+.wxScore{display:grid;grid-template-columns:1.5fr 1fr 1fr;border-block:2px solid #8db5ac;padding:4px 0}
+.wxScore>*{padding:2px 3px}.wxScore span{text-align:start}
+.wxScore bdi,.wxMetric bdi{font-variant-numeric:tabular-nums}
+.wxScore b{display:flex;align-items:center;justify-content:center;gap:6px}
+.wxScore b:before{content:'';width:1.15em;height:.32em;background:currentColor}
+.wxSol{color:#0b5153}.wxBtc{color:#b12c49}
+.wxCaption{margin:9px 0 5px}.wxCaption b{font-size:1.14em}.wxCaption div{margin:4px auto 0}
+.harbor details{margin:8px auto;font-size:.91em;text-align:start}
+.harbor summary{text-align:center;cursor:pointer;color:#0b5153}
+.harbor details p{font-size:1em;margin:6px auto}
+.wxLinks{display:flex;gap:7px;margin:10px auto;justify-content:center}
+.wxLinks button,dialog:has(.harbor) .actions button{flex:1;padding:7px 5px;min-height:38px;border-width:2px;font:clamp(12px,2.65vw,15px)/1.1 Heavy;box-shadow:0 2px var(--ink);overflow-wrap:anywhere}
+.wxLinks button[aria-pressed=true],#wxCircuit{background:#8befcf}
+.harbor .dataCredit{margin:10px auto 0}
+dialog:has(.harbor) .actions{margin:12px auto 3px}
+.wxMetric{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#e1efdf;color:#10192f;padding:4px 9px;margin:3px auto;font-size:1em;text-align:start}
+.wxMetric bdi{white-space:nowrap}
+#seaStats{font-size:.94em;margin:7px 0}#seaReport a{font-size:.9em}
+@media(max-height:720px){
+ dialog:has(.harbor){padding:9px}dialog:has(.harbor) h1{font-size:19px;margin-bottom:6px}
+ .harbor{font-size:13px}.wxCaption,.harbor details,.harbor .dataCredit,.wxLinks{margin:6px 0}
+ .harbor canvas{max-height:18vh}.harbor .skyline{padding:4px 6px}
+ .wxScore>*{padding:1px 2px}.wxLinks button,dialog:has(.harbor) .actions button{min-height:32px}
+}
+@media(max-width:900px) and (orientation:landscape){#wxHome{display:none}}
+@media(max-height:480px) and (orientation:landscape){
+ dialog:has(.harbor){width:min(94vw,760px)}
+ .harbor{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-items:center}
+ .harbor .skyline,.harbor canvas,#wxIndex,#wxHour,#seaStats{grid-column:1}
+ .harbor canvas{max-height:24vh}
+ #wxResult,#seaPage .wxLinks{grid-column:2;grid-row:1/3}
+ #wxSummary,#seaReport{grid-column:2;grid-row:3/5}
+ #wxStamp{grid-column:2;grid-row:5}
+ .harbor details{grid-column:1/-1;grid-row:6}.harbor details:not([open]){margin:2px}
+ .wxLinks,.harbor .dataCredit{margin:3px auto}.harbor .dataCredit{grid-column:2}
+ #seaPage .dataCredit{grid-column:1/-1}
+}
+.harbor,.harbor canvas,#wxIcon{position:static;inset:auto;overflow:visible}.harbor{display:block}@media(max-height:480px) and (orientation:landscape){.harbor{display:grid}}
+
+.harbor .wxLinks button{padding-inline:3px;line-height:1.16}
+@media(max-width:355px){.harbor .wxLinks button{font-size:11.5px}.harbor .skyline{font-size:11px}}
+@media(max-height:480px) and (orientation:landscape){
+ dialog:has(.harbor){padding:6px 12px}
+ dialog:has(.harbor) h1{font-size:17px;margin:0 0 4px}
+ .harbor{font-size:12px;gap:1px 12px}
+ .harbor canvas{max-height:20vh}
+ .harbor .wxLinks{margin:2px auto;width:100%}
+ #seaPage .wxLinks{grid-row:1}
+ #seaReport{grid-row:2/5}
+ #seaPage .dataCredit{grid-column:2;grid-row:5}
+ #seaPage details{grid-column:1;grid-row:5}
+ #seaPage details[open]{grid-row:6;grid-column:1/-1}
+ #wxPage .wxLinks{grid-row:5}
+ #wxPage .dataCredit{grid-row:6;grid-column:2}
+ #wxPage details{grid-column:1}
+ #wxPage details[open]{grid-column:1/-1;grid-row:7}
+ .wxMetric{margin:2px auto;padding:2px 6px}
+ .wxSmall,#wxHour,#seaStats,.harbor .dataCredit{margin:1px auto}
+ dialog:has(.harbor) .actions{margin:6px auto 2px}
+ .wxLinks button,dialog:has(.harbor) .actions button{padding:4px;min-height:31px}
+}
+@media(max-height:600px) and (orientation:portrait){.harbor .wxMetric{padding-block:2px}}

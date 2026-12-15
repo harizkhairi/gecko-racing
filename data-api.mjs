@@ -3,7 +3,7 @@ async function publicFeed(db,kind,now=Date.now(),read=fetch){
  const find=k=>db.prepare('SELECT payload,updated FROM gr_market WHERE id=?').bind(k).first();
  const cached=await find(kind);
  const blocked=await find('unavailable-'+kind);
- if(blocked&&now-blocked.updated<900000)return cached?JSON.parse(cached.payload):null;
+ if(blocked&&now-blocked.updated<(blocked.payload==='429'?75000:900000))return cached?JSON.parse(cached.payload):null;
  if(cached&&now-cached.updated<(kind==='spot'?55000:240000))return JSON.parse(cached.payload);
  try{
   let latest;
@@ -19,11 +19,23 @@ async function publicFeed(db,kind,now=Date.now(),read=fetch){
   }
   return data
   }catch(error){
-  if(error.message==='Upstream 403')await db.prepare('INSERT OR REPLACE INTO gr_market(id,payload,updated) VALUES(?,?,?)').bind('unavailable-'+kind,'null',now).run();
+  if(/^Upstream (403|429)$/.test(error.message))await db.prepare('INSERT OR REPLACE INTO gr_market(id,payload,updated) VALUES(?,?,?)').bind('unavailable-'+kind,error.message.slice(-3),now).run();
   if(cached)return JSON.parse(cached.payload);return null}
 }
 async function serveMarket(url,db){
  const k=url.searchParams.get('kind');
+  if(networkKeys.includes(k)){
+  const now=Date.now(),ttl=k==='activity'?55000:285000;
+  const cached=await db.prepare('SELECT payload,updated FROM gr_market WHERE id=?').bind(k).first();
+  let sample;
+  if(cached)try{sample=verifyNetwork(k,JSON.parse(cached.payload),now)}catch{}
+  if(!cached||now-cached.updated>=ttl){
+   try{sample=await readNetwork(k,fetch,now)}catch{}
+   await db.prepare('INSERT INTO gr_market(id,payload,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated=excluded.updated WHERE excluded.updated>gr_market.updated').bind(k,JSON.stringify(sample||null),now).run()
+  }
+  return sample?reply(sample):new Response(null,{status:204,headers:{'Cache-Control':'no-store'}})
+ }
+
  if(k==='spot'||k==='week'){
   let data=await publicFeed(db,k);
   const row=await db.prepare('SELECT payload FROM gr_market WHERE id=?').bind('tail').first();

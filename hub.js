@@ -241,11 +241,11 @@ function lapChallenge(){
  const payload=[level,asset,hour?0:off,hour,+!!run.rocket,...run.inputs].map(x=>x.toString(36)).join('.');
  return roomURL+(installed&&!hour?'?track='+marketEnd(installed):'')+'#ghost=1.'+key+'.'+payload
 }
-function shareLap(url){
+function shareLap(url,cup=null){
  const result=Array.from($('content').childNodes),title=dialog.dataset.view,oldScroll=dialog.scrollTop;
  const back=()=>{$('content').replaceChildren(...result);dialog.dataset.view=title;dialog.scrollTop=oldScroll};
- panel('Beat my ghost','<p><b>'+names[level]+'</b><br>'+lapText(run)+'</p><canvas id="friendCode" width="176" height="176" aria-label="Scan to race this ghost"></canvas>'+
- '<p class="details">Anyone with the link can race this lap. It contains the course and moves only.'+(special?.h&&!special.archived?' Available until '+hourText(special.h+24)+'.':'')+'</p>'+
+ panel(cup?'Daily challenge':'Beat my ghost','<p><b>'+names[level]+'</b><br>'+(cup?cup.points+' / 27':lapText(run))+'</p><canvas id="friendCode" width="176" height="176" aria-label="Challenge link"></canvas>'+
+ (cup?'<p class="details">Share your score and this course with a friend. The link expires at midnight UTC.</p>':'<p class="details">Anyone with the link can race this lap. It contains the course and moves only.'+(special?.h&&!special.archived?' Available until '+hourText(special.h+24)+'.':'')+'</p>')+
  '<input readonly id="friendLink" aria-label="Challenge link"><p role="status" id="copied"></p>',
  [['Back',back],['Copy link',async()=>{
   const input=$('friendLink'),status=$('copied');
@@ -335,6 +335,10 @@ function eventHash(){
  else if(f==='#mystery')mysteryLobby();
  else if(f==='#ghost')ghostLobby();
  else if(f==='#hub')raceHub()
+ else if(f==='#weather')marketPage()
+ else if(f==='#circuit')openCircuit()
+ else if(f==='#cup'){home();daily()}
+ else if(f.startsWith('#cup=')){home();openCup(f.slice(5))}
  else if(f==='#battle')battleLobby()
  else if(f==='#tour')tourIntro()
  else if(f==='#pools')poolLab()

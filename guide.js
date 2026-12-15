@@ -89,7 +89,7 @@ function tourReport(g){
  '<div class="tourTable">'+steps.map(([name,ok,tip])=>'<div><b>'+name+'</b><span class="'+(ok?'got':'retry')+'">'+(ok?'Got it':tip)+'</span></div>').join('')+'</div>'+
  '<div class="acNote"><strong>What would a teacher see?</strong><br>In Class Grand Prix, the class tries three graphs before racing and three new ones afterwards. The teacher sees group totals. This report covers your lap only.</div>'+
  '<p class="details">Try the full lesson on one screen, or open a classroom for up to 40 racers.</p>',
- [['Home',home],['5-day plan',academyPlan],['Market battle',()=>battleLobby()],['Classroom',classroom],['Solo lesson',soloGrid,true]])
+ [['Home',home],['Market Weather',marketPage],['5-day plan',academyPlan],['Market battle',()=>battleLobby()],['Classroom',classroom],['Solo lesson',soloGrid,true]])
 }
 function replayControls(k){
  return '<div class="rpTools"><button id="peakJump">Highest hill</button><button id="hotJump">Busiest hour</button></div>'+

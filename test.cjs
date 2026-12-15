@@ -301,3 +301,39 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  check.throws(()=>battlePair(x,y.slice(1),x));
  console.log('Passed battle checks for 97 paired windows, equal scale, turns, ties, pads and missing data.')
 }
+
+// No public requests. Verify thresholds, network summaries and recovery after a reload.
+(async()=>{
+ const vm=require('node:vm'),cache=new Map(),context={window:{},AbortSignal,Response,
+  localStorage:{setItem:(k,v)=>cache.set(k,v),getItem:k=>cache.get(k)}};
+ const script=['feed.js','weather.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n')+
+ '\n;({validPair,weatherStats,verifyNetwork,circuitStats,readMarkets,getWeather:()=>weatherPair,getSea:()=>seaRows})';
+ const wx=vm.runInNewContext(script,context);
+ const now=WEEK.at(-1)[0]*1000;
+ for(const [pct,sky] of [[1.99,0],[2,1],[4.99,1],[5,2]]){
+  const pair=WEEK.slice(-49).map(([t],i)=>[t,i===48?100+pct:100,200-i]);
+  const s=wx.weatherStats(wx.validPair(pair,now));
+  assert.equal(s.sky,sky);assert.equal(s.prior.range,0);
+  assert.equal(s.sol.change,Math.round(pct*100));assert.equal(s.btc.values.length,25);
+  assert.throws(()=>wx.validPair(pair.slice(1),now))
+ }
+ const rows=Array.from({length:5},(_,i)=>[12300-i*260,6000+i*600,260,60]);
+ const stats=wx.circuitStats(wx.verifyNetwork('activity',{time:now,rows},now));
+ assert.equal(stats.tx,120);assert.equal(stats.speed,260/60);
+ assert.throws(()=>wx.verifyNetwork('activity',{time:now,rows:rows.slice(1)},now));
+ assert.throws(()=>wx.verifyNetwork('liquidity0',{time:now,usd:-1},now));
+ let requests=0;
+ const read=async url=>{
+  requests++;
+  if(url.includes('pax-gold')&&requests<=7)return new Response(null,{status:429});
+  if(url.includes('ohlcv'))return Response.json({data:{attributes:{ohlcv_list:WEEK.map(([t,p,v])=>[t-3600,0,0,0,0,v])}}});
+  return Response.json({prices:WEEK.map(([t,p])=>[t*1000,p])})
+ };
+ await assert.rejects(wx.readMarkets('week',read,now));
+ assert.equal(requests,7);assert.equal(cache.size,8);assert.equal(wx.getWeather().length,49);assert.equal(wx.getSea()[0].length,144);
+ const fresh=vm.runInNewContext(script,{...context});
+ assert.equal((await fresh.readMarkets('week',read,now+75000)).length,144);
+ assert.equal(requests,8);
+ await fresh.readMarkets('week',read,now+400000);assert.equal(requests,15);
+ console.log('Passed weather boundaries, independent pair, RPC samples, cache expiry and single-source retry after reload.')
+})().catch(e=>{console.error(e);process.exitCode=1});

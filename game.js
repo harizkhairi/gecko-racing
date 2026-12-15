@@ -142,27 +142,34 @@ function frame(now){
 
 function dayCourse(day){
  const d=dayRace,first=(day*37)%97;
- return d?.route||makeCourse(currency()==='SOL'?WEEK:BONK,level,first)
+ return d?.route||makeCourse(savedPack[currency()==='SOL'?0:1],level,first)
 }
-async function loadFeeds(){return freshPair()}
+async function loadFeeds(){return awaitCupPair()}
 function useDaily(d,pair){
  const [sol,bonk]=dailyRows(pair,d.day);
  d.route=makeCourse(currency()==='SOL'?sol:bonk,level,0);
  d.compare=bonk;d.fresh=true;
 }
 function cupDate(d){return new Date(d.day*86400000).toISOString().slice(0,10)}
-function daily(){
+function daily(target=null){
  resetCup();
  const day=Math.floor(Date.now()/86400000),old=level;
- const d=dayRace={day,old};level=day%5;
- d.route=dayCourse(day);d.compare=BONK.slice(day*37%97,day*37%97+48);
- try{const cache=JSON.parse(localStorage.grCup);if(cache?.day===day)useDaily(d,cache.pair)}catch{}
+ const d=dayRace={day,old,target};level=day%5;
+ d.route=dayCourse(day);d.compare=savedPack[1].slice(day*37%97,day*37%97+48);
+ if(target?.saved){if(cupKey(d)!==target.key)return expiredCup()}
+ try{const cache=JSON.parse(localStorage.grCup);if(!target?.saved&&cache?.day===day)useDaily(d,cache.pair)}catch{}
  const draw=()=>{
+  if(target&&cupKey(d)!==target.key)return expiredCup();
   const k=d.route,best=save.daily?.day===day&&save.daily?.route===k.data[0][0]?save.daily.points:null;
-  panel('Daily cup',ribbon('★',names[level]+' · '+cupDate(d))+'<p>24 stars + 3 for the graph. Can you get 25?</p>'+drawChart(k)+'<p id="cupStatus" role="status" class="details">'+(d.fresh?'Midnight UTC course':'Saved course')+' · '+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' UTC</p><p>'+(best===null?'First run on this route':'Best today · '+best+' / 27')+' · '+(save.daily?.day>=day-1?save.daily.streak||1:0)+' day streak</p>'+credit(),[['Back',home],['Race!',start,true]])
+  panel('Daily cup',ribbon('★',names[level]+' · '+cupDate(d))+(target?'<p><b>Score to beat</b> · '+target.points+' / 27</p>':'')+'<p>24 stars + 3 for the graph. Can you get 25?</p>'+drawChart(k)+'<p id="cupStatus" role="status" class="details">'+(d.fresh?'Midnight UTC course':'Saved course')+' · '+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' UTC</p><p>'+(best===null?'First run on this route':'Best today · '+best+' / 27')+' · '+(save.daily?.day>=day-1?save.daily.streak||1:0)+' day streak</p>'+credit(),[['Back',home],['Race!',start,true]])
  };
+ if(target&&!target.saved&&!d.fresh){
+  panel('Daily challenge','<p>Checking network…</p>',[['Home',home]]);
+  awaitCupPair().then(p=>{if(dayRace===d&&dialog.open){useDaily(d,p);draw()}}).catch(()=>{if(dayRace===d)expiredCup()})
+  return
+ }
  draw();
- if(d.fresh||location.protocol==='file:')return;
+ if(target||d.fresh||location.protocol==='file:')return;
  const el=$('cupStatus');
  el.textContent='Checking midnight UTC data… Race now for the saved course.';
  loadFeeds().then(pair=>{
@@ -175,7 +182,7 @@ function daily(){
 function recordCup(a){
  const prev=save.daily,d=dayRace,route=course.data[0][0];
  const streak=prev?.day===d.day?prev.streak||1:prev?.day===d.day-1?(prev.streak||1)+1:1;
- save.daily={day:d.day,route,streak,points:Math.max(prev?.day===d.day&&prev.route===route?prev.points:0,a.points)}
+ save.daily={day:d.day,route,streak,finishes:1+(prev?.day===d.day?prev.finishes||0:0),points:Math.max(prev?.day===d.day&&prev.route===route?prev.points:0,a.points)}
 }
 function downloadFile(url,name){
  if(prefs.lang!=='en'&&url.startsWith('data:text/plain')){const i=url.indexOf(',')+1;url=url.slice(0,i)+encodeURIComponent(decodeURIComponent(url.slice(i)).split('\n').map(localLine).join('\n'))}
@@ -213,3 +220,29 @@ function podium(a,b){
  panel(lead?'Player '+(lead>0?'1':'2')+' wins!':'Dead heat!',line(1,a)+line(2,b)+'<p>'+ (a.points===b.points?'Same points! Fastest time breaks the tie.':'Stars + chart bonus')+'</p><p class="details">Player 1 · '+(a.right?'Correct':'Try again')+' / Player 2 · '+(b.right?'Correct':'Try again')+'</p>'+evidence(chartState)+'<p>'+chartState.explain+'</p>',[['Home',home],['Rematch',duel,true]])
 }
 $('daily').onclick=()=>raceHub();$('duel').onclick=duel;
+
+// The URL contains only the UTC day, course fingerprint and an unverified target score.
+function cupKey(d){return lapId([d.route.data,d.compare],level)}
+function shareCup(a){
+ const d=dayRace;
+ shareLap(roomURL+'#cup='+[d.day,d.fresh?'m':'s',cupKey(d),a.points].join('.'),a)
+}
+function expiredCup(){
+ home();panel('Daily challenge','<p>This challenge has ended or the course does not match.</p>',[['Home',home],['Daily cup',()=>{home();daily()},true]])
+}
+function openCup(code){
+ const m=/^(\d{5})\.([ms])\.([0-9a-z]{1,7})\.(\d{1,2})$/.exec(code);
+ if(!m||+m[1]!==Math.floor(Date.now()/86400000)||+m[4]>27)return expiredCup();
+ daily({saved:m[2]==='s',key:m[3],points:+m[4]})
+}
+async function awaitCupPair(){
+ await syncMarket('week');
+ const pair=latestSeaPair();
+ if(pair[0]===savedPack[0]||marketTime()-marketEnd(pair[0])>21600)throw Error();
+ return pair
+}
+function cupProgress(a){
+ const goal=dayRace.target?.points;
+ return (goal==null?'':'<p><b>'+(a.points===goal?'You matched the target!':a.points>goal?'You beat the target!':'Score to beat')+'</b> · '+goal+' / 27</p>')+
+ '<div class="wxSmall"><span>Finishes on this device today</span> · '+save.daily.finishes+'</div>'
+}

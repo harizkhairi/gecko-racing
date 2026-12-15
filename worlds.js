@@ -864,6 +864,7 @@ function race(){
  const W=viewW,H=viewH,n=level,k=course,a=run,t=reduced?0:clock;
  const {z,pos,off,cam,gy,gx,lineY}=camera();
  scenery(n,off,t,lineY-122);
+ if(academyLap?.sea){c.save();c.globalAlpha=.68;drawFleet(academyLap.sea,t,reduced?0:off,W,lineY-44);c.restore()}
  if(n===0)road(off,x=>gy(x/z));else earth(n,x=>gy((x+off)/z),off);
  for(const p of k.pads)if(gx(p)>-15&&gx(p)<W+15){boost(gx(p),()=>gy(p));if(n===3&&p===k.rush){box(gx(p)-11,gy(p)-8,22,2,46);gleam(gx(p)+10,gy(p)-10,46,2)}}
  for(const p of k.barriers)if(!a.hits.has(p)&&gx(p)>-15&&gx(p)<W+15){
@@ -1026,7 +1027,7 @@ function readyGrid(){
  const metric=i=>run.kind==='slope'?p[i]-p[i-2]:run.kind==='smooth'?-course.intensity.slice(i-3,i+1).reduce((a,b)=>a+b,0):run.kind==='volume'?course.data[i][2]:p[i];
  $('launchHint').textContent={price:'Pick the higher dot',slope:'Pick the steeper climb',smooth:'Pick the smoother section',volume:'Pick the taller bar'}[run.kind]+' for turbo';
  let gap=-1;
- for(let i=3;i<21;i++)for(let j=27;j<45;j++){
+ for(let i=run.kind==='smooth'?4:3;i<21;i++)for(let j=27;j<45;j++){
    if(run.kind==='slope'&&Math.min(metric(i),metric(j))<=0)continue;const d=Math.abs(metric(i)-metric(j));
    if(d>gap){gap=d;run.pair=[i,j];run.higher=metric(i)>metric(j)?0:1}
  }
@@ -1063,7 +1064,7 @@ function unfold(){
  if(bars){for(let i=0;i<48;i++)box(xx(i)-1,yy(i),3,bottom-yy(i)+1,a.pair.includes(i)?26:5)}
  else for(let i=1;i<48;i++)line(xx(i-1),yy(i-1),xx(i),yy(i),26,2);
  if(v===0&&['smooth','slope'].includes(a.kind))for(const dot of a.pair){
-  for(let i=dot-(a.kind==='smooth'?3:1);i<=dot;i++)line(xx(i-1),yy(i-1),xx(i),yy(i),35,3)
+  for(let i=Math.max(1,dot-(a.kind==='smooth'?3:1));i<=dot;i++)line(xx(i-1),yy(i-1),xx(i),yy(i),35,3)
  }
  if(v>.5){gecko(head,yy(0),clock,1,0,false,0,false,false,false,save.skin,save.kit,save.hat);return}
  const active=a.time< -1.8;
