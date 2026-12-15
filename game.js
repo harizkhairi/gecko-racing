@@ -50,6 +50,7 @@ function resetCup(){
  match=null;
 }
 function home(){
+ leaveHub();
   logoStart=clock;
  $('launch').hidden=true;hideMap();
  stopPrix();stopBoard();school=null;ghost=null;chartState=null;closeQuiz();
@@ -71,10 +72,10 @@ function start(){
   if(phase==='map')hideMap();
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
   acc=0;closeQuiz();course=currentCourse();if(dayRace)dayRace.started=true;
-  ghost=(!lab&&!match&&!school&&!dayRace)?readBest(course):null;
+  ghost=special?(special.rival||special.record||null):(!lab&&!match&&!school&&!dayRace)?readBest(course):null;
   course.gem=course.start+170*(9+level*5);
   course.found=false;beat=-1;
-  phase='race';run={jumps:[],trace:[],x:0,z:0,vy:0,time:-6.8,score:0,boost:0,slow:0,used:new Set(),hits:new Set(),bits:[],buffer:0};
+  phase='race';run={...motorState(),time:-6.8};
   readyGrid();trackRacer();tone(440)
 }
 $('pickA').onclick=()=>predict(0);$('pickB').onclick=()=>predict(1);$('skip').onclick=()=>predict(-1);
@@ -99,24 +100,9 @@ function tick(dt){
   clock+=dt;if(phase!=='race')return;
   const a=run,k=course;
   if(a.time<0){a.time+=dt;launchStep(a,dt);if(a.time<0)return}else a.time+=dt;
-  a.boost=Math.max(0,a.boost-dt);a.slow=Math.max(0,a.slow-dt);
-  if(a.buffer>0&&a.z<=0){a.jumps.push(a.x);a.vy=690;a.buffer=0;tone(330);tone(550,.14,.06)}
-  a.buffer-=dt;
-  a.vy-=1600*dt;a.z=Math.max(0,a.z+a.vy*dt);if(a.z===0)a.vy=0;
-  const speed=(a.slow?162:a.boost?440:300)+level*10+(level===2?24*Math.sin(a.x/360):level===3?16*Math.sin(a.x/150):0);
-  if(!k.found&&Math.abs(a.x-k.gem)<56&&a.z>53){k.found=true;a.lick=clock+.35;tone(997);tone(1490,.3,.08);burst(k.gem,k.ground(k.gem)-180,'#ff64d1')}
-  melody(a.time);
-  a.x+=dt*speed*1.32;
-  for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){a.used.add(p);const hot=level===3&&p===k.rush;a.rush=hot||!!(a.rush&&a.boost>.82);a.boost=Math.max(a.boost,hot?1.25:.82);a.slow=0;tone(500);tone(820,.14,.08);burst(p,k.ground(p)-30,'#6dffff')}
-  for(const b of k.barriers)if(Math.abs(b-a.x)<44&&a.z<38&&!a.hits.has(b)){
-    a.hits.add(b);a.slow=.75;a.boost=0;tone(135,.23,0,'triangle');burst(b,k.ground(b)-20,'#ff6747')
-  }
-  for(const item of k.stars)if(!item.got&&(!item.air||a.z>28)&&Math.abs(item.x-a.x)<56&&Math.abs(item.y-(k.ground(a.x)-a.z-49))<64){
-    item.got=true;a.score++;tone(850,.1);tone(1150,.12,.055);burst(item.x,item.y,sun)
-  }
+  moveKart(a,k,level,dt,true);
   for(const b of a.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt}
   a.bits=a.bits.filter(b=>b.life>0);
-  if(a.time>=a.trace.length/30)a.trace.push([Math.round(a.x),Math.round(a.z)]);
   if(a.x>=k.finish)finish()
 }
 $('data').onclick=()=>about();$('track').onclick=()=>tracks();$('garage').onclick=()=>garage();$('help').onclick=()=>help();
@@ -227,4 +213,4 @@ function podium(a,b){
  const line=(p,v)=>ribbon('P'+p,v.points+' pts · '+(v.t/100).toFixed(2)+' s');
  panel(lead?'Player '+(lead>0?'1':'2')+' wins!':'Dead heat!',line(1,a)+line(2,b)+'<p>'+ (a.points===b.points?'Same points! Fastest time breaks the tie.':'Stars + chart bonus')+'</p><p class="details">Player 1 · '+(a.right?'Correct':'Try again')+' / Player 2 · '+(b.right?'Correct':'Try again')+'</p>'+evidence(chartState)+'<p>'+chartState.explain+'</p>',[['Home',home],['Rematch',duel,true]])
 }
-$('daily').onclick=daily;$('duel').onclick=duel;
+$('daily').onclick=()=>raceHub();$('duel').onclick=duel;

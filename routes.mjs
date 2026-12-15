@@ -2,6 +2,7 @@ export default {async fetch(request,env){
  const {pathname}=new URL(request.url);
  if(pathname==='/class')try{return await api(request,env.DB)}catch{return fail('Room service unavailable. Please try again.',503)}
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
+ if(pathname==='/hour')try{return await hourly(request,env.DB)}catch{return fail('Hourly feed unavailable',503)}
  const raw='https://github.com/harizkhairi/gecko-racing/raw/refs/heads/main/';
  if(pathname==='/demo.mp4')return Response.redirect(raw+'demo.mp4',302);
  if(pathname==='/source.zip')return Response.redirect('https://github.com/harizkhairi/gecko-racing/archive/refs/heads/main.zip',302);

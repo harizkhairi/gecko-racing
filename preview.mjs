@@ -6,6 +6,7 @@ import worker from './build/worker.mjs';
 const local=new DatabaseSync(':memory:');
 local.exec(readFileSync(new URL('./0001_rooms.sql',import.meta.url),'utf8'));
 local.exec(readFileSync(new URL('./0002_prix.sql',import.meta.url),'utf8'));
+local.exec(readFileSync(new URL('./0003_hourly.sql',import.meta.url),'utf8'));
 const DB={prepare:q=>({bind:(...args)=>{const s=local.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}})};
 const port=Number(process.env.PORT||4873);
 createServer(async(req,res)=>{

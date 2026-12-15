@@ -214,16 +214,94 @@ function coral(x,y,n){
  const stem=(dx,dy,X,Y)=>{line(x+dx,y+dy,x+X,y+Y,n,3);px(x+X,y+Y,n+1)};
  stem(0,0,0,-18);stem(0,-6,8,-12);stem(8,-12,8,-19);stem(-6,-16,-6,-11);stem(-6,-11,0,-9);stem(0,-14,4,-20)
 }
+// Storm coast. Split the rain and foam into cached pixel layers. All weather
+// is painted before the track, HUD, collectibles and karts.
+ink.push(...('0c1531 111e40 17294d 203661 2a4571 395586 49699a 668aba 94b8dc b9e9fa e3fbff 142c52 163968 18507a 20668b 418aab 68acc3 90c3d0 273653 454977 626da1 a299ca 959aca 7d9dc4').split(' ').map(h=>'#'+h));
 function ocean(){
- bands(0,10,18,11,29,12,46,13,61,14,72,20,80,19,92,18,120,17);
- puff(236,44,74,5,7,63);
- blit(isles[0],-32,36);box(0,80,320,4,13);box(0,84,320,23,19);
- for(let i=0;i<54;i++)box(rand(2*i)*320,83+rand(5*i)*19,2+rand(i*17)*14,1,21);
- hills(103,5,17,1);hills(117,7,16,1);
- for(let i=0;i<18;i++){let x=rand(i+4)*320,y=95+rand(i+1)*28;ball(x,y,2,19);ball(x,y,1,17);px(x-1,y-1,14)}
- coral(11,121,56);coral(223,127,56);coral(296,117,56);
-
+ bands(0,64,15,65,27,66,44,67,56,68,67,69,77,70,82,71,86,75,96,76,114,66,139,65);
+ // A band of distant cliffs dissolving in the spray.
+ for(let l=0;l<2;l++){
+  for(let x=0;x<320;x++){
+   const high=R(87+l*4-abs(7*cos(x*.037+l)+7*sin(x*.059)+3*sin(x*.18+l)+2*cos(x*.31)+1.5*rand(F(x/3))));
+   box(x,high,1,90+l*4-high,l?67:68);
+  }
+ }
+ for(let i=0;i<82;i++)box(rand(i+1)*320,94+rand(i+81)*27,2+rand(i+37)*16,1,i%4?77:78)
 }
+const stormBank=sprite(480,96,()=>{
+ // Shelves of rain clouds lit along the bottom edge.
+ for(let band=0;band<3;band++){
+  for(let j=-1;j<16;j++){
+   const x=R(j*35+rand(j+11)*14),y=R(54-band*19+sin(j*2.37)*7+rand(7*j)*6);
+   const col=[68,66,65][band];
+   for(let z=0;z<3;z++){
+    const dx=x+z*9,dy=y+R(5*sin(j*5+z*3)),r=12+R(rand(j*2+z)*10);
+    oval(dx,dy,r,6,col+1);oval(dx-3,dy-2,r+1,7,col);box(dx-r,0,2*r,dy,col);
+    box(dx-r-4,dy+4,r+7,1,col+1)
+   }
+  }
+ }
+});
+const squalls=[0,1,2].map(l=>sprite(192,160,()=>{
+ for(let i=0;i<[158,68,27][l];i++){
+  const n=i+l*254,x=F(rand(n+412)*192),y=F(rand(n+254)*160),h=3+3*l+F(4*rand(n+590));
+  for(let j=0;j<h;j++)px(mod(x-F(j*.44),192),mod(y+j,160),l===0?72:l===1?73:74)
+ }
+}));
+function saltRain(t,y,d){
+ if(reduced)return;
+ c.save();
+ const extent=Math.min(viewH,y+163);
+ for(let l=0;l<3;l++){
+  const drift=t*(99+60*l);
+  c.globalAlpha=[.19,.24,.33][l];
+  const left=-mod(R(drift*.44+d*(.07+l*.09)),192),top=mod(R(drift),160)-160;
+  for(let x=left;x<viewW;x+=192)for(let a=top;a<extent;a+=160)blit(squalls[l],x,a)
+ }
+ c.restore()
+}
+function lightning(t,y,cx){
+ if(reduced)return;
+ const period=6.8,cycle=F(t/period),age=mod(t,period);
+ const x=R(cx+(cycle%2?-.33:.315)*viewW);
+ const fade=cap(Math.min(age/.11,(.95-age)/.79),0,1);
+ if(!fade)return;
+ c.save();
+ const base=y+8;
+ c.globalAlpha=fade*.026;
+ for(let r=1;r<11;r++)oval(x,base+28,9*r,7*r,72);
+ function bolt(a,b,len,dir,side=false){
+  let u=a,v=b;
+  for(let j=0;j<len;j++){
+   const p=u+dir*R(rand(16*j+cycle*17+len)*11-3)+(j%4===2?-dir*6:0),q=v+3+F(5*rand(11*j+cycle));
+   c.globalAlpha=fade*(side?.09:.23);line(u-1,v,p-1,q,71,side?2:3);
+   c.globalAlpha=fade*(side?.47:.91);line(u,v,p,q,side?73:74);
+   if(!side&&(j===2||j===6))bolt(p,q,9-j,-dir,true);
+   u=p;v=q
+  }
+ }
+ bolt(x,base,14,cycle%2?1:-1);c.restore()
+}
+function stormCoast(d,t,y,cx){
+ const {far}=backdrop(3),W=viewW;
+ const pass=(img,spd,h)=>{let x=-mod(R((reduced?0:d)*spd),img.width);for(;x<W;x+=img.width)blit(img,x,h)};
+ box(0,0,W,viewH,64);
+ pass(far,.084,y);
+ pass(stormBank,.108,y-1);
+ if(y>32){
+  c.save();
+  for(let z=0;z<3;z++){
+   c.globalAlpha=.17+.1*z;
+   const left=mod(R((reduced?0:d)*(.10+z*.02))+z*131,480);
+   for(let x=-left;x<W;x+=480)blit(stormBank,x,y-49-z*39)
+  }c.restore()
+ }
+ lightning(t,y,cx);
+ harbour(cx,y,t);surf(t,y);
+ saltRain(t,y,d)
+}
+
+
 function ringworld(x,y,r,colors,ring){
  for(let j=-r;j<=r;j++){
  let dx=F(Math.sqrt((r+.25)**2-j*j));
@@ -274,7 +352,7 @@ function islandIcon(i,x,y){
  if(!i){oval(x,y,17,4,54);miniPalm(x-9,y,1);miniPalm(x+10,y,-1);ball(x+4,y-2,4,27);ball(x+2,y-4,2,28)}
  if(i===1){cone(x,y,.29);for(let k=0;k<3;k++)ball(x+k*2,y-21-3*k,1+k,3);px(x-4,y-22,35)}
  if(i===2){alpine(x,y-1,.30);pine(x-16,y,.39);pine(x+12,y+1,.5)}
- if(i===3){crest(x+4,y-4,.38);box(x-11,y+2,22,1,63)}
+ if(i===3){blit(beacon,x-23,y-27,.30);crest(x+9,y-2,.24);gleam(x,y-22,47,2)}
  if(i===4){shard(x-15,y,4,59,57,56);ringworld(x+1,y-13,11,[39,59,58,57],46);gleam(x+16,y-22,7,1)}
  if(i===5){shard(x-14,y,4,21,20,24);shard(x+13,y,6,21,20,24);blit(gemIcon,x-8,y-19);gleam(x+7,y-19,55,1)}
 }
@@ -291,8 +369,8 @@ function cup(x,y){
 function checker(x,y,w,h,n,m){for(let j=0;j<h;j++)for(let i=0;i<w;i++)box(x+i*6,y+j*6,6,6,(i+j)%2?n:m)}
 
 // Aerial perspective applies only to background planes. Road and actors use the full palette.
-const air=['#95dce0','#d58582','#a2d6ec','#86d3dc','#866ba4','#5496ad'];
-const strength=[.41,.32,.39,.40,.41,.42];
+const air=['#95dce0','#d58582','#a2d6ec','#233660','#866ba4','#5496ad'];
+const strength=[.41,.32,.39,.10,.41,.42];
 const layers=[];
 function backdrop(n){
  if(layers[n])return layers[n];
@@ -379,34 +457,34 @@ function waveFrame(index){
  return breakers[index]=sprite(288,112,()=>{
   c.save();c.translate(157,86);
   // Long back slope and hollow underside of the curling crest.
-  waterline(17,-157,1,[-71,-4,-55,-h+4,-8,-h],[16,-h-3,tip,-h+3,tip,lip],
+  waterline(75,-157,1,[-71,-4,-55,-h+4,-8,-h],[16,-h-3,tip,-h+3,tip,lip],
     [tip-9,lip-6,-4,-h+9,1,-h*.47],[6,-8,32,-3,94,0],[99,1,115,2,129,3],
     [50,15,-102,15,-157,1]);
-  waterline(18,-154,1,[-80,-4,-53,-h+3,-8,-h],[12,-h-2,tip,-h+3,tip,lip],
+  waterline(76,-154,1,[-80,-4,-53,-h+3,-8,-h],[12,-h-2,tip,-h+3,tip,lip],
     [tip-2,lip-10,10,-h+2,-3,-h*.71],[-22,-h*.34,8,-6,42,1],[-27,3,-86,3,-154,1]);
-  waterline(19,-141,1,[-74,-6,-56,-h+5,-9,-h],[7,-h-3,tip-2,-h+4,tip,lip],
+  waterline(77,-141,1,[-74,-6,-56,-h+5,-9,-h],[7,-h-3,tip-2,-h+4,tip,lip],
     [tip-7,-h+6,4,-h+4,-12,-h*.7],[-37,-h*.26,-11,-6,14,0],[-12,3,-85,3,-141,1]);
-  waterline(20,-123,-1,[-70,-7,-55,-h+2,-9,-h],[6,-h-3,tip-3,-h+4,tip,lip],
+  waterline(78,-123,-1,[-70,-7,-55,-h+2,-9,-h],[6,-h-3,tip-3,-h+4,tip,lip],
     [tip-7,-h+1,0,-h+3,-16,-h*.72],[-34,-h*.43,-35,-h*.15,-13,-1],
     [-51,-4,-72,-6,-123,-1]);
   // Flow lines arc around the barrel, following the lip as it folds.
   for(let k=0;k<4;k++){
    const a=-19-8*k-5*sin(12*u+k),b=-h*(.79-k*.068);
-   waterline(k%2?21:12,a-37,-3,[a-9,-h*.21,a-12,b+8,a+8,b],
+   waterline(k%2?80:79,a-37,-3,[a-9,-h*.21,a-12,b+8,a+8,b],
     [a-16,b+7,a-13,-h*.3,a-37,-3])
   }
-  waterline(21,-86,-h*.21,[-58,-h*.48,-42,-h-2,-5,-h-2],
+  waterline(79,-86,-h*.21,[-58,-h*.48,-42,-h-2,-5,-h-2],
     [tip-7,-h-4,tip+4,-h*.77,tip+2,lip],
     [tip-6,lip-5,tip-9,-h+2,-2,-h+5],[-35,-h+3,-54,-h*.49,-86,-h*.21]);
   // Whitewater follows the leading edge, not the sheltered face.
-  waterline(55,-69,-h*.43,[-46,-h*.85,-32,-h-5,1,-h-2],
+  waterline(81,-69,-h*.43,[-46,-h*.85,-32,-h-5,1,-h-2],
     [tip-9,-h,tip+4,-h*.8,tip+2,lip+2],
     [tip-6,lip-6,tip-6,-h+1,3,-h+2],[-27,-h+1,-40,-h*.78,-69,-h*.43]);
   for(let j=0;j<27;j++){
    const f=j/27,a=1-f;
    const x=R(-40*a*a+2*5*f*a+tip*f*f),y=R(-h+(.14*h*a*a)+(lip+h)*f**4);
    const r=1+R(1.4+1.15*sin(16*u+j*7));
-   oval(x,y-1,r+1,r,j%4?55:63)
+   oval(x,y-1,r+1,r,j%4?81:72)
   }
   // Wind strips spray off the crest and back across the shoulder.
   for(let j=0;j<27;j++){
@@ -422,7 +500,7 @@ function waveFrame(index){
   }
   for(let j=0;j<17;j++){
    const v=mod(j/17+u,1),x=tip-13+v*80;
-   box(x,-1+3*sin(v*11),R(7*(1-v))+2,1+R(splash*3),j%2?63:21)
+   box(x,-1+3*sin(v*11),R(7*(1-v))+2,1+R(splash*3),j%2?72:79)
   }
   c.restore();
   c.globalCompositeOperation='source-atop';c.globalAlpha=.31;
@@ -477,8 +555,8 @@ const beacon=sprite(152,87,()=>{
  box(17,57,3,4,17);box(23,57,3,8,17);
  for(let j=0;j<39;j++){
   const w=7+F(j/8),b=23+j,red=F((j+4)/9)%2;
-  box(-w-1,b,2*w+3,1,16);box(-w,b,w*2+1,1,red?34:62);
-  box(-w,b,w+4,1,red?35:55);box(-w,b,2,1,red?37:7)
+  box(-w-1,b,2*w+3,1,16);box(-w,b,w*2+1,1,red?33:69);
+  box(-w,b,w+4,1,red?34:71);box(-w,b,2,1,red?35:72)
  }
  for(const j of [30,47])box(-2,j,3,5,16);
  stepped(-3,55,6,8,16,1);box(-15,62,30,2,16);
@@ -489,12 +567,20 @@ const beacon=sprite(152,87,()=>{
  box(-10,11,21,1,16);box(-14,64,29,1,62)
 });
 function harbour(cx,y,t){
- c.save();c.translate(cx,y+26);
- const beam=sin(t*1.55),to=R(beam*135);
- c.globalAlpha=.84;blit(beacon,-76,0);
- c.globalAlpha=.23;poly(7,0,14,to,4,to,27,0,19);
- c.globalAlpha=.46;poly(47,0,15,to,13,to,20,0,18);
- c.globalAlpha=.94;gleam(0,16,55,2+R(2*(1-abs(beam))));
+ c.save();c.translate(R(cx),y+19);
+ const beam=sin(t*1.3+.49),to=R(beam*249);
+ for(let j=0;j<4;j++){
+  c.globalAlpha=.068+j*.028;
+  const w=19-4*j;
+  poly(j===3?47:54,0,14,to,16-w,to,16+w,0,19)
+ }
+ c.globalAlpha=1;
+ blit(beacon,-76,0);
+ c.globalAlpha=.31;c.fillStyle='#3a4694';c.fillRect(-6,12,13,9);
+ c.globalAlpha=.23;ball(0,16,12,53);ball(0,16,8,47);
+ c.globalAlpha=1;
+ box(-4,13,9,7,47);gleam(0,16,55,3+R(3*(1-abs(beam))));
+ box(23,57,2,3,53);box(-1,31,2,3,53);box(-1,48,2,3,53);box(17,57,3,4,47);
  c.restore()
 }
 
@@ -618,6 +704,7 @@ function centrepiece(n,cx,y,t,d){
  }
 }
 function scenery(n,d,t,y=0,hide=0){
+ if(n===3)return stormCoast(d,reduced?0:t,y,horizonX(viewW));
  const {far,near}=backdrop(n),W=viewW,H=viewH;
  if(reduced)t=0;
  if(y>0){
@@ -793,10 +880,10 @@ function race(){
  // Composite the translucent ghost separately so its colours never affect the racer.
  gecko(X,base,t,1,pitch,!isGhost&&a.boost>0,v,!isGhost&&a.slow>.45,!isGhost&&a.lick>clock,false,skin,save.kit,save.hat,reduced?0:x*z/6.5)
  };
- const ref=ghost||match?.first,record=ref?.trace[Math.max(0,F(a.time*30))];
+ const ref=ghost||match?.first,record=ref?.trace[Math.max(0,F((a.ticks-1)/4))];
  if(record&&Math.abs(record[0]-a.x)+Math.abs(record[1]-a.z)>25){
   c.save();c.globalAlpha=.43;car(record[0],record[1],(save.skin+1)%6,true);c.restore();
-  if(gx(record[0])>0&&gx(record[0])<W&&Math.abs(record[0]-a.x)>175)caption(ghost?'BEST':'P1',gx(record[0]),gy(record[0])-R(record[1]*z)-50,7)
+  if(gx(record[0])>0&&gx(record[0])<W&&Math.abs(record[0]-a.x)>175)caption(special?.rival?'GHOST':ghost?'BEST':'P1',gx(record[0]),gy(record[0])-R(record[1]*z)-50,7)
  }
  car(a.x,a.z,match&&!match.first?(save.skin+1)%6:save.skin,false);
  for(const b of a.bits){const size=b.life>.22?2:1;box(gx(b.x),R(b.y*z)+cam,size,size,b.color===sun?46:b.color==='#ff64d1'?59:7)}
@@ -836,9 +923,15 @@ function hud(){
  tileFrame(x-3,y,134,17,7);let fraction=cap((run.x-k.start)/(k.end-k.start),0,1);
  const py=u=>R(y+13-(465-k.ground(k.start+u*(k.end-k.start)))*10/k.rise);
  for(let i=1;i<=122;i++)line(x+i,py((i-1)/122),x+i+1,py(i/122),i/122<=fraction?26:5);
+ if(special?.rival){
+  const rival=special.rival,pt=rival.trace[Math.max(0,F((run.ticks-1)/4))];
+  const f=pt?cap((pt[0]-k.start)/(k.end-k.start),0,1):1;
+  const m=x+1+f*122;
+  box(m-2,py(f)-6,5,5,0);box(m-1,py(f)-5,3,3,59);
+ }
  ball(x+1+fraction*122,py(fraction),3,0);ball(x+1+fraction*122,py(fraction),2,46);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(x+123+i*2,y+1+j*2,2,2,(i+j)%2?1:55);
- const tag=school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
+ const tag=special?({hour:'HOURLY RACE',mystery:'MYSTERY',chase:'GHOST '+(special.rival?.score??0)+' STARS',pace:'SET THE PACE'}[special.kind]):school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
  caption(tag.toUpperCase(),compact?W/2:edge+tag.length*3+6,y+23,7)
 }
 

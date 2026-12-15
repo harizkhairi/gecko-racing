@@ -2,7 +2,7 @@
 
 **Can you read a graph by racing on it?** Pick the higher of two dots for a turbo start. Watch that same chart stretch out into a road. When you cross the finish line, the hills flatten onto a grid. Spot the highest point and win your first sticker.
 
-[Try Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) · [Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://youtu.be/wZ0lQdaRdbw) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
+[Race Hub](https://gecko-racing.victoriousrose7.chatgpt.site/#hub) · [Try Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) · [Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://youtu.be/wZ0lQdaRdbw) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
@@ -16,6 +16,19 @@ Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher
 
 ![The course turns back into the original price graph](correct.png)
 
+## Race Hub
+
+Open **Race hub** on the title screen. Each mode has a direct link.
+
+- [Beat my ghost](https://gecko-racing.victoriousrose7.chatgpt.site/#ghost) starts on the stormy lighthouse course. Set a lap, then choose **Challenge**. Have a friend scan the QR code or copy the link. Stars decide the winner, then time. The finish quiz is separate. A friend can send back their own run.
+- [Hourly race](https://gecko-racing.victoriousrose7.chatgpt.site/#hourly) changes on the UTC hour. Race the same hills as other players on that hour’s shared course or pick **Last hour**. Your best run stays in your browser. A race already underway keeps its original course.
+- [Daily mystery](https://gecko-racing.victoriousrose7.chatgpt.site/#mystery) hides the source of a saved chart until you answer two questions about the peak and overall direction. Each question is worth up to 3 bonus points. A new puzzle starts at midnight UTC. Five successive days cover all five sources.
+- **Daily cup** still offers a score card and local streak.
+
+A ghost link carries a version, course reference, consistency check, turbo flag and jump timing in its URL fragment. A second browser replays the same 120 Hz simulation to calculate the kart positions, time and stars. No player record is uploaded. Anyone with the link can race the ghost. Only share it with people you know. This is friendly competition with no prizes or verified public leaderboard.
+
+Sharing is available on the bundled World Tour courses, mystery races, Hourly Race and the dedicated ghost mode. Refreshed solo and daily courses that cannot be reconstructed from the bundled data omit the challenge button. Classroom checks and two-player games stay separate.
+
 ## Five worlds, five questions
 
 | World | Source | What to look for |
@@ -28,7 +41,7 @@ Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher
 
 ![Choose a world on the illustrated island map](select.png)
 
-Find gems in three different worlds to open **Starfall Sprint** in Stickers. Race your best run, unlock helmets and vehicles, or try the Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
+Find gems in three different worlds to open **Starfall Sprint** in Stickers. Race your best run, unlock helmets and vehicles, or try Race hub → Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
 
 ## Try the lesson on one device
 
@@ -83,9 +96,15 @@ GeckoTerminal supplies hourly USD volume from two **Solana** Orca pools, [SOL/US
 - **How tracks work → Refresh tracks** requests the four public feeds for solo and two-player mode. If any feed is unavailable, incomplete, older or misaligned, the existing tracks stay playable. Classrooms always use the fixed snapshot so the printed answers stay accurate.
 - Daily cup checks both feeds for each asset, then locks 48 readings ending at midnight UTC. A validated pair is cached for the day on that device. Opening the offline game, starting while the check is pending or missing readings selects a dated, rotating course from the saved week. Compare scores on the same course. A race never changes after the start.
 
+### Shared hourly courses
+
+The Worker uses **GET /hour** on demand. The first load checks CoinGecko SOL prices and Orca SOL/USDC volume. Each 48-point window ends one complete hour behind the UTC changeover to allow for feed delays. A shared D1 row locks the first result for the slot. If either feed is missing, the browser checks both public feeds directly for those same 48 UTC hours. It caches successful readings locally. If this fails, a rotating course from the saved week remains playable. The game labels the source. Two devices can get different courses if only one has fresh data. Ghost links check the course fingerprint before racing. Browser results are never uploaded to the shared cache.
+
+Hourly rotation visits Coconut Coast, Frosty Peaks and Ocean Rush, all using SOL in this mode. The service can initialize the current and previous hours. It serves existing records for up to 24 hours and prunes older slots when a new one is created. Ghosts using fresh hourly readings expire with the slot. Bundled ghosts use the saved dataset and need no slot lookup. The database stores only a UTC hour number and public market observations for these races.
+
 ## Art and accessibility
 
-Original pixel art, a small bitmap alphabet and six parallax landscapes are drawn in Canvas. Soft background colours keep the track legible. Sampling the road at the wheels sets the chassis angle. The 7 rotates with the body. The driver stays on the pixel grid, and the cape follows its attachment point. Reduced motion freezes decorative cycles and skips graph zooms. Sound is optional. Use P to pause, Space to jump, and number keys to answer.
+Original pixel art, a small bitmap alphabet and six parallax landscapes are drawn in Canvas. Ocean Rush has a night sky, sweeping lighthouse beam, breaking surf, rain and intermittent forked lightning. Weather is drawn behind the racers. Reduced motion removes the falling rain and lightning. Sampling the road at the wheels sets the chassis angle. The 7 rotates with the body. The driver stays on the pixel grid, and the cape follows its attachment point. Reduced motion freezes decorative cycles and skips graph zooms. Sound is optional. Use P to pause, Space to jump, and number keys to answer.
 
 ## Run it yourself
 
@@ -99,9 +118,9 @@ node build.cjs
 node preview.mjs
 ```
 
-Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` and then `0002_prix.sql` before serving the Worker. The demo and source links point to the public repository.
+Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql` before serving the Worker. The demo and source links point to the public repository.
 
-Tests cover 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
+Tests cover ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
 
 Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.

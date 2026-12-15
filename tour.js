@@ -7,6 +7,7 @@ const altPrice=PRICE_URL.replace('solana/market','bonk/market'),altPool=VOLUME_U
 let second=BONK,beat=-1;
 function currency(n=level){return n===1||n===3?'BONK':'SOL'}
 function currentCourse(){
+ if(special)return makeCourse(special.rows,level,0);
  if(lab)return labCourse();
  if(dayRace)return dayCourse(dayRace.day);
  const fresh=!school;
@@ -77,7 +78,7 @@ function question(k,n){
   explain='We added the size of each change, up or down. '+v.map((x,i)=>three[i]+' '+x.toFixed(1)+'%').join(' · ')+'.'
  }
  if(n===3){ask='Where was the busiest hour?';bars=true;values=vol;answer=Math.floor(vol.indexOf(Math.max(...vol))/16);explain='Hour '+(vol.indexOf(Math.max(...vol))+1)+' led with '+usd(Math.round(Math.max(...vol)))+' traded. Each dot marks a 12-hour block’s boost. The busiest hour gives the longest boost.'}
- if(n===4){ask='Which line ended higher?';values=pct(p);other=pct((dayRace?dayRace.compare:(school?BONK:second).slice(96,144)).map(a=>a[1]));choices=['SOL','BONK','Tie'];answer=values[47]>other[47]?0:values[47]<other[47]?1:2;
+ if(n===4){ask='Which line ended higher?';values=pct(p);other=pct((special?BONK.slice(special.offset,special.offset+48):dayRace?dayRace.compare:(school?BONK:second).slice(96,144)).map(a=>a[1]));choices=['SOL','BONK','Tie'];answer=values[47]>other[47]?0:values[47]<other[47]?1:2;
  explain='Both lines start at zero. SOL changed '+values[47].toFixed(2)+'% and BONK changed '+other[47].toFixed(2)+'%.'}
  return {ask,explain,choices,answer,values,other,bars,n}
 }
@@ -124,6 +125,7 @@ function resolveQuiz(i){
  if((yes||match?.first?.right)&&(!match||match.first)&&level<5&&!save.patches.includes(level))save.patches.push(level);
  if(dayRace)recordCup(a);
  persist();if(match&&!match.first)tone(550);else{tone(yes?880:230);if(yes)tone(1175,.24,.1)}
+ if(special){specialResult(a);return}
  const pass=match&&!match.first;
  let buttons=[['Home',home],['Again',start],['Next world',()=>{level=(level+1)%5;start()},true]];
  if(dayRace)buttons=[['Home',home],['Save card',()=>cupCard(a)],['Try again',start,true]];
@@ -132,6 +134,7 @@ function resolveQuiz(i){
  if(lab&&!school)buttons=[['Home',home],['Again',start],['New line',()=>{home();dataLab()},true]];
  if(!match&&!school)buttons.splice(1,0,['Replay',replayLap]);
  if(school)buttons=[];
+ const link=lapChallenge();if(link)buttons.splice(2,0,['Challenge',()=>shareLap(link)]);
  const info=(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  panel(yes?'You got it!':'Good race!',info,buttons);
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
@@ -140,3 +143,6 @@ home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');reques
 if(/^#join=[A-Z2-9]{8}$/.test(location.hash))joinPrompt(location.hash.slice(6));
 
 if(location.hash==='#solo')soloGrid();
+
+eventHash();
+addEventListener("hashchange",()=>{if(!school&&!board)eventHash()});

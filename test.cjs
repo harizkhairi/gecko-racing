@@ -44,6 +44,33 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  db.exec(fs.readFileSync(__dirname+'/0001_rooms.sql','utf8'));
  db.exec(fs.readFileSync(__dirname+'/0002_prix.sql','utf8'));
  const DB={prepare:q=>({bind:(...args)=>{const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}})};
+ db.exec(fs.readFileSync(__dirname+'/0003_hourly.sql','utf8'));
+ const {hourly}=await import('./hourly.mjs');
+ {
+  const h=WEEK.at(-1)[0]/3600+1;
+  let calls=0;
+  const feeds=async url=>{
+   calls++;
+   return Response.json(url.includes('/ohlcv/')?{data:{attributes:{ohlcv_list:WEEK.map(([t,p,v])=>[t-3600,0,0,0,0,v]).reverse()}}}:{prices:WEEK.map(([t,p])=>[t*1000,p])})
+  };
+  const ask=(hour,slot=hour,read=feeds)=>hourly(new Request('https://example.test/hour?slot='+slot),DB,hour*3600000,read);
+  const [a,b]=await Promise.all([ask(h),ask(h,h,async()=>{throw Error('no connection')})]);
+  const firstSlot=await a.json();
+  assert.deepEqual(firstSlot,await b.json());
+  const prior=await (await ask(h,h-1)).json();
+  assert.deepEqual(prior.rows,WEEK.slice(-49,-1));const used=calls;
+  assert.deepEqual(await (await ask(h,h-1)).json(),prior);assert.equal(used,calls);
+  assert.equal((await ask(h,h+1)).status,410);
+  assert.equal((await ask(h+1,h+1)).status,200);
+  assert.equal((await (await ask(h+1)).json()).rows,null);
+  assert.equal((await (await ask(h+23,h)).json()).slot,h);
+  await ask(h+24);
+  assert.equal((await ask(h+24,h)).status,410);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM race_hours WHERE slot<=?').get(h).n,0);
+  console.log('Passed hourly locking, prior course, missing feeds, cache, expiry and cleanup.');
+ }
+
+
  let time=1000;
  const post=async(action,data={},status=200)=>{
    const r=await api(new Request('https://example.test/class',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})}),DB,time);
@@ -124,5 +151,30 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
   }
  }
  console.log('Passed 1,455 pairs of distinct warm-up and final graphs, including answer and race-window checks.');
+}
+
+
+// Independent deterministic replay check for every landscape and launch type.
+{
+ const vm=require('node:vm');
+ const {motorState,moveKart,reproduce,decodeLap,mysteryData}=vm.runInNewContext(fs.readFileSync(__dirname+'/hub.js','utf8')+'\n;({motorState,moveKart,reproduce,decodeLap,mysteryData})',{makeCourse});
+ assert.throws(()=>decodeLap('1.x.0.0.0.0.0.1.1'));
+ assert.throws(()=>decodeLap('1.abc.8.1.3.0.0'));
+ assert.throws(()=>decodeLap('1.x.'+'1.'.repeat(500)));
+ assert.throws(()=>reproduce(WEEK,0,false,[1,2]));
+ assert.throws(()=>reproduce(WEEK,0,false,[4900]));
+ for(let n=0;n<6;n++)for(const launch of [true,false]){
+  const rows=([1,3].includes(n)?BONK:WEEK).slice(48,96);
+  const k=makeCourse(rows,n,0),a=motorState();a.boost=launch?.7:0;
+  while(a.x<k.finish&&a.ticks<5100){
+   if(a.ticks%141===0)a.buffer=.14;
+   moveKart(a,k,n,1/120,false)
+  }
+  const ghost=reproduce(rows,n,launch,a.inputs);
+  assert.deepEqual(ghost.trace,a.trace);assert.equal(ghost.ticks,a.ticks);assert.equal(ghost.score,a.score);
+ }
+ const series=new Set(Array.from({length:5},(_,i)=>mysteryData(20000+i).asset));
+ assert.equal(series.size,5);
+ console.log('Passed ghost physics and score parity on all six tracks, invalid replay inputs and mystery rotation.');
 }
 

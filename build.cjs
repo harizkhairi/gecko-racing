@@ -7,4 +7,4 @@ const html=get('index.html').replace('href="icon.svg"',()=> 'href="data:image/sv
 fs.writeFileSync(path.join(dest,'Gecko-Racing.html'),html);
 const entry=get('entry.html').replaceAll('url(bold.ttf)','url(data:font/ttf;base64,'+b64('bold.ttf')+')').replaceAll('url(racing.ttf)','url(data:font/ttf;base64,'+b64('racing.ttf')+')');
 const htmlScript='const gameHTML='+JSON.stringify(html)+',entryPage='+JSON.stringify(entry)+',iconSVG='+JSON.stringify(get('icon.svg'))+';\n';
-fs.writeFileSync(path.join(dest,'worker.mjs'),htmlScript+get('room.mjs')+'\n'+get('routes.mjs'));
+fs.writeFileSync(path.join(dest,'worker.mjs'),htmlScript+get('room.mjs')+'\n'+get('hourly.mjs')+'\n'+'\n'+get('routes.mjs'));

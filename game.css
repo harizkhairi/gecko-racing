@@ -246,3 +246,38 @@ dialog[data-view="Classroom"] .actions button:last-child:nth-child(odd){grid-col
 @media(max-height:360px){dialog[data-view="Read the clues"] h1,dialog[data-view="Your race report"] .details{display:none}}
 
 @media(prefers-reduced-motion:reduce){button:hover{transform:none}}
+
+/* Race hub */
+.tickets{display:grid;gap:10px}
+.tickets button{width:100%;justify-content:flex-start;text-align:left;gap:16px;padding:8px 14px;background:#e8f6e5}
+.tickets button:first-child{background:#10192f;color:var(--cream)}
+.tickets #hourRace{background:#90eddb}.tickets #dayPuzzle{background:#ffdb54}
+.tickets .patch{width:64px}.tickets b{font:clamp(15px,3.2vw,18px) Grid;display:block;margin-bottom:6px;text-transform:uppercase}
+.tickets button:first-child b{color:#ffe152}
+.tickets small{display:block;font:15px Bold}
+.trackPick{display:grid;gap:6px}.trackPick select,#friendLink{font:16px Bold;border:3px solid var(--ink);min-height:43px;width:100%;padding:6px;background:#fffef4;color:var(--ink)}
+.slotHead,.sealed{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px auto}
+.slotHead b{font:21px Heavy}.edition{background:var(--ink);color:#ffdf46;padding:7px;font:16px Heavy}
+.sealed{padding:14px;background:#162447;color:#fff9de}
+.sealed b{font:36px Grid;background:#ffd545;color:var(--ink);padding:8px}
+#friendCode{display:block;position:static;inset:auto;image-rendering:pixelated;margin:auto;width:min(220px,60vw,37dvh);height:auto}
+#friendCode[hidden]{display:none}
+#copied:empty{display:none}
+#slotStatus .chart{max-height:21dvh}
+.lapResult~.actions button{padding:10px 8px;font-size:14px;min-height:42px}
+@media(max-width:390px){.tickets .patch{width:48px}.tickets button{gap:10px;padding:10px 8px}.tickets small{font-size:14px}.tickets b{font-size:14px}}
+@media(max-height:530px) and (orientation:landscape){
+ dialog[data-view="Race hub"]{width:min(94vw,770px)}
+ .tickets{grid-template-columns:1fr 1fr}.tickets button{padding:7px;gap:7px;min-height:78px}.tickets .patch{width:41px}
+ .tickets b{font-size:14px}.tickets small{font-size:14px}
+ dialog:is([data-view="Hourly race"],[data-view="Beat my ghost"],[data-view="Daily mystery"],[data-view="Race hub"],:has(.lapResult)) :is(h1,h2,p,.slotHead,.actions,.sealed){margin:4px 0;line-height:1.15}
+ #slotStatus .chart{max-height:16dvh}
+ .slotHead .patch{width:45px}.edition{padding:4px}
+ .lapResult .recap svg{max-height:15dvh}
+ #friendCode{float:left;width:min(31vw,47dvh);margin-right:10px}
+ dialog:has(#friendCode) #friendLink{width:49%}
+}
+
+.tickets button small{text-transform:none}
+@media(max-width:490px){.lapResult~.actions{display:grid;grid-template-columns:1fr 1fr}}
+
