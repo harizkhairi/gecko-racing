@@ -73,6 +73,7 @@ function stamp(row){return new Date(row[0]*1000).toLocaleDateString(prefs.locale
 function dataLinks(pools=true){return '<a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>'+(pools?' · <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>':'')}
 function credit(pools=true){return '<div class="dataCredit">'+dataLinks(pools)+'</div>'}
 function start(){
+  if(special?.kind==='giant'&&!Giants.owns(special.giant))return Giants.menu(special.giant);
   if(phase==='map')hideMap();
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
   acc=0;closeQuiz();course=currentCourse();if(dayRace)dayRace.started=true;

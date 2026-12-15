@@ -139,6 +139,10 @@ function resolveQuiz(i){
  if(academyLap?.pool!=null)buttons=[['Home',home],['Race Recap',()=>replayLap()],['Switch pool',()=>academyLap.sea?openCircuit(1-academyLap.pool):poolLab(null,1-academyLap.pool,academyLap.offset),true]];
  else if(academyLap)buttons=[['Home',home],['Race Recap',()=>replayLap()],['Passport',academyPassport],['5-day plan',academyPlan],level===4?['Graph scale',()=>academyCase(),true]:['Detective',()=>academyCase(6),true]];
  else if(!school&&!match&&!dayRace&&!lab&&level<5)buttons.splice(1,0,['Passport',academyPassport]);
+ if(run.clashGoal!=null){
+  const target=run.clashGoal;
+  buttons=[['Home',home],['Race Recap',replayLap],['Race Again',()=>Giants.earn(target)],['Giant Clash',()=>Giants.menu(target),true]]
+ }
  const info=(academyLap?'<p>'+academyPrompts[level]+'</p>':'')+(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+lapScores(a)+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+(run.hits.size===1&&prefs.lang==='en'?' bump':' bumps'):' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  if(academyLap?.sea)buttons.splice(1,0,['Solana Circuit',()=>openCircuit(academyLap.pool)]);
  panel(yes?'You got it!':'Good race!',info+(dayRace?cupProgress(a):''),buttons);

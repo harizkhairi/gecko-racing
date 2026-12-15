@@ -96,6 +96,11 @@ function pitDraw(el,it,t,large){
  const old=c,w=el.width,h=el.height;
  c=el.getContext('2d');c.save();c.imageSmoothingEnabled=false;
  try{
+  if(it.arena!=null){
+   const scene=Giants.places[it.arena];
+   const width=large?326:228;
+   c.scale(w/width,h/120);Giants.panorama(scene,width,120,115,0,t+.43,true);return
+  }
   if(it.slot==='track'){
    c.scale(w/300,h/140);secretSky(it.id,300,140,117,t*24,t);return
   }

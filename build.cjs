@@ -9,5 +9,5 @@ const entry=get('entry.html').replaceAll('url(bold.ttf)','url(data:font/ttf;base
 const version=require('node:crypto').createHash('sha256').update(html).digest('hex').slice(0,16);
 const extras={'/offline.js':['text/javascript',get('offline.js').replace('__VERSION__',version)],'/manifest.webmanifest':['application/manifest+json',get('manifest.webmanifest')]};
 for(const n of [192,512])extras['/icon-'+n+'.png']=['image/png',b64('icon-'+n+'.png')];
-const htmlScript='const appFiles='+JSON.stringify(extras)+';\nconst captionsVTT='+JSON.stringify(get('captions.vtt'))+',gameHTML='+JSON.stringify(html)+',entryPage='+JSON.stringify(entry)+',iconSVG='+JSON.stringify(get('icon.svg'))+';\n';
+const htmlScript='const appFiles='+JSON.stringify(extras)+';\nconst captionsVTT='+JSON.stringify(get('tour.vtt'))+',gameHTML='+JSON.stringify(html)+',entryPage='+JSON.stringify(entry)+',iconSVG='+JSON.stringify(get('icon.svg'))+';\n';
 fs.writeFileSync(path.join(dest,'worker.mjs'),htmlScript+get('feed.js')+'\n'+get('data-api.mjs')+'\n'+get('room.mjs')+'\n'+get('hourly.mjs')+'\n'+'\n'+get('routes.mjs'));

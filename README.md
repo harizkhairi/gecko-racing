@@ -2,21 +2,7 @@
 
 **Can two graphs show identical prices and still look completely different?** Children race a real price line, then use the evidence from their lap to answer a graph question. Teachers get short lessons they can run on shared devices without a wallet or student accounts.
 
-**[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the submitted 90-second demo](https://youtu.be/d8-AMQ5Q8Ng) · [Earlier 2:20 walkthrough](https://youtu.be/eiFmfWVd9sw) · [Earlier film captions](demo.srt) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
-
-## [Giant Clash](https://gecko-racing.harizkhairi116.workers.dev/#clash)
-
-Choose **World map → Giant Clash**. Use the arrows, swipe the picture or choose a numbered arena. Seven free courses pair original animated giants with a different soundtrack in each arena. Each race locks in 48 hours of SOL or BONK prices and its paired Orca pool volume from the game's available week. Race Recap shows the hours behind the road. The animation never affects jumps, scores or obstacles. System reduced motion freezes the fights.
-
-Share a preview with #clash-1 through #clash-7. After the quiz, choose Next arena to keep racing.
-
-## [Garage rewards](https://gecko-racing.harizkhairi116.workers.dev/#rewards)
-
-Open **Garage → Rewards** or tap the green row after a race. Preview any item, check the balance after unlocking, then confirm. Earn 50 points to try your first paint. Collect four weekly capes or save for Aurora Run and Lantern Bay, bonus routes built from historical BTC and ETH prices. All items are free to earn and have no effect on speed, scores or leaderboards.
-
-- A completed lap earns its race score. Compare and Minute races give 5 base points. Each correct first try adds 5 more. Reopening a recap gives no extra points.
-- [Missions](https://gecko-racing.harizkhairi116.workers.dev/#missions) give 20 extra points on the third finish each UTC day. Five correct first tries in a week unlock the featured cape. The four designs rotate on Mondays at 00:00 UTC. Unlocks stay in the [collection](https://gecko-racing.harizkhairi116.workers.dev/#collection).
-- Rank follows lifetime earnings. Rewards begin with this update. Previous garage unlocks remain available. Players sharing a browser profile share one garage on this site. Clearing site data removes progress. Blocked storage can limit progress to one session. There are no accounts, wallet connections or cash purchases.
+**[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the submitted 90-second demo](https://youtu.be/d8-AMQ5Q8Ng) · [English captions](tour.srt) · [Entry page](https://gecko-racing.harizkhairi116.workers.dev/entry) · [Minute race](https://gecko-racing.harizkhairi116.workers.dev/#minute) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
 
 ## [Minute race](https://gecko-racing.harizkhairi116.workers.dev/#minute)
 
@@ -74,6 +60,20 @@ No key or installation needed. Open `index.html` in a modern browser and choose 
 [Pool race](https://gecko-racing.harizkhairi116.workers.dev/#pools) lets you drive either setup. [Five-day plan](https://gecko-racing.harizkhairi116.workers.dev/#week) includes printable checks. [Play Solo Grand Prix](https://gecko-racing.harizkhairi116.workers.dev/#solo) to compare results on unfamiliar charts.
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
+
+## [Giant Clash](https://gecko-racing.harizkhairi116.workers.dev/#clash)
+
+Choose **World map → Giant Clash**. Use the arrows, swipe the picture or pick a portrait. Preview all seven fights for free. Each Giant Clash arena costs 25 in-game points to unlock once per browser profile. Select **Race for points** to earn points on a regular track, then return to Giant Clash and confirm your selection. You can also unlock arenas from the Garage shop. Each arena has a different soundtrack. Each race locks in 48 hours of SOL or BONK prices and its paired Orca pool volume from the game's available week. Race Recap shows the hours behind the road. The animation never affects jumps, scores or obstacles. System reduced motion freezes the fights.
+
+[Watch the 42-second gameplay clip](https://gecko-racing.harizkhairi116.workers.dev/clash.mp4). Share a preview with #clash-1 through #clash-7. After the quiz, **Next arena** starts the next owned race or shows its unlock screen. No points are spent without confirmation.
+
+## [Garage rewards](https://gecko-racing.harizkhairi116.workers.dev/#rewards)
+
+Open **Garage → Rewards** or tap the green row after a race. Preview any item, check the balance after unlocking, then confirm. Earn 50 points to try your first paint. Collect four weekly capes or save for Aurora Run and Lantern Bay, bonus routes built from historical BTC and ETH prices. All items are free to earn and have no effect on speed, scores or leaderboards.
+
+- A completed lap earns its race score. Compare and Minute races give 5 base points. Each correct first try adds 5 more. Reopening a recap gives no extra points.
+- [Missions](https://gecko-racing.harizkhairi116.workers.dev/#missions) give 20 extra points on the third finish each UTC day. Five correct first tries in a week unlock the featured cape. The four designs rotate on Mondays at 00:00 UTC. Unlocks stay in the [collection](https://gecko-racing.harizkhairi116.workers.dev/#collection).
+- Rank follows lifetime earnings. Previous garage unlocks remain available. Players sharing a browser profile share one garage on this site. Clearing site data removes progress. Blocked storage can limit progress to one session. There are no accounts, wallet connections or cash purchases.
 
 ## Why a race?
 
@@ -168,7 +168,7 @@ The recorded demo uses one teacher screen and three automated players in a test 
 
 [Printable teacher sheet](Gecko-Racing-Teacher.html) · [Five-minute pilot and feedback template](Pilot.md)
 
-No account, wallet, trading, ads, purchases or public ranking. The game asks for no names or email addresses. Progress, preferences and the best ghost stay in browser storage. Online rooms store the room code, hashed access tokens, seat numbers, timing, starting topic, answer correctness and star counts. Grand Prix also stores the selected price source, date offset, coarse race progress, points and two sets of three correctness bits. The teacher sees anonymous race progress and points alongside group totals. Individual check answers stay off the board. The lobby lasts up to five minutes. Access ends five minutes after the timer expires. Expired records are cleared on creation of the next room of that type. Classroom scores come from the browser and are for discussion, not formal assessment. The hosting provider handles ordinary web requests. QR codes are generated locally.
+No account, wallet, trading, ads, real-money purchases or public ranking. The game asks for no names or email addresses. Progress, preferences and the best ghost stay in browser storage. Online rooms store the room code, hashed access tokens, seat numbers, timing, starting topic, answer correctness and star counts. Grand Prix also stores the selected price source, date offset, coarse race progress, points and two sets of three correctness bits. The teacher sees anonymous race progress and points alongside group totals. Individual check answers stay off the board. The lobby lasts up to five minutes. Access ends five minutes after the timer expires. Expired records are cleared on creation of the next room of that type. Classroom scores come from the browser and are for discussion, not formal assessment. The hosting provider handles ordinary web requests. QR codes are generated locally.
 
 ## What we built during Long Tail
 
@@ -225,11 +225,11 @@ Hourly rotation visits Coconut Coast, Frosty Peaks and Ocean Rush, all using SOL
 
 Open the gear on the home screen or choose **Settings** at a pit stop. Choose from 53 regional settings for 25 communities, with 39 languages. Search by language, country or region code. The current choice and your previous choice come first. You can also use the arrow keys and Enter, or press Escape to cancel. Your browser sets the initial language. A link can request a locale, for example ?lang=ja-JP#tour or ?lang=ar-AE#pilot. English and Malay have hand-written copy. Other translations are beta, with machine-assisted drafts, manually edited controls and English fallback. Hausa, Igbo and Yoruba cover key controls only. The class link, join screen and guided tour also have a language shortcut. Settings are local to each browser. World and song names stay the same across languages.
 
-Music starts after a gesture. Use the speaker to mute both channels, or adjust music and effects separately in Settings. The arrows preview all seven original themes, including the bonus course. [music.js](music.js) plays the score with Web Audio, including percussion and layered melodies, entirely offline. No audio downloads or third-party music services are required.
+Music starts after a gesture. Use the speaker to mute both channels, or adjust music and effects separately in Settings. There are 14 themes across the home screen, the courses and seven Giant Clash arenas. [music.js](music.js) plays the score with Web Audio, including percussion and layered melodies, entirely offline. No audio downloads or third-party music services are required.
 
 ## Art and accessibility
 
-Original pixel art, a small bitmap alphabet and six parallax landscapes are drawn in Canvas. Ocean Rush has a night sky, sweeping lighthouse beam, breaking surf, rain and intermittent forked lightning. Weather is drawn behind the racers. Reduced motion removes the falling rain and lightning. Sampling the road at the wheels sets the chassis angle. The 7 rotates with the body. The driver stays on the pixel grid, and the cape follows its attachment point. Reduced motion freezes decorative cycles and skips graph zooms. Sound is optional. Use P to pause, Space to jump, and number keys to answer.
+Pixel art, a small bitmap alphabet and six parallax landscapes are drawn in Canvas. Ocean Rush has a night sky, sweeping lighthouse beam, breaking surf, rain and intermittent forked lightning. Weather is drawn behind the racers. Reduced motion removes the falling rain and lightning. Sampling the road at the wheels sets the chassis angle. The 7 rotates with the body. The driver stays on the pixel grid, and the cape follows its attachment point. Reduced motion freezes decorative cycles and skips graph zooms. Sound is optional. Use P to pause, Space to jump, and number keys to answer.
 
 ## Run it yourself
 
@@ -248,10 +248,10 @@ node preview.mjs
 
 Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql`, followed by the three `0004`–`0006` pilot migrations, then 0007_market.sql, 0008_zone.sql and 0009_expiry.sql in order before serving the Worker. The demo and source links point to the public repository.
 
-Tests cover all 97 paired pool windows, replay seeking, 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
+Tests cover all seven arena purchases, duplicate charges, saved unlocks, all 97 paired pool windows, replay seeking, 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
 
-Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.
+Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The seven featured Giant Clash characters are fan-art adaptations of supplied references. No affiliation or endorsement is implied. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.
 
 ## Hosting your own copy on Cloudflare
 

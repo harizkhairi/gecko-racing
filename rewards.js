@@ -8,11 +8,18 @@ const PitRewards=(()=>{
   ['bolt','Volt rims','wheels',200,'Electric blue spokes on a rolling kart.'],
   ['nova','Nova trail','trail',300,'Twin neon ribbons follow your kart.'],
   ['falcon','Firebird','body',500,'A winged racer with twin rear fins.'],
+  ['clash0','Reefbreak','track',25,'Godzilla vs Stormray. Unlock once to race here anytime.',0],
+  ['clash1','Sunspire','track',25,'Ultraman vs Nightwing. Unlock once to race here anytime.',1],
+  ['clash2','Orbit Nine','track',25,'RX-78-2 Gundam vs Pincer. Unlock once to race here anytime.',2],
+  ['clash3','Mirror Rift','track',25,'EVA-01 vs Prism. Unlock once to race here anytime.',3],
+  ['clash4','Iron Junction','track',25,'Optimus Prime vs Railwyrm. Unlock once to race here anytime.',4],
+  ['clash5','Crown Valley','track',25,'Colossal Titan vs Rimehorn. Unlock once to race here anytime.',5],
+  ['clash6','Tempest Docks','track',25,'Gipsy Danger vs Inkwake. Unlock once to race here anytime.',6],
   ['aurora','Aurora Run','track',750,'Race a Bitcoin chart under the northern lights.'],
   ['lantern','Lantern Bay','track',750,'Race an Ethereum chart past floating lanterns.'],
   ['gold','Golden Gecko','set',1000,'Gold paint, a royal helmet, silk cape, star rims and a sparkling trail.'],
   ...['Waterfall','Hibiscus','Starlight','Firefly'].map((n,i)=>['week'+i,n,'cape',null,'Get five answers right on your first try this week to earn the featured cape.'])
- ].map(([id,name,slot,price,description])=>({id,name,slot,price,description}));
+ ].map(([id,name,slot,price,description,arena])=>({id,name,slot,price,description,arena}));
  const find=id=>items.find(it=>it.id===id);
  const ranks=[[0,'Rookie'],[100,'Speedster'],[300,'Track Ace'],[600,'Champion'],[1000,'Racing Legend']];
  const slotNames={paint:'Kart paint',helmet:'Helmet',cape:'Cape',wheels:'Wheels',trail:'Trail',body:'Body',track:'Secret track',set:'Full set'};
@@ -117,7 +124,7 @@ function garagePass(){
 function pitRank(){return pitWord(PitRewards.ranks[PitRewards.rank(pitSave)][1])}
 function pitWord(s){
  const translations={
-  'Rewards':['Ganjaran','Premios'],'Shop':['Kedai','Tienda'],'Collection':['Koleksi','Colección'],'Missions':['Misi','Misiones'],
+  'Race for points':['Lumba untuk mata','Gana puntos'],'Rewards':['Ganjaran','Premios'],'Shop':['Kedai','Tienda'],'Collection':['Koleksi','Colección'],'Missions':['Misi','Misiones'],
   'pts':['mata','pts'],'Preview':['Pratonton','Vista previa'],'Owned':['Dimiliki','En propiedad'],'Equipped':['Dipakai','En uso'],
   'Equip':['Pakai','Usar'],'Remove':['Tanggalkan','Quitar'],'Unlock':['Buka','Desbloquear'],'Confirm':['Sahkan','Confirmar'],
   'Cancel':['Batal','Cancelar'],'Race now':['Lumba sekarang','Correr'],'Daily mission':['Misi harian','Misión diaria'],
@@ -157,7 +164,7 @@ function pitPage(tab='shop',selected='',confirm=false){
   const label=({ask:'Unlock',buy:'Confirm',remove:'Remove',wear:'Equip',race:'Race now',tasks:'Missions',play:'Play'})[op];
   const cost=owned(item.id)?pitWord(worn?'Equipped':'Owned'):item.price===null?pitWord('Weekly challenge'):item.price+' '+pitWord('pts');
   const line=op==='buy'?pitWord('Spend')+' '+item.price+' '+pitWord('pts')+'? · '+pitWord('After')+' '+(left-item.price):op==='race'?pitWord('More points needed')+' · '+need:op==='tasks'&&item.id!==feature.id?'Available in a future weekly rotation.':item.description;
-  body='<div class="showPit"><canvas id="pitStage" width="300" height="104" aria-label="'+pitWord('Preview')+'"></canvas><h2>'+item.name+'</h2><div>'+pitWord(P.slotNames[item.slot])+' · <b>'+cost+'</b></div><p id="pitHint" role="status">'+line+'</p></div>';
+  body='<div class="showPit"><canvas id="pitStage" width="300" height="104" aria-label="'+pitWord('Preview')+'"></canvas><h2>'+item.name+'</h2><div>'+(item.arena!=null?'Giant Clash':pitWord(P.slotNames[item.slot]))+' · <b>'+cost+'</b></div><p id="pitHint" role="status">'+line+'</p></div>';
   buttons=[[confirm?pitWord('Cancel'):'Back',()=>pitPage(tab,confirm?item.id:'')],[pitWord(label),()=>handle(item,op),true]]
  }else if(tab==='tasks'){
   body=mission('Daily mission','Finish three races',s.laps,3,'+20 '+pitWord('pts'))+
@@ -189,9 +196,10 @@ function pitPage(tab='shop',selected='',confirm=false){
  async function handle(it,action){
   if(action==='ask')return pitPage(tab,it.id,true);
   if(action==='tasks')return pitPage('tasks');
-  if(action==='race'){home();return start()}
+  if(action==='race'){if(it.arena!=null)return Giants.earn(it.arena);home();return start()}
   if(action==='play'){
    restorePit();if(!pitSave.owned.includes(it.id))return pitPage(tab);
+   if(it.arena!=null)return Giants.go(it.arena);
    home();const snow=it.id==='aurora';return beginSpecial('secret',snow?2:3,snow?96:48,snow?2:0,null,{secret:it.id})
   }
   const activeScreen=$('pitStage');if(!activeScreen||activeScreen.dataset.pending)return;
