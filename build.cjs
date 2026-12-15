@@ -6,5 +6,5 @@ const css=get('game.css').replace(/url\(([a-z]+\.ttf)\)/g,(_,n)=>'url(data:font/
 const html=get('index.html').replace('href="icon.svg"',()=> 'href="data:image/svg+xml;base64,'+b64('icon.svg')+'"').replace('<link rel="stylesheet" href="game.css">',()=>'<style>'+css+'</style>').replace(/<script src="([a-z]+\.js)"><\/script>/g,(_,n)=>'<script>'+get(n)+'</script>')+['nunito-license.txt','luckiestguy-license.txt','qr-license.txt'].map(n=>'\n<!-- '+get(n)+' -->').join('');
 fs.writeFileSync(path.join(dest,'Gecko-Racing.html'),html);
 const entry=get('entry.html').replaceAll('url(bold.ttf)','url(data:font/ttf;base64,'+b64('bold.ttf')+')').replaceAll('url(racing.ttf)','url(data:font/ttf;base64,'+b64('racing.ttf')+')');
-const htmlScript='const gameHTML='+JSON.stringify(html)+',entryPage='+JSON.stringify(entry)+',iconSVG='+JSON.stringify(get('icon.svg'))+';\n';
+const htmlScript='const captionsVTT='+JSON.stringify(get('captions.vtt'))+',gameHTML='+JSON.stringify(html)+',entryPage='+JSON.stringify(entry)+',iconSVG='+JSON.stringify(get('icon.svg'))+';\n';
 fs.writeFileSync(path.join(dest,'worker.mjs'),htmlScript+get('room.mjs')+'\n'+get('hourly.mjs')+'\n'+'\n'+get('routes.mjs'));
