@@ -325,5 +325,10 @@ function eventHash(){
  else if(f==='#mystery')mysteryLobby();
  else if(f==='#ghost')ghostLobby();
  else if(f==='#hub')raceHub()
+ else if(f==='#academy')academyCase()
+ else if(f==='#detective')academyCase(6)
+ else if(f==='#week')academyPlan()
+ else if(f==='#passport')academyPassport()
+ else if(f==='#teacher')academyKit()
 }
 

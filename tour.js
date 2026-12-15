@@ -7,6 +7,7 @@ const altPrice=PRICE_URL.replace('solana/market','bonk/market'),altPool=VOLUME_U
 let second=BONK,beat=-1;
 function currency(n=level){return n===1||n===3?'BONK':'SOL'}
 function currentCourse(){
+ if(academyLap)return academyWindow(level,academyLap.offset);
  if(special)return makeCourse(special.rows,level,0);
  if(lab)return labCourse();
  if(dayRace)return dayCourse(dayRace.day);
@@ -29,14 +30,14 @@ function help(){
 function garage(){
  const count=save.treasures.length;
  const row=(type,labels,max)=>'<div class="parts">'+labels.map((n,i)=>'<button data-part="'+type+'" data-pick="'+i+'" aria-pressed="'+(save[type]===i)+'" '+(i>max?'disabled':'')+'>'+(type==='skin'?'<i style="background:'+skins[i][0]+'"></i>':'')+n+(i>max?'<small>'+i+(type==='skin'?' finishes':' gems')+'</small>':'')+'</button>').join('')+'</div>';
- panel('Garage','<p>'+save.wins+' finishes · '+count+' of 5 gems</p><h2>Kart paint</h2>'+row('skin',colours,save.wins)+'<h2>Helmet</h2>'+row('hat',['Classic','Sun cap','Crown','Antenna'],count)+'<h2>Body</h2>'+row('kit',['Kart','Surfboard','Rocket'],count),[['Done',home,true]]);
+ panel('Garage','<p>'+save.wins+' finishes · '+count+' of 5 gems</p><h2>Kart paint</h2>'+row('skin',colours,save.wins)+'<h2>Helmet</h2>'+row('hat',['Classic','Sun cap','Crown','Antenna'],count)+'<h2>Body</h2>'+row('kit',['Kart','Surfboard','Rocket'],count),[['Stickers',book],['Done',home,true]]);
  document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{save[b.dataset.part]=+b.dataset.pick;persist();tone(760);garage()})
 }
 function book(){
  panel('Sticker book','<p>Answer a world’s question to earn its sticker. Find three pink gems to open Starfall Sprint.</p><div class="album">'+names.slice(0,6).map((s,i)=>'<button data-w="'+i+'" class="'+((i===5?save.treasures.length>=3:save.patches.includes(i))?'earned':'blank')+'">'+sticker(i)+'<span>'+s+'<small>'+(i===5?(save.treasures.length>=3?'Unlocked':'Find 3 gems'):lessons[i]+' · '+(save.treasures.includes(i)?'Gem found':'Gem hidden'))+'</small></span></button>').join('')+'</div>',[['Home',home],...(save.treasures.length>=3?[['Starfall Sprint',()=>{level=5;start()},true]]:[])]);
  document.querySelectorAll('[data-w]').forEach(b=>{if(+b.dataset.w===5&&save.treasures.length<3)b.disabled=true;b.onclick=()=>{level=+b.dataset.w;if(level===5)start();else home()}})
 }
-$('book').onclick=book;
+$('book').onclick=()=>academyCase(5,academyNext(5));
 function about(status=''){
  const k=currentCourse();
  panel('Inside the hills','<p><b>'+names[level]+' · '+currency()+'</b><br>'+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' UTC</p>'+drawChart(k)+'<div class="info"><p>Each dot is one hour. The road climbs when the price rises. We stretch each world to fit, so steep hills can be small changes.</p><p>The busiest hour in each group of 12 makes a boost. We measure trading activity in dollars on the <a href="https://www.geckoterminal.com/solana/pools/'+(currency()==='SOL'?POOL:BONK_POOL)+'" target="_blank" rel="noreferrer">Orca '+(currency()==='SOL'?'SOL/USDC':'BONK/SOL')+' pool</a> on Solana. Bigger changes add more weather.</p></div><p role="status" class="details">'+(status||(live?'Refreshed tracks':'Saved tracks')+' · 48 readings')+'</p>'+credit(),[['Back',home],['Refresh tracks',refresh,true]])
@@ -78,7 +79,7 @@ function question(k,n){
   explain='We added the size of each change, up or down. '+v.map((x,i)=>three[i]+' '+x.toFixed(1)+'%').join(' · ')+'.'
  }
  if(n===3){ask='Where was the busiest hour?';bars=true;values=vol;answer=Math.floor(vol.indexOf(Math.max(...vol))/16);explain='Hour '+(vol.indexOf(Math.max(...vol))+1)+' led with '+usd(Math.round(Math.max(...vol)))+' traded. Each dot marks a 12-hour block’s boost. The busiest hour gives the longest boost.'}
- if(n===4){ask='Which line ended higher?';values=pct(p);other=pct((special?BONK.slice(special.offset,special.offset+48):dayRace?dayRace.compare:(school?BONK:second).slice(96,144)).map(a=>a[1]));choices=['SOL','BONK','Tie'];answer=values[47]>other[47]?0:values[47]<other[47]?1:2;
+ if(n===4){ask='Which line ended higher?';values=pct(p);other=pct((academyLap?(academyLap.offset===undefined?BONK.slice(96,144):BONK.slice(academyLap.offset,academyLap.offset+48)):special?BONK.slice(special.offset,special.offset+48):dayRace?dayRace.compare:(school?BONK:second).slice(96,144)).map(a=>a[1]));choices=['SOL','BONK','Tie'];answer=values[47]>other[47]?0:values[47]<other[47]?1:2;
  explain='Both lines start at zero. SOL changed '+values[47].toFixed(2)+'% and BONK changed '+other[47].toFixed(2)+'%.'}
  return {ask,explain,choices,answer,values,other,bars,n}
 }
@@ -115,6 +116,7 @@ function usd(v){return '$'+v.toLocaleString('en-US',{maximumFractionDigits:v<.00
 function resolveQuiz(i){
  if(phase!=='quiz')return;
  const q=chartState,yes=i===q.answer,first=!q.tried;
+ if(first&&!school&&!match&&!dayRace&&!lab&&!special&&level<5)academyMark(level,lapId(course.data,level),yes);
  if(!yes&&first&&!match&&!school&&!dayRace){
   q.tried=true;tone(235);document.querySelector('[data-answer="'+i+'"]').disabled=true;
   document.querySelector('.ask h1').textContent=['Find the tallest hill','Check the first and last dots','Look for lots of tall bars','Find the tallest bar','Compare the last two dots','Find the tallest hill'][q.n];return
@@ -135,7 +137,9 @@ function resolveQuiz(i){
  if(!match&&!school)buttons.splice(1,0,['Replay',replayLap]);
  if(school)buttons=[];
  const link=lapChallenge();if(link)buttons.splice(2,0,['Challenge',()=>shareLap(link)]);
- const info=(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
+ if(academyLap)buttons=[['Home',home],['Passport',academyPassport],['5-day plan',academyPlan],level===4?['Graph scale',()=>academyCase(),true]:['Detective',()=>academyCase(6),true]];
+ else if(!school&&!match&&!dayRace&&!lab&&level<5)buttons.splice(1,0,['Passport',academyPassport]);
+ const info=(academyLap?'<p>'+academyPrompts[level]+'</p>':'')+(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+ribbon('★',a.stars+' stars + '+(a.points-a.stars)+' bonus · '+a.points+' pts')+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+' bumps':' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  panel(yes?'You got it!':'Good race!',info,buttons);
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
 }

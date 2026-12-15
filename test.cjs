@@ -178,3 +178,25 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  console.log('Passed ghost physics and score parity on all six tracks, invalid replay inputs and mystery rotation.');
 }
 
+
+{
+ const vm=require('node:vm'),context={WEEK,BONK,makeCourse};
+ const {academyPuzzle:puzzle,academyMark:mark,academyScores:scores,academyRecommend:next,academyWindow:world}=vm.runInNewContext(fs.readFileSync(__dirname+'/academy.js','utf8')+'\n;({academyPuzzle,academyMark,academyScores,academyRecommend,academyWindow})',context);
+ const ids=new Set();
+ for(let n=0;n<8;n++){
+  const q=puzzle(5,n),d=puzzle(6,n),span=a=>Math.max(...a)-Math.min(...a);
+  assert.equal(q.answer,span(q.left)===span(q.right)?2:span(q.left)>span(q.right)?0:1);
+  assert.equal(d.vol[d.candidates[d.answer]],Math.max(...d.vol));
+  assert.equal(new Set(d.candidates).size,3);
+  assert.equal(world(0,q.a).data[0][0],q.data[0][0]);
+  assert.equal(d.data[d.high][1],world(0,d.a).high);
+  ids.add(d.a)
+ }
+ assert.equal(ids.size,8);
+ assert.deepEqual([puzzle(6,0).high+1,puzzle(6,0).busy+1],[27,46]);
+ assert.equal(puzzle(5,0).answer,2);
+ assert.equal(mark(6,0,false),true);assert.equal(mark(6,0,true),false);
+ assert.equal(scores()[6].right,0);assert.equal(next(scores()).i,6);
+ assert.equal(mark(5,0,true),true);assert.equal(scores()[5].total,1);
+ console.log('Passed 16 Academy cases, exact race windows, first replies, offline storage fallback and review selection.')
+}

@@ -50,6 +50,7 @@ function resetCup(){
  match=null;
 }
 function home(){
+ if(academyLap){level=academyLap.old;academyLap=null}
  leaveHub();
   logoStart=clock;
  $('launch').hidden=true;hideMap();

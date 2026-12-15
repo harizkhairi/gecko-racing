@@ -2,7 +2,7 @@
 
 **Can you read a graph by racing on it?** Pick the higher of two dots for a turbo start. Watch that same chart stretch out into a road. When you cross the finish line, the hills flatten onto a grid. Spot the highest point and win your first sticker.
 
-[Race Hub](https://gecko-racing.victoriousrose7.chatgpt.site/#hub) · [Try Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) · [Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://youtu.be/wZ0lQdaRdbw) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
+[Gecko Academy](https://gecko-racing.victoriousrose7.chatgpt.site/#academy) · [Race Hub](https://gecko-racing.victoriousrose7.chatgpt.site/#hub) · [Try Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) · [Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://youtu.be/wZ0lQdaRdbw) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
@@ -15,6 +15,18 @@ A child can point to a hill before they know what a peak is. On Coconut Coast, t
 Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher dot earns a short boost. The kart drives itself. Tap the playfield or press Space to jump. Half the stars sit in pairs above obstacles. Time your jumps to earn a clean lap and find the pink gem. Watch the road at the finish, then choose where the highest point was. A correct first answer earns three extra points. Solo players get a hint and a second try. The recap marks the evidence on the chart. A perfect lap takes all 24 stars, no hits and a correct first answer. Use P to pause and the speaker for optional sound.
 
 ![The course turns back into the original price graph](correct.png)
+
+## Gecko Academy
+
+[Can you trust this graph?](https://gecko-racing.victoriousrose7.chatgpt.site/#academy) shows two very different rides. Look at the dollar values, choose which price range is bigger, then move the slider until both scales match. The first pair uses identical SOL prices. In later pairs the windows can differ. Race graph A to feel that exact line under the kart.
+
+[Data Detective](https://gecko-racing.victoriousrose7.chatgpt.site/#detective) asks when the most money changed hands. Slide across 48 hours to compare the CoinGecko price with dollars traded in Orca’s SOL/USDC pool on Solana. In the first case, hour 27 has the highest price. Hour 46 has the most volume. The bars describe one pool. Each bar covers the hour ending at the marked price time.
+
+![Comparing price and volume in Gecko Academy](academy.png)
+
+- Eight scale puzzles and eight investigations use saved readings. Home → Academy opens an untried scale puzzle when available. The direct links start at the first example for group discussion.
+- [Skill passport](https://gecko-racing.victoriousrose7.chatgpt.site/#passport) keeps one first answer per distinct World Tour or Academy question in this browser. Choose a skill to practise it. The recommendation favours the lowest first-answer accuracy with untried cases. Clear the passport between players on a shared device. This is a practice aid, separate from classroom totals.
+- [Five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) pairs each world with a discussion question. [Teacher kit](https://gecko-racing.victoriousrose7.chatgpt.site/#teacher) offers a [printable worksheet](Gecko-Academy.html) and a local download of teacher-entered group counts. See [Pilot.md](Pilot.md) for the protocol. Automated playtests verify behaviour. No classroom outcomes are claimed.
 
 ## Race Hub
 
@@ -41,7 +53,7 @@ Sharing is available on the bundled World Tour courses, mystery races, Hourly Ra
 
 ![Choose a world on the illustrated island map](select.png)
 
-Find gems in three different worlds to open **Starfall Sprint** in Stickers. Race your best run, unlock helmets and vehicles, or try Race hub → Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
+Find gems in three different worlds to open **Starfall Sprint** in Garage → Stickers. Race your best run, unlock helmets and vehicles, or try Race hub → Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
 
 ## Try the lesson on one device
 
@@ -120,7 +132,7 @@ node preview.mjs
 
 Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql` before serving the Worker. The demo and source links point to the public repository.
 
-Tests cover ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
+Tests cover 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
 
 Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.

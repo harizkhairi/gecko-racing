@@ -2,6 +2,12 @@
 
 **Can players find a peak on a graph they have never raced?** Allow five minutes for the game and two minutes for a check before and after. A teacher can run this with one device or a class.
 
+### A week of short lessons
+
+Open the [five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) and choose **Teacher kit → Worksheet** to download the two-page handout. Print the second page for players and separate the graphs before handing them out. The [teacher kit](https://gecko-racing.victoriousrose7.chatgpt.site/#teacher) also accepts group counts for the one-device peak activity below. Keep the form on a separate screen or enter totals after the activity. The form forgets its values when closed. Select **Save totals** to keep the local report.
+
+For voluntary replay, offer a second lap with no reward or penalty. Count the players who choose to repeat among those who completed both checks. Keep skipped observations blank. A repeat lap indicates immediate interest. To check return use, offer a second optional session on another day and count returning volunteers anonymously. Record the group size and any scheduling constraints with that count.
+
 ### Using the Grand Prix
 
 On a teacher screen choose **Classroom → Grand Prix**, choose the price source and open the lobby. Let players scan the QR and try three warm-up graphs before you start. The five-minute race clock follows the shared countdown. At the finish, have everyone try three fresh charts. Save the recap before deleting the room. Record how many completed both checks, then discuss one graph as a class. Keep the classroom observations anonymous.

@@ -281,3 +281,61 @@ dialog[data-view="Classroom"] .actions button:last-child:nth-child(odd){grid-col
 .tickets button small{text-transform:none}
 @media(max-width:490px){.lapResult~.actions{display:grid;grid-template-columns:1fr 1fr}}
 
+
+/* Academy / a race timing board above a graph-paper work area */
+dialog:has(.ac){width:min(760px,95vw);padding:20px;scrollbar-width:thin}
+dialog:has(.ac) h1{font-size:clamp(19px,4vw,28px);outline:none;line-height:1.12}
+.acBand{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#b8fa56;padding:0 14px 0 6px;gap:8px;font:17px Grid;min-height:41px}
+.acBand .patch{width:54px;margin:-3px 0}.acBand small{font:13px Grid;color:var(--cream);margin-left:auto}
+.ac h2{font-size:clamp(16px,2.5vw,20px);line-height:1.22;margin:15px auto;text-wrap:balance}
+.acPair,.acRows,.acChoices,.acWeek{display:grid;gap:10px}
+.acPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acFigure{background:#fffefa;border:2px solid var(--ink);font:14px Heavy}
+.acFigure div{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;gap:3px;background:#ddf5e7}
+.acFigure+div>div{background:#ffe1db}
+.acFigure svg{width:100%;height:auto;display:block;stroke:none;stroke-linecap:butt}
+.acFigure text{fill:var(--ink);font:12px Bold;stroke:none}
+.acChoices{grid-auto-columns:1fr;grid-auto-flow:column;margin:15px 0}
+.ac button,dialog:has(.ac) .actions button{padding:8px 6px;font-size:clamp(13px,2.7vw,16px);min-height:44px}
+.acChoices button{background:#ffd545}.acChoices button:has(+.primary){background:#8befcf}
+.acSource{font-size:14px;color:#334766;margin:6px auto}
+.acSource summary{cursor:pointer;padding:5px}.acSource a{text-decoration:underline}
+.acControl{display:grid;justify-items:center;margin-top:12px;gap:2px}
+.acControl input{width:min(390px,94%);height:30px;margin:0;cursor:pointer;accent-color:#056b60}
+.acNote{background:#dcf5e7;border-left:5px solid #087265;padding:10px;margin:12px auto;text-align:left;font-size:16px;line-height:1.35}
+.acNote strong{font-family:Heavy;color:#064e4c}
+.acRows{grid-template-columns:1fr 1fr}.acRows button,.acWeek button{justify-content:space-between;text-align:left;padding:6px 12px;font:16px Heavy;text-transform:none}
+.acRows b{color:#065c4d;white-space:nowrap}.acRows button:last-child{grid-column:1/-1}
+.acWeek button{justify-content:flex-start;gap:14px}.acWeek small{display:block;font:14px Bold}.acWeek .patch{width:55px}
+.acRows button:hover,.acWeek button:hover{background:#8befcf}
+.ac #pilot{display:grid;gap:6px;text-align:left;max-width:430px;margin:auto}
+#pilot label{display:flex;align-items:center;justify-content:space-between}#pilot input{width:88px;font:16px Bold;border:2px solid var(--ink);padding:6px}
+dialog:has(.ac) .actions{margin-top:14px}
+@media(max-width:645px){
+ dialog:has(.ac){padding:12px}.acBand{font-size:14px;padding-right:7px}.acBand small{font-size:11px}.acBand .patch{width:42px}
+ .acPair{grid-template-columns:1fr;max-width:370px;margin:auto;gap:6px}
+ .acFigure{font-size:13px}.acFigure div{padding:3px 6px}.acFigure svg{max-height:16dvh}
+ .acChoices,.acRows{gap:6px}.acChoices{margin:10px 0}.acRows button,.acWeek button{font-size:14px;padding:6px;gap:5px}.acWeek small{font-size:13px}
+ .ac h2,.acNote{margin:8px auto}.acNote,.acControl,.acSource{font-size:14px}
+ dialog:has(.ac) .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+ dialog:has(.ac) .actions button:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-height:510px) and (min-width:646px){
+ dialog:has(.ac){padding:7px 14px}dialog:has(.ac) h1{font-size:19px;margin:0}
+ .acBand{display:none}.ac h2,.acNote,.acChoices,.acControl,.acSource,dialog:has(.ac) .actions{margin:5px auto;font-size:14px}
+ .acNote{padding:5px}.acFigure svg{max-height:26dvh}.acFigure div{padding:1px 7px}
+ .ac button,dialog:has(.ac) .actions button{min-height:35px;padding:4px 6px;font-size:13px}
+ .acControl{display:flex;align-items:center;justify-content:center;gap:10px}.acControl input{width:30%}
+ .acWeek{grid-template-columns:1fr 1fr}.acWeek .patch{width:36px}.acWeek small{font-size:12px}
+}
+
+@media(max-width:645px) and (max-height:735px){
+ dialog:has(.ac){padding:8px 10px}dialog:has(.ac) h1{font-size:17px;margin:2px 0 6px}
+ .acBand{display:none}.acFigure svg{max-height:17dvh}.ac h2{font-size:15px;line-height:1.2;margin:5px auto}
+ .acChoices button{min-height:40px;padding:8px 2px}.acControl{margin-top:6px}.acControl input{height:25px}
+ .acNote{font-size:13px;padding:6px;margin:5px 0}.acWeek small{font-size:12px}.acWeek .patch{width:34px}
+}
+@media(max-height:510px) and (min-width:646px){
+ .acSource summary{padding:1px}.acRows button{padding:2px 8px}.acWeek button{min-height:36px}
+ .acWeek small{line-height:1.08}.acWeek{gap:7px}.ac p{margin:5px auto}.acSource{margin:4px auto}
+}
