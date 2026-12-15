@@ -1,5 +1,5 @@
 // Gecko Academy. Saved windows keep lesson links reproducible, including offline.
-const academySkills=['Highest point','Direction','Size of changes','Trading volume','Relative change','Graph scale','Price vs volume'];
+const academySkills=['Highest point','Direction','Size of changes','Dollars traded','Which grew more','Graph scale','Price vs volume'];
 const academyPrompts=[
  'Where would you put a flag on the tallest hill?',
  'Could a line dip in the middle and still finish higher?',
@@ -100,7 +100,7 @@ function acUSD(cents){return '$'+(cents/100).toFixed(2)}
 function acVolume(v){return '$'+(v/1e6).toFixed(2)+'M'}
 function acTime(row){return new Date(row[0]*1000).toUTCString().slice(5,22)+' UTC'}
 function acFigure(v,title,color,low,high,bars=false,markers=[],cursor=-1){
- const min=Math.min(...v),max=Math.max(...v),fmt=bars?acVolume:acUSD;
+ const min=Math.min(...v),max=Math.max(...v),fmt=bars?volumeText:acUSD;
  const x=i=>51+i*242/47,y=z=>95-82*(z-low)/(high-low||1);
  const pt=(i,z)=>x(i).toFixed(1)+','+y(z).toFixed(1);
  const line=v.map((z,i)=>pt(i,z)).join(' ');
@@ -124,7 +124,7 @@ function acPlots(q,scale,reveal,position){
  const lo=Math.min(...l,...r)-10,hi=Math.max(...l,...r)+10,pad=Math.round((hi-lo)*position/40);
  return acFigure(l,'A · SOL',A,lo,hi)+acFigure(r,'B · SOL',B,lo-pad,hi+pad)
 }
-function academyCase(j=5,n=0,pick=-1){
+function academyCase(j=5,n=0,pick=-1,guide=null){
  home();
  const q=academyPuzzle(j,n),scale=j===5,reveal=pick>=0,correct=pick===q.answer,first=reveal&&academyMark(j,n,correct);
  const title=scale?'Can you trust this graph?':'Data Detective';
@@ -140,13 +140,13 @@ function academyCase(j=5,n=0,pick=-1){
  const source='<details class="acSource"><summary>Saved data · CoinGecko API'+(scale?'':' + GeckoTerminal')+'</summary><p>'+(scale?'A · ':'')+span(q.a)+(scale?'<br>B · '+span(q.b):'')+'<br>Hourly SOL price in USD, rounded to cents.'+
  (scale?'':' Each bar counts the preceding hour of trades in the <a target="_blank" rel="noreferrer" href="https://www.geckoterminal.com/solana/pools/'+POOL+'">Orca SOL/USDC pool</a> on Solana. M means million.')+'</p>'+credit()+'</details>';
  const slider='<div class="acControl"><label for="acSlide" id="acRead"></label><input id="acSlide" type="range" min="0" max="'+(scale?100:47)+'" value="'+initial+'"></div>';
- const nav=[['Home',home],[scale?'Detective':'Graph scale',()=>academyCase(scale?6:5,academyNext(scale?6:5))],['Passport',academyPassport],['5-day plan',academyPlan]];
+ const nav=guide?[['Home',home]]:[['Home',home],[scale?'Detective':'Graph scale',()=>academyCase(scale?6:5,academyNext(scale?6:5))],['Passport',academyPassport],['5-day plan',academyPlan]];
  const result='<div class="acNote" role="status"><strong>'+(correct?'You got it!':'Answer · '+q.choices[q.answer])+'</strong> '+proof+(!first?' Practice only.':'')+'</div>';
  const windows=(n+1)+'/8';
- academyCard(title,'<div class="acBand">'+sticker(scale?4:0)+'<span>GECKO ACADEMY</span><small>PUZZLE '+windows+'</small></div>'+
+ academyCard(title,(guide?guideBand('4 / 4','FINAL CHECK',4):'<div class="acBand">'+sticker(scale?4:0)+'<span>GECKO ACADEMY</span><small>PUZZLE '+windows+'</small></div>')+
  (reveal?result:'<h2>'+challenge+'</h2>')+'<div class="acPair" id="acPlots">'+acPlots(q,scale,reveal,initial)+'</div>'+
  (reveal?slider+'<div class="acChoices"><button id="acNext">Next puzzle</button><button id="acDrive" class="primary">Race '+(scale?'graph A':'this graph')+'</button></div>':(scale?choices:slider+choices))+source,nav);
- if(!reveal){document.querySelectorAll('[data-pickcase]').forEach(el=>el.onclick=()=>academyCase(j,n,+el.dataset.pickcase));if(scale)return}
+ if(!reveal){document.querySelectorAll('[data-pickcase]').forEach(el=>el.onclick=()=>academyCase(j,n,+el.dataset.pickcase,guide));if(scale)return}
  if(reveal)tone(correct?825:290);if(correct)tone(1100,.18,.12);
  const read=()=>{
   const pos=+$('acSlide').value;
@@ -155,6 +155,7 @@ function academyCase(j=5,n=0,pick=-1){
  };
  read();$('acSlide').oninput=()=>{$('acPlots').innerHTML=acPlots(q,scale,reveal,+$('acSlide').value);read()};
  if(!reveal)return;
+ if(guide){guide.scale=correct;$('acNext').textContent='Match scales';$('acNext').onclick=()=>{$('acSlide').value=0;$('acSlide').oninput()};$('acDrive').textContent='My report';$('acDrive').onclick=()=>tourReport(guide);return}
  if(n===7){$('acNext').textContent='See passport';$('acNext').onclick=academyPassport}
  else $('acNext').onclick=()=>academyCase(j,n+1);
  $('acDrive').onclick=()=>academyRace(0,q.a);

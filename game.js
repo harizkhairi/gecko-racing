@@ -73,7 +73,7 @@ function start(){
   if(phase==='map')hideMap();
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
   acc=0;closeQuiz();course=currentCourse();if(dayRace)dayRace.started=true;
-  ghost=special?(special.rival||special.record||null):(!lab&&!match&&!school&&!dayRace)?readBest(course):null;
+  ghost=special?(special.rival||special.record||null):(!academyLap&&!lab&&!match&&!school&&!dayRace)?readBest(course):null;
   course.gem=course.start+170*(9+level*5);
   course.found=false;beat=-1;
   phase='race';run={...motorState(),time:-6.8};

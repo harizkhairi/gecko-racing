@@ -42,3 +42,19 @@ Draw a new line in the same way using **4 · 2 · 5 · 1 · 6 · 3**. Repeat the
 | Would you use this again? Why? | |
 
 Keep only group counts and anonymous teacher observations. Leave out names, faces, school names, codes and contact details. A short pilot can suggest improvements. It cannot establish a lasting learning benefit.
+
+## Short pilot record
+
+Invite a teacher to run a voluntary session under school rules. Offer the first lap without coaching. If a child asks for help, help them and count an assisted start. Count only participants who tried both graphs. Keep group totals only.
+
+| Observation | Count |
+|---|---|
+| Completed both graphs | |
+| Correct with a reason before | |
+| Correct with a reason after | |
+| Started unaided | |
+| Chose an extra lap | |
+| Offered another session on a later day | |
+| Of those, returned voluntarily | |
+
+Ask the teacher which prompt was confusing and whether they would use the lesson next week. Record the reason in anonymous terms. Leave unmeasured counts blank. Report sample size and elapsed days alongside results.

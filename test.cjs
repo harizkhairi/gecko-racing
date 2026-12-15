@@ -200,3 +200,21 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  assert.equal(mark(5,0,true),true);assert.equal(scores()[5].total,1);
  console.log('Passed 16 Academy cases, exact race windows, first replies, offline storage fallback and review selection.')
 }
+
+{
+ const vm=require('node:vm');
+ const {boostCourse,boostHours,tracePoint}=vm.runInNewContext(fs.readFileSync(__dirname+'/guide.js','utf8')+'\n;({boostCourse,boostHours,tracePoint})',{WEEK,BONK,makeCourse});
+ for(let o=0;o<=96;o++){
+  const a=boostCourse(0,o),b=boostCourse(1,o);
+  for(let i=0;i<48;i++){
+   assert.equal(a.data[i][0],BONK[o+i][0]);assert.equal(b.data[i][2],BONK[o+i][2]);
+   assert.equal(a.ground(460+170*i),b.ground(460+170*i));
+  }
+  assert.deepEqual([...boostHours(b)],[...boostHours(makeCourse(BONK,0,o))])
+ }
+ assert.deepEqual([...boostHours(boostCourse(0))],[10,19,25,46]);
+ assert.deepEqual([...boostHours(boostCourse(1))],[10,19,25,45]);
+ const trace=[[4,0],[9,2],[13,4]];
+ assert.equal(tracePoint(trace,0),0);assert.equal(tracePoint(trace,8),1);assert.equal(tracePoint(trace,40),2);
+ console.log('Passed 97 matched pool windows, fixed hills, swapped boost positions and replay seeking.')
+}

@@ -208,17 +208,28 @@ async function refreshPrix(){
 
 
 // Scrub the actual 30 Hz race trace against the underlying hourly observations.
-function replayLap(){
+function replayLap(guide=null){
+ if(guide!==academyLap?.guide)guide=null;
  const result=Array.from($('content').childNodes),title=dialog.dataset.view,oldScroll=dialog.scrollTop;
  const k=course,a=run,data=k.data;
- let elapsed=0,last=performance.now(),play=!reduced;
+ let elapsed=0,last=performance.now(),play=!guide&&!reduced;
  const maxVolume=Math.max(...data.map(r=>r[2]))||1;
  function back(){
   $('content').replaceChildren(...result);dialog.dataset.view=title;dialog.scrollTop=oldScroll
  }
- panel('Race replay','<p>'+sourceName()+' · '+stamp(data[0])+' – '+stamp(data[47])+' UTC</p><canvas id="film" width="352" height="147" aria-label="Recorded kart path, jumps and volume boosts"></canvas><input type="range" aria-label="Replay time" id="seek" value="0" min="0" max="1000"><div id="sample"></div><p class="details">Green hills follow price. Blue bars show Orca '+((lab?lab.asset===1:currency()==='BONK')?'BONK/SOL':'SOL/USDC')+' volume. Gold marks a boost. Pink marks a jump. Red marks a bump.</p>'+credit(),
- [['Back',back],[play?'Pause':'Play',()=>{if(elapsed>=a.time)elapsed=0;play=!play;redraw()},true]]);
- const film=$('film'),seek=$('seek'),label=document.querySelector('dialog .primary');
+ const pool=academyLap?.pool??((lab?lab.asset===1:currency()==='BONK')?1:0);
+ const hot=(k.rush-k.start)/170;
+ panel('Race replay','<canvas id="film" width="352" height="147" aria-label="Recorded kart path, jumps and volume boosts"></canvas><input type="range" aria-label="Replay time" id="seek" value="0" min="0" max="1000"><div id="sample"></div>'+replayControls(k)+
+ '<details class="acSource"><summary>How to read this lap · CoinGecko + Solana</summary><p>Tap any hill or bar to see that hour. The line follows '+sourceName()+' prices. Blue bars show dollars traded on <a target="_blank" rel="noreferrer" href="'+poolURL(pool)+'">Orca '+poolName(pool)+'</a> on Solana in the preceding hour. The tallest bar in each group of 12 is gold and places a boost. Pink marks a jump. Red marks a bump.</p><p>'+acTime(data[0])+' – '+acTime(data[47])+' · GeckoTerminal</p>'+credit()+'</details>',
+ [['Back',back],[play?'Pause':'Play',()=>{if(elapsed>=a.time)elapsed=0;play=!play;redraw()},!guide],...(guide?[['Compare pools',()=>poolLab(guide),true]]:[])]);
+ const film=$('film'),seek=$('seek'),label=document.querySelectorAll('dialog .actions button')[1];
+ function inspect(i){
+  play=false;elapsed=(tracePoint(a.trace,k.start+i*170)+.0001)/30;redraw()
+ }
+ $('peakJump').onclick=()=>inspect(k.peak);
+ $('hotJump').onclick=()=>inspect(hot);
+ document.querySelectorAll('[data-pad]').forEach(el=>el.onclick=()=>inspect(boostHours(k)[+el.dataset.pad]-1));
+ film.onclick=e=>{const b=film.getBoundingClientRect();inspect(cap(R(((e.clientX-b.left)/b.width*352-30)*47/292),0,47))};
  seek.oninput=()=>{play=false;elapsed=a.time*seek.value/1000;redraw()};
  const X=x=>R(30+(x-k.start)*292/(k.end-k.start)),Y=x=>R(91-(465-k.ground(x))*46/k.rise);
  function redraw(){
@@ -236,7 +247,10 @@ function replayLap(){
   box(X(x),Y(x),1,142-Y(x),0);box(X(x),98,1,44,55);
   c.save();c.translate(X(x),Y(x)-z*.105);c.scale(.5,.5);gecko(0,0,elapsed,1,0,false,0,false,false,false,save.skin,save.kit,save.hat,x/40);c.restore();
   text('HOUR '+(idx+1),8,6,0,1,'left');text(elapsed.toFixed(1)+' S',344,6,0,1,'right');c=old;
-  $('sample').textContent='Hour '+(idx+1)+' · '+usd(p)+' · '+usd(Math.round(v))+' traded'+(k.pads.includes(k.start+idx*170)?' · Boost!':'');
+  const pad=k.pads.includes(k.start+idx*170);
+  const note=idx===hot?'Boost · busiest of all 48 hours':pad?'Boost · busiest in hours '+(12*F(idx/12)+1)+'–'+(12*F(idx/12)+12):'No boost here';
+  $('sample').innerHTML='Hour '+(idx+1)+' · '+sourceName()+' '+usd(p)+' · '+usd(Math.round(v))+' traded<small>'+(idx===k.peak?'Highest hill · ':'')+note+' · '+poolName(pool)+'</small>';
+  document.querySelectorAll('[data-pad]').forEach(el=>el.setAttribute('aria-pressed',boostHours(k)[+el.dataset.pad]===idx+1));
   label.textContent=play?'Pause':elapsed>=a.time?'Again':'Play';
   seek.value=R(1000*elapsed/a.time)
  }
@@ -245,7 +259,7 @@ function replayLap(){
   if(play){elapsed=Math.min(a.time,elapsed+Math.min(.1,(now-last)/1000)*2);if(elapsed>=a.time)play=false;redraw()}
   last=now;requestAnimationFrame(animate)
  }
- redraw();requestAnimationFrame(animate)
+ if(guide)inspect(k.peak);else redraw();requestAnimationFrame(animate)
 }
 
 // Solo runs follow the classroom scoring rules. Only this tab holds the checks.

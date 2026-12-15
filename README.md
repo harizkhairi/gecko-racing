@@ -1,8 +1,19 @@
 # Gecko Racing · World Tour
 
-**Can you read a graph by racing on it?** Pick the higher of two dots for a turbo start. Watch that same chart stretch out into a road. When you cross the finish line, the hills flatten onto a grid. Spot the highest point and win your first sticker.
+**Can two graphs show identical prices and still look completely different?** Children race a real price line, then use the evidence from their lap to answer a graph question. Teachers get short lessons they can run on shared devices without a wallet or student accounts.
 
-[Gecko Academy](https://gecko-racing.victoriousrose7.chatgpt.site/#academy) · [Race Hub](https://gecko-racing.victoriousrose7.chatgpt.site/#hub) · [Try Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) · [Play World Tour](https://gecko-racing.victoriousrose7.chatgpt.site/) · [92-second product presentation](https://youtu.be/wZ0lQdaRdbw) · [English captions](demo.srt) · [Competition page](https://gecko-racing.victoriousrose7.chatgpt.site/entry)
+**[Start the 90-second tour](https://gecko-racing.victoriousrose7.chatgpt.site/#tour)** · [Watch the 2:20 film](https://youtu.be/eiFmfWVd9sw) · [English captions](demo.srt) · [Play freely](https://gecko-racing.victoriousrose7.chatgpt.site/) · [Run locally](#run-it-yourself)
+
+## Try it on one screen
+
+1. Choose **Start tour**. Pick the higher dot for a boost, then tap or press Space to jump. Watch for the tallest hill.
+2. Answer the finish question. In **Explore replay**, compare **Highest hill** with **Busiest hour**. Tap any hill or bar to see the underlying price and pool activity.
+3. Choose **Compare pools**. Switch between SOL/USDC and BONK/SOL. The final boost moves from hour 46 to 45. Pick the larger dollar total.
+4. Answer the scale puzzle. Drag the slider left to match the scales. **My report** shows your first answers on this lap. Choose **Solo lesson** for a longer before-and-after exercise.
+
+No key or installation needed. Open `index.html` in a modern browser and choose **Race hub → Quick tour** to run the same tour offline. For a full local classroom server, see [setup](#run-it-yourself).
+
+[Pool race](https://gecko-racing.victoriousrose7.chatgpt.site/#pools) lets you drive either setup. [Five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) includes printable checks. [Play Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) to compare results on unfamiliar charts.
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
@@ -51,7 +62,6 @@ Sharing is available on the bundled World Tour courses, mystery races, Hourly Ra
 | Ocean Rush | BONK/SOL | Which third contains the busiest hour by pool volume? |
 | Cosmic Circuit | SOL and BONK | Which line finished higher after both started at 0%? |
 
-![Choose a world on the illustrated island map](select.png)
 
 Find gems in three different worlds to open **Starfall Sprint** in Garage → Stickers. Race your best run, unlock helmets and vehicles, or try Race hub → Daily cup. The cup keeps a local daily streak. Choose **Save card** for a PNG with the graph, date, score and time. Nothing is posted. **2 players** passes one device between friends. Player two sees a replay of player one's actual run.
 
@@ -101,6 +111,8 @@ Teachers can also choose [Bitcoin](https://api.coingecko.com/api/v3/coins/bitcoi
 
 ## How Solana is used
 
+The pool race holds all 48 CoinGecko SOL prices fixed. In `guide.js`, `boostCourse` checks timestamps and substitutes the chosen pool’s hourly dollars before building the road. Boost positions feed the same kart physics as World Tour. Total dollars are comparable across pools. Each bar chart uses its own vertical range, so compare the printed amounts. The default tour uses a dated snapshot for repeatability.
+
 GeckoTerminal supplies hourly USD volume from two **Solana** Orca pools, [SOL/USDC](https://www.geckoterminal.com/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE) and [BONK/SOL](https://www.geckoterminal.com/solana/pools/5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9).
 
 - `courses.js` pairs each price timestamp with the preceding completed trading hour. The saved file `week.js` has 144 consecutive, aligned readings per asset. The last reading is 14 December 2026 at 05:00 UTC.
@@ -132,7 +144,7 @@ node preview.mjs
 
 Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql` before serving the Worker. The demo and source links point to the public repository.
 
-Tests cover 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
+Tests cover all 97 paired pool windows, replay seeking, 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 
 
 Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.

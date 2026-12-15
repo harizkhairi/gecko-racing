@@ -1,109 +1,159 @@
 1
-00:00:00,440 --> 00:00:02,516
-Where's the highest
-point on this graph?
+00:00:00,360 --> 00:00:03,353
+Which of these two rides
+has the bigger price swing?
 
 2
-00:00:03,020 --> 00:00:05,203
-Now, imagine driving over it.
+00:00:04,150 --> 00:00:05,858
+Slide the scales together.
 
 3
-00:00:05,800 --> 00:00:07,385
-This is Gecko Racing.
+00:00:06,370 --> 00:00:10,281
+They're identical. The same
+48 prices, drawn two ways.
 
 4
-00:00:07,550 --> 00:00:11,034
+00:00:11,130 --> 00:00:13,270
+How would you teach a
+child to spot that?
+
+5
+00:00:14,300 --> 00:00:15,885
+This is Gecko Racing.
+
+6
+00:00:16,050 --> 00:00:19,534
 A five-minute graph lesson,
 disguised as a kart race.
 
-5
-00:00:11,640 --> 00:00:16,532
+7
+00:00:20,140 --> 00:00:25,032
 On Coconut Coast, 48 hourly prices
 from CoinGecko shape the road.
 
-6
-00:00:16,960 --> 00:00:19,697
+8
+00:00:25,460 --> 00:00:28,197
 Pick the higher dot,
 and you get a turbo start.
 
-7
-00:00:20,800 --> 00:00:24,540
+9
+00:00:29,300 --> 00:00:33,040
 Tap to jump. Grab the stars.
 And keep an eye on that hill.
 
-8
-00:00:26,370 --> 00:00:29,939
+10
+00:00:34,870 --> 00:00:38,439
 Cross the finish line, and the
 road turns back into the graph.
 
-9
-00:00:30,440 --> 00:00:31,666
+11
+00:00:38,940 --> 00:00:40,149
 Did you spot it?
 
-10
-00:00:32,270 --> 00:00:34,730
+12
+00:00:40,770 --> 00:00:43,230
 Right in the middle. Hour 27.
 
-11
-00:00:36,020 --> 00:00:38,255
+13
+00:00:44,520 --> 00:00:46,755
 But what put those blue
 boosts on the road?
 
-12
-00:00:38,600 --> 00:00:42,852
+14
+00:00:47,100 --> 00:00:51,373
 They come from trading activity on
 Solana, measured by GeckoTerminal.
 
-13
-00:00:42,980 --> 00:00:46,528
+15
+00:00:51,480 --> 00:00:55,007
 In each 12-hour stretch,
 the busiest hour gets a boost.
 
-14
-00:00:46,880 --> 00:00:51,751
+16
+00:00:55,380 --> 00:01:00,251
 In the replay, you can see exactly where
 you jumped, and which bars gave you speed.
 
-15
-00:00:52,060 --> 00:00:55,949
+17
+00:01:00,800 --> 00:01:04,732
+Tap the highest hill. That's
+the price peak, at hour 27.
+
+18
+00:01:05,250 --> 00:01:08,969
+Now tap the busiest hour.
+It comes nineteen hours later.
+
+19
+00:01:09,550 --> 00:01:12,586
+That's when the most money changed
+hands in this trading pool.
+
+20
+00:01:14,750 --> 00:01:18,746
+Switch to a second pool on Solana.
+Watch the last boost move.
+
+21
+00:01:20,450 --> 00:01:23,678
+The prices stay the same.
+You can race both versions.
+
+22
+00:01:26,060 --> 00:01:29,907
 Here's the real test. Can you read
 a graph you've never raced on?
 
-16
-00:00:56,530 --> 00:00:59,502
+23
+00:01:30,530 --> 00:01:33,502
 In Class Grand Prix, the
 teacher chooses a chart.
 
-17
-00:01:00,270 --> 00:01:04,415
+24
+00:01:34,270 --> 00:01:38,415
 Up to forty players can scan in.
 No names or wallets needed.
 
-18
-00:01:04,880 --> 00:01:08,407
+25
+00:01:38,880 --> 00:01:42,407
 Three warm-up questions. Then
 the teacher starts the race.
 
-19
-00:01:09,010 --> 00:01:14,115
+26
+00:01:43,010 --> 00:01:48,115
 Everyone races the same hills. Each correct
 finish-line answer earns six points.
 
-20
-00:01:14,530 --> 00:01:17,950
+27
+00:01:48,530 --> 00:01:51,950
 After three races, fresh
 graphs test the same skills.
 
-21
-00:01:18,380 --> 00:01:22,589
+28
+00:01:52,380 --> 00:01:56,589
 The teacher sees how the class did on
 both sets, and what to practice next.
 
-22
-00:01:23,010 --> 00:01:25,769
-So, one more time.
-Where's the highest point?
+29
+00:01:57,050 --> 00:02:00,982
+On Tuesday, follow the slope.
+By Friday, compare two lines.
 
-23
-00:01:27,720 --> 00:01:29,903
+30
+00:02:01,420 --> 00:02:05,651
+Teachers get a week of short lessons
+and a printable check for each group.
+
+31
+00:02:06,230 --> 00:02:09,863
+Your skill passport remembers
+first answers on this device.
+
+32
+00:02:10,740 --> 00:02:13,947
+Tomorrow, try another puzzle
+or race a friend's ghost.
+
+33
+00:02:15,670 --> 00:02:17,853
 Gecko Racing. Give it a lap.
