@@ -66,7 +66,7 @@ function raceHub(){
  modeButton('hourRace',hourLevel(utcHour()),'Hourly race','One course for the hour')+
  modeButton('dayPuzzle',4,'Daily mystery','Read the hills. Reveal the source.')+
  modeButton('oldCup',1,'Daily cup','Collect stars and save your card')+
- '</div>',[['Home',home],['Pool race',()=>poolLab()],['Quick tour',tourIntro,true]]);
+ '</div>',[['Home',home],['Market battle',()=>battleLobby(),true],['Pool race',()=>poolLab()],['Quick tour',tourIntro,true]]);
  $('hourRace').onclick=()=>hourLobby();
  $('dayPuzzle').onclick=mysteryLobby;
  $('stormRace').onclick=()=>ghostLobby();
@@ -335,6 +335,7 @@ function eventHash(){
  else if(f==='#mystery')mysteryLobby();
  else if(f==='#ghost')ghostLobby();
  else if(f==='#hub')raceHub()
+ else if(f==='#battle')battleLobby()
  else if(f==='#tour')tourIntro()
  else if(f==='#pools')poolLab()
  else if(f==='#academy')academyCase()

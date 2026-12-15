@@ -4,6 +4,18 @@
 
 **[Start the 90-second tour](https://gecko-racing.victoriousrose7.chatgpt.site/#tour)** · [Watch the 2:20 film](https://youtu.be/eiFmfWVd9sw) · [English captions](demo.srt) · [Play freely](https://gecko-racing.victoriousrose7.chatgpt.site/) · [Run locally](#run-it-yourself)
 
+## [Battle of the Markets](https://gecko-racing.victoriousrose7.chatgpt.site/#battle)
+
+Predict a result, then drive the top kart. The computer drives the bottom kart using the same fixed-step physics. Jump with a tap or Space. Whoever crosses first wins the race. Check your prediction separately by sliding through both price histories on the finish screen.
+
+- **BTC / SOL** asks which price swung further. **PAXG / BTC** asks which moved in a narrower range. PAXG is a gold-backed token.
+- **BONK / SOL** counts changes from rising to falling or falling to rising, skipping flat steps.
+- **SOL × 2 days** compares two adjacent 24-point windows ending at the selected hour, most recent on top. Other matchups use 48 aligned hourly prices.
+- Both lines start at zero percent. Each point is 100 × (price − first price) ÷ first price. Both roads share a vertical scale. Swing is the high minus the low on that scale, rounded to two decimal places for the comparison. This describes past movement only.
+- Choose an Orca pool. The hour with the most USD volume in each block of 12 places a speed pad in both lanes. For the day comparison, both use the newer window’s pads to keep gameplay fair. Open **Solana boosts** at the finish to inspect the exact UTC times, totals and pool link.
+
+The guided tour freezes the published film example. A **Market battle** button on the first and last tour screens opens the latest available comparison. Both views label saved observations. No accounts, keys or wallet needed.
+
 ## Try it on one screen
 
 1. Choose **Start tour**. Pick the higher dot for a boost, then tap or press Space to jump. Watch for the tallest hill.
@@ -121,7 +133,7 @@ The public [commit history](https://github.com/harizkhairi/gecko-racing/commits/
 
 ## Verify the first lap
 
-The film shows the bundled example. Online results change as observations arrive. The offline tour uses the last 48 saved hours in [week.js](week.js). Each row holds a UTC timestamp in seconds, a USD price and the preceding hour’s pool volume in USD. You can reproduce the answer offline with Node.js from the repository root. This check reads the observations directly, independently of the race code.
+The film and #tour use the same dated example, so judges can reproduce the answers below. Free play and #battle follow incoming readings. The guided tour uses the last 48 saved hours in [week.js](week.js). Each row holds a UTC timestamp in seconds, a USD price and the preceding hour’s pool volume in USD. You can reproduce the answer offline with Node.js from the repository root. This check reads the observations directly, independently of the race code.
 
 ```sh
 node -e "const {WEEK,BONK}=require('./week.js'); const hours=WEEK.slice(-48); const peak=hours.reduce((a,b)=>b[1]>a[1]?b:a); console.log('SOL high',hours.indexOf(peak)+1,peak[1].toFixed(2)); for(const rows of [WEEK,BONK]) console.log('Boosts',[0,12,24,36].map(i=>{const v=rows.slice(-48).slice(i,i+12).map(r=>r[2]);return i+1+v.indexOf(Math.max(...v))}))"
@@ -147,7 +159,7 @@ Teachers can also choose [Bitcoin](https://api.coingecko.com/api/v3/coins/bitcoi
 
 ## How Solana is used
 
-The pool race holds all 48 CoinGecko SOL prices fixed. In `guide.js`, `boostCourse` checks timestamps and substitutes the chosen pool’s hourly dollars before building the road. Boost positions feed the same kart physics as World Tour. Total dollars are comparable across pools. Each bar chart uses its own vertical range, so compare the printed amounts. The offline tour uses a dated snapshot for repeatability.
+The pool race holds all 48 CoinGecko SOL prices fixed. In `guide.js`, `boostCourse` checks timestamps and substitutes the chosen pool’s hourly dollars before building the road. Boost positions feed the same kart physics as World Tour. Total dollars are comparable across pools. Each bar chart uses its own vertical range, so compare the printed amounts. The guided tour uses a dated snapshot for repeatability.
 
 GeckoTerminal supplies hourly USD volume from two **Solana** Orca pools, [SOL/USDC](https://www.geckoterminal.com/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE) and [BONK/SOL](https://www.geckoterminal.com/solana/pools/5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9).
 

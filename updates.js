@@ -83,10 +83,12 @@ function syncMarket(k,force=false){
    rolling=data;
    const view=dialog.open?dialog.dataset.view:'';
    if((phase==='home'||phase==='map')&&!school&&!match&&!board&&!lab&&!special&&!academyLap&&!dayRace){
-    if(!view||['Inside the hills','Market data','Race a real graph','Classroom','Settings','Race hub','Solo Grand Prix','Join a class','Class pilot'].includes(view)){
+    if(!view||['Inside the hills','Market data','Classroom','Settings','Race hub','Solo Grand Prix','Join a class','Class pilot'].includes(view)){
      installReadings(data);
      if(view==='Inside the hills')about();
-     if(view==='Race a real graph')tourIntro()
+
+    }else if($('battleCard')&&phase==='home'){
+     const m=$('battleCard').dataset;installReadings(data);battleLobby(+m.mode,+m.poolid,true)
     }else if($('poolArt')&&!$('poolAsk').querySelector('[role=status]')&&!document.querySelector('[data-guess]:focus')&&dialog.querySelector('.acBand')?.textContent.includes('48')){
      const id=+(document.querySelector('[data-pool][aria-pressed=true]')?.dataset.pool||0);
      installReadings(data);poolLab(null,id)

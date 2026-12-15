@@ -528,3 +528,47 @@ html:not(:lang(en)) .right button,html:not(:lang(en)) .jukebox button{font-famil
 html:not(:lang(en)) #launch button{padding-inline:2px!important;font-size:clamp(11px,min(3.25vw,2.4vh),22px)!important;white-space:nowrap}
 
 @media(max-height:735px){.tall #duel,.tall #daily,.tall #home:not([hidden])~.right{top:1.65%}.tall #home #pulse{top:9.1%;padding:2px 6px!important}}
+
+
+#courseFilm,#duelArt{position:static;inset:auto;display:block;width:100%;height:auto;image-rendering:pixelated;border:2px solid var(--ink);margin:10px auto}
+#courseFilm{max-height:26dvh;object-fit:contain;background:var(--ink)}
+dialog:has(.battleCard){width:min(94vw,560px);padding:clamp(10px,2vh,20px)}
+dialog:has(.battleCard) h1{font-size:clamp(17px,min(4vw,4vh),30px);margin:0 auto 11px}
+.battleTabs,.betRow,.poolSwitch,.bLegend{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;direction:ltr}
+.battleCard button,dialog:has(.battleCard) .actions button{padding:8px 7px;font-size:clamp(12px,2vw,16px);min-height:40px}
+.battleCard .battleTabs button,.battleCard .poolSwitch button{font:clamp(12px,2vw,14px) Heavy;flex:auto;border-width:2px;box-shadow:0 2px var(--ink);min-height:34px;padding:5px}
+.battleTabs button[aria-pressed=true],.poolSwitch button[aria-pressed=true]{background:var(--ink);color:#96ffdc}
+#duelArt{margin:14px 0 8px}
+.battleCard h2{font:clamp(16px,3vw,21px)/1.22 Heavy;margin:10px 0 5px}
+.bTip,.battleDate,.bProof,#quoteAt,.bAnswer{font:clamp(13px,2vw,15px)/1.35 Bold}
+.bTip{margin:6px auto 10px;text-wrap:balance}
+.battleDate{color:#425471;margin-top:12px}
+.battleCard .betRow button{flex:1;font-size:clamp(15px,2.6vw,22px);background:#ffda55;min-height:46px}
+.battleCard .betRow button+button{background:#86efd2}
+.betRow{margin:10px 0 13px}
+.poolSwitch span{font:14px Heavy}
+.bLegend,.finishTimes,#quoteAt{background:var(--ink);color:var(--cream);padding:6px;font:16px Heavy}
+.bLegend{justify-content:space-evenly;color:#ffda55}.bLegend b+b{color:#71eedd}
+.bPlot{display:block;background:var(--ink);width:100%;height:auto;stroke:none}
+#scrubRace{width:97%;accent-color:#065b53;margin:5px 0;min-height:24px}
+#quoteAt{font:14px Bold}
+.bAnswer{background:#c7f8e9;padding:7px;margin:9px 0}.bProof summary{cursor:pointer;color:#055c58;text-decoration:underline}
+#battleDoor{background:#8cecca}.battling #jump{bottom:2%;width:max(86px,13%);height:7%;min-height:34px;font-size:clamp(14px,2vw,24px)}
+.battling main>.foot{bottom:1%}
+@media(max-width:500px){.battleTabs button{width:44%}.battleCard .betRow button{padding:5px}.battleCard .poolSwitch span{width:100%}.bLegend{font-size:14px}}
+@media(max-height:480px) and (orientation:landscape){
+ dialog:has(.battleCard){width:min(94vw,800px);padding:9px}
+ #duelArt{display:none}.battleCard .bTip,.battleCard h2,.battleDate,.battleCard .betRow,.battleCard .dataCredit,dialog:has(.battleCard) .actions{margin:5px auto}
+ .battleCard .betRow button,dialog:has(.battleCard) .actions button{min-height:31px;padding:4px}
+ .battleCard .bPlot{height:19vh}.battling #jump{min-height:28px}
+ dialog:has(#courseFilm) .ac{display:grid;grid-template-columns:46% 1fr;gap:2px 12px;align-items:center}
+ #courseFilm{grid-column:1;grid-row:1/4}.ac:has(#courseFilm) .dataCredit{grid-column:1;grid-row:4}.ac:has(#courseFilm)>:is(p,h2,.guideHint){grid-column:2}
+}
+
+#padList{padding:5px;margin:6px 0 0}
+#padList button{padding:4px 0;font-size:clamp(11px,1.7vw,14px);min-height:32px;background:var(--ink);color:#9dfadd;box-shadow:none;border:1px solid #45617e}
+#padList button.moved{color:#ffda54}#padList button[aria-pressed=true]{background:#ffda54;color:#10192f}
+#padProof{padding:5px;background:#daf5ec;font:14px Heavy}#padProof small{display:block;font:12px Bold}
+#padProof a{color:#075951}
+@media(max-height:480px) and (orientation:landscape){#padProof{grid-column:2;font-size:12px}#padList button{min-height:27px}.battling #jump{min-height:32px}}
+

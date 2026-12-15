@@ -276,3 +276,28 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  assert.equal(tracePoint(trace,0),0);assert.equal(tracePoint(trace,8),1);assert.equal(tracePoint(trace,40),2);
  console.log('Passed 97 matched pool windows, fixed hills, swapped boost positions and replay seeking.')
 }
+
+{
+ const {battlePair,battleAnswer}=require('./battle.js'),check=require('node:assert/strict');
+ const {WEEK,BONK}=require('./week.js');
+ for(let i=0;i<=96;i++){
+  const a=WEEK.slice(i,i+48),b=BONK.slice(i,i+48);
+  const pair=battlePair(a,b,a),other=battlePair(a,b,b);
+  check.deepEqual(pair.curves.map(s=>s.heights),other.curves.map(s=>s.heights));
+  for(const s of pair.curves){
+   check.equal(s.values[0],0);
+   check.equal(s.heights[0],pair.curves[0].heights[0]);
+   s.heights.forEach((h,j)=>check.ok(Math.abs(s.height(j)-h)<1e-8));
+  }
+  pair.pads.forEach((j,t)=>check.equal(a[j][2],Math.max(...a.slice(t*12,t*12+12).map(r=>r[2]))));
+  check.equal(battlePair(a.slice(24),a.slice(0,24),a.slice(24)).pads.length,2);
+  check.throws(()=>battlePair(b.slice(0,24),a.slice(24),a.slice(0,24)))
+ }
+ const testRows=v=>Array.from({length:48},(_,i)=>[3600*i,v[i%v.length],1]);
+ const x=testRows([10,11,11,10]),y=testRows([100,101]);
+ check.deepEqual([0,1,2].map(i=>battleAnswer(battlePair(x,y,x),i)),[0,1,1]);
+ check.equal(battlePair(x,y,x).curves[0].turns,23);
+ check.equal(battleAnswer(battlePair(x,x,y),0),2);
+ check.throws(()=>battlePair(x,y.slice(1),x));
+ console.log('Passed battle checks for 97 paired windows, equal scale, turns, ties, pads and missing data.')
+}

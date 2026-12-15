@@ -51,6 +51,7 @@ function resetCup(){
  match=null;
 }
 function home(keepCourse=false){
+ leaveBattle();
  if(academyLap){level=academyLap.old;academyLap=null}
  leaveHub();
   logoStart=clock;
@@ -88,7 +89,7 @@ function launchStep(a,dt){
  if(a.time>=0){a.boost=a.rocket?.7:0;tone(880,.25);$('announce').textContent='Go! Tap to jump.'}
 }
 function pause(){
-  if(phase!=='race')return;phase='paused';
+  if(phase!=='race')return;if(battle)return battlePause();phase='paused';
   panel('Pit stop','<p>'+names[level]+' · '+run.score+' stars</p>',[['Home',home],['Settings',settings],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
 }
 function resume(){closePanel();phase='race'}
@@ -100,7 +101,7 @@ function burst(x,y,color){
   for(let i=0;i<9;i++)run.bits.push({x,y,vx:Math.cos(i*2.4)*120,vy:Math.sin(i*2.4)*140-65,life:.4,color})
 }
 function tick(dt){
-  clock+=dt;if(phase!=='race')return;
+  clock+=dt;if(phase!=='race')return;if(battle)return battleTick(dt);
   const a=run,k=course;
   if(a.time<0){a.time+=dt;launchStep(a,dt);if(a.time<0)return}else a.time+=dt;
   moveKart(a,k,level,dt,true);
@@ -133,7 +134,7 @@ function frame(now){
   else if(phase==='race'){
     acc+=dt;while(acc>=1/120&&phase==='race'){tick(1/120);acc-=1/120}
   }
-  if(phase==='home')title();else if(phase==='reveal'||phase==='quiz')revealFrame(now);else if(phase==='map')drawMap();else if(run)race();else title();
+  if(battle)paintBattle();else if(phase==='home')title();else if(phase==='reveal'||phase==='quiz')revealFrame(now);else if(phase==='map')drawMap();else if(run)race();else title();
   if(dialog.open&&paintBanner)paintBanner(now);
   requestAnimationFrame(frame)
 }
