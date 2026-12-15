@@ -14,7 +14,7 @@ function moveKart(a,k,n,dt,play){
  a.vy-=1600*dt;a.z=Math.max(0,a.z+a.vy*dt);if(a.z===0)a.vy=0;
  const speed=(a.slow?162:a.boost?440:300)+n*10+(n===2?24*Math.sin(a.x/360):n===3?16*Math.sin(a.x/150):0);
  if(play&&!k.found&&Math.abs(a.x-k.gem)<56&&a.z>53){k.found=true;a.lick=clock+.35;tone(997);tone(1490,.3,.08);burst(k.gem,k.ground(k.gem)-180,'#ff64d1')}
- if(play)melody(a.time);
+ 
  a.x+=dt*speed*1.32;
  for(const p of k.pads)if(a.x>=p&&!a.used.has(p)){
   a.used.add(p);const hot=n===3&&p===k.rush;
@@ -89,7 +89,7 @@ function mysteryLobby(){
  const previous=save.mystery?.day===day?save.mystery:null;
  panel('Daily mystery','<div class="sealed"><b>?</b><strong>'+new Date(day*86400000).toISOString().slice(0,10)+' UTC</strong></div>'+
  '<h2>Which line are you racing?</h2><p>Find the tallest hill and compare the start with the finish. Solve both clues to uncover one of five price charts.</p>'+
- '<p class="details">New puzzle at midnight UTC · Saved week</p>'+
+ '<p class="details">'+(installed?utcLabel(WEEK.at(-1)[0]):'New puzzle at midnight UTC · Saved week')+'</p>'+
  (previous?'<p><b>Best today · '+previous.points+' / 30</b></p>':'')+credit(),
  [['Back',raceHub],['Race the mystery',()=>{const fresh=Math.floor(Date.now()/86400000);if(fresh!==day)return mysteryLobby();beginSpecial('mystery',m.asset,m.offset,m.n,null,{day})},true]])
 }
@@ -239,7 +239,7 @@ function lapChallenge(){
  if(!hour&&(off<0||off>96||key!==lapId(rows.slice(off,off+48),level)))return '';
  if(level===4&&dayRace&&lapId(dayRace.compare,4)!==lapId(BONK.slice(off,off+48),4))return '';
  const payload=[level,asset,hour?0:off,hour,+!!run.rocket,...run.inputs].map(x=>x.toString(36)).join('.');
- return roomURL+'#ghost=1.'+key+'.'+payload
+ return roomURL+(installed&&!hour?'?track='+marketEnd(installed):'')+'#ghost=1.'+key+'.'+payload
 }
 function shareLap(url){
  const result=Array.from($('content').childNodes),title=dialog.dataset.view,oldScroll=dialog.scrollTop;
@@ -275,6 +275,16 @@ async function openLap(code){
  const el=$('loadLap'),active=()=>dialog.open&&el===$('loadLap');
  try{
   const {key,n,asset,offset,h,boost,inputs}=decodeLap(code);
+  if(!h){
+   const stamp=new URLSearchParams(location.search).get('track');
+   let rows=null;
+   if(stamp&&/^\d{10}$/.test(stamp)){
+    rows=await syncMarket('week');
+    if(String(marketEnd(rows))!==stamp)rows=verifyMarkets(await (await fetch('/market?kind=utc-'+stamp)).json())
+   }
+   if(!active())return;
+   installReadings(rows)
+  }
   const rows=h?(await getHour(h)).rows:labRows(asset).slice(offset,offset+48);
   if(!active())return;
   if(lapId(rows,n)!==key)throw Error('Changed course');
@@ -333,6 +343,7 @@ function eventHash(){
  else if(f==='#passport')academyPassport()
  else if(f==='#teacher')academyKit()
  else if(f==='#pilot')pilotHome()
+ else if(f==='#solo')soloGrid()
  else if(/^#join=[A-Z2-9]{8}$/.test(f))pilotJoin(f.slice(6))
 }
 

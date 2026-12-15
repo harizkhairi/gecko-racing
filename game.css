@@ -450,3 +450,81 @@ dialog:has(.pilotCard) .actions button{min-height:42px;font:15px Heavy}
  .pilotCard:has(.pilotSteps)>img{display:none}.pilotCard .details{margin:4px 0}
  dialog:has(.pilotCard) .actions{margin:6px auto}
 }
+
+/* Quick access to settings, without covering any race controls. */
+#home[hidden]~.right #settings{display:none}
+#settings svg{height:69%;width:69%;stroke-width:2}
+.tall #home:not([hidden])~.right{gap:1.6vw}
+.tall #home:not([hidden])~.right button{width:clamp(32px,5.25vh,10.2vw);height:clamp(34px,5.25vh,11vw)}
+dialog:has(.mix){width:min(490px,95vw)}
+.mix fieldset{border:0;margin:0;padding:0;min-width:0}
+.mix legend{font:16px Heavy;margin:0 auto 8px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.langs button,.mixRow,.mix button,dialog:has(.mix) .actions button{font:16px Heavy;letter-spacing:0;text-transform:none}
+.langs button{padding:9px 4px}
+.langs [aria-pressed=true]{background:#8befcf}
+.langs [aria-pressed=true]::before{content:"✓ ";color:#08574c}
+.jukebox{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:14px 10px;margin:20px 0 14px;background:#142341;color:#fff9de;border-block:4px solid #0c1629;gap:6px}
+.jukebox>button{padding:8px 2px;color:var(--ink);background:#fff9de;box-shadow:0 3px #7888a6}
+.jukebox strong{display:block;font:22px/1.25 Heavy;margin:4px auto 10px;color:#ffde58}
+.jukebox small{font:14px Bold;color:#9af4dd}
+#listen{background:#8befcf;color:#10213a;padding:5px 18px;min-width:98px;box-shadow:0 3px #469d9b}
+#listen[aria-pressed=true]{background:#ffdb64;box-shadow:0 3px #dd933c}
+.mixRow{display:grid;grid-template-columns:30% 1fr 49px;gap:8px;align-items:center;text-align:left;min-height:40px}
+.mixRow input{width:100%;accent-color:#087265;min-width:0;height:30px;cursor:pointer}
+.mixRow output{text-align:right;font-variant-numeric:tabular-nums}
+dialog .languageQuick{background:transparent;font:14px Bold;color:#0d5d62;text-transform:none;letter-spacing:0;border:0;box-shadow:none;text-decoration:underline;padding:3px 10px;margin:0 auto 7px}
+dialog:has(.languageQuick) h1{margin-bottom:2px}
+html[lang=ms] #answerRow button{width:96%;font-size:clamp(11px,1.55vw,25px);padding-inline:2px}
+html[lang=ms] .tall #answerRow button{font-size:clamp(10px,2.8vw,19px)}
+html[lang=ms] .tall #home button.mini{font-size:clamp(10px,2.65vw,18px)}
+html[lang=ms] dialog:not(:has(.mix)) .actions button{font-size:clamp(12px,1.6vw,16px);padding-inline:8px}
+html[lang=ms] .rpTools button,html[lang=ms] .rpPads button{padding-inline:3px}
+@media(max-width:375px){
+ .mixRow,.mix button{font-size:14px}.mixRow{grid-template-columns:32% 1fr 40px;gap:4px}
+ .jukebox{grid-template-columns:36px 1fr 36px;padding-inline:4px}.jukebox strong{font-size:18px}
+}
+@media(max-height:480px) and (min-width:620px){
+ dialog:has(.mix){width:min(740px,96vw);padding:10px 15px}
+ .mix{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:center}
+ .jukebox{grid-column:2;grid-row:1/4;margin:0}
+ .mixRow{grid-column:1}.mix fieldset{margin:0 0 5px}.mixRow,.mix button{font-size:14px}
+ dialog:has(.mix) .actions{margin-top:8px}
+}
+
+.langPicker{display:block;width:100%;min-width:0;height:44px;border:2px solid #10192f;border-radius:4px;background:#8befcf;color:#10192f;font:700 16px system-ui,sans-serif;padding:0 10px;cursor:pointer;text-align:center}
+dialog select.languageQuick{display:block;width:min(100%,225px);background:#e1f8ed;text-decoration:none;height:32px;margin:4px auto 8px;border:1px solid #40857e;font:600 14px system-ui;color:#142341}
+.mix .langs{display:block}.mix .jukebox{direction:ltr}.mixRow span{text-align:start}
+#pulse{display:flex;align-items:center;justify-content:center;gap:.65em;top:5.35%;left:54%;transform:translateX(-50%);min-height:6.3%;max-width:34%;border:0!important;background:#10192ff2;color:#fff9de;box-shadow:none;font:clamp(10px,1.12vw,19px) Heavy!important;font-variant-numeric:tabular-nums;letter-spacing:0;padding:4px 10px!important;text-transform:none}
+#pulse:before{content:"";width:7px;height:7px;background:#ffd545;flex:none}
+#pulse.fresh:before{background:#77f0ba}
+#pulse #ticker{overflow:hidden;text-overflow:ellipsis}
+#pulse time{color:#9ef1db;white-space:nowrap;direction:ltr}
+.tall #home #pulse{left:50%;top:9.95%;max-width:88%;min-height:0;font-size:clamp(10px,2.7vw,15px)!important;padding:4px 8px!important}
+#markets>div{display:grid;align-items:center;grid-template-columns:1fr 1.4fr 1.5fr;direction:ltr;text-align:left;gap:5px;border-bottom:1px solid #aec0ba;padding:7px 2px;font:clamp(11px,3.1vw,16px) Heavy}
+#markets time{font-size:.86em;text-align:right;color:#365063}
+#wallTime{background:#10192f;color:#8befcf;font:19px Grid;padding:8px}
+[dir=rtl] .pilotSteps li{padding-left:0;padding-right:46px;text-align:right}
+[dir=rtl] .pilotSteps li:before{left:auto;right:0}
+[dir=rtl] .right,[dir=rtl] #answerRow,[dir=rtl] .acPair,[dir=rtl] .rpPads,[dir=rtl] .lane,[dir=rtl] #launch div,[dir=rtl] .graphSource,[dir=rtl] .chart,[dir=rtl] .acFigure svg,[dir=rtl] .actions,[dir=rtl] .acChoices,[dir=rtl] input,[dir=rtl] #pin{direction:ltr}
+[dir=rtl] #content .actions button,[dir=rtl] #answerRow button{direction:rtl}
+html:not(:lang(en)):not(:lang(ms)) :is(button,h1,h2,summary,.acBand,.mixRow,.jukebox strong,.mapNote,.ask small,.gp-table,.details,#launchHint){font-family:Heavy,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0;line-height:1.18}
+html:not(:lang(en)) #home .mini{font-size:clamp(11px,1.5vw,28px)}
+html:not(:lang(en)) .tall #home .mini{font-size:clamp(11px,3.1vw,20px)}
+html:not(:lang(en)) #map .isle{max-width:32%;white-space:normal;overflow-wrap:anywhere}
+html:not(:lang(en)) #map .isle small{font-size:.81em;line-height:1.08}
+html:not(:lang(en)) dialog button{overflow-wrap:anywhere;min-width:0;white-space:normal}
+html:not(:lang(en)) dialog :is(.actions button,.ac button,.rpTools button){padding-inline:6px;font-size:clamp(12px,1.6vw,16px)}
+html:not(:lang(en)) .mixRow span{font:700 14px system-ui;overflow-wrap:anywhere}
+html:not(:lang(en)) .mixRow{grid-template-columns:32% minmax(0,1fr) 45px}
+html:not(:lang(en)) #launchHint{text-align:center;max-width:96%;font-size:clamp(11px,min(3.4vw,2.4vh),22px)}
+html:not(:lang(en)) #answerRow button{width:96%;font-size:clamp(11px,1.55vw,24px);white-space:normal;padding:4px;overflow-wrap:anywhere}
+html:not(:lang(en)) #quiz h1{max-width:96%;font-size:clamp(16px,min(5.6vw,4.6vh),48px);margin-inline:auto}
+html:not(:lang(en)) .right button,html:not(:lang(en)) .jukebox button{font-family:system-ui,sans-serif!important}
+@media(max-width:365px){.tall #home #pulse{top:10%;font-size:10px!important}}
+@media(max-height:480px) and (min-width:600px){#home #pulse{top:3.6%;min-height:30px}}
+
+
+html:not(:lang(en)) #launch button{padding-inline:2px!important;font-size:clamp(11px,min(3.25vw,2.4vh),22px)!important;white-space:nowrap}
+
+@media(max-height:735px){.tall #duel,.tall #daily,.tall #home:not([hidden])~.right{top:1.65%}.tall #home #pulse{top:9.1%;padding:2px 6px!important}}

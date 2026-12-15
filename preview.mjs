@@ -10,6 +10,9 @@ local.exec(readFileSync(new URL('./0003_hourly.sql',import.meta.url),'utf8'));
 local.exec(readFileSync(new URL('./0004_pilot_tomorrow.sql',import.meta.url),'utf8'));
 local.exec(readFileSync(new URL('./0005_pilot_vote.sql',import.meta.url),'utf8'));
 local.exec(readFileSync(new URL('./0006_pilot_returned.sql',import.meta.url),'utf8'));
+local.exec(readFileSync(new URL('./0007_market.sql',import.meta.url),'utf8'));
+local.exec(readFileSync(new URL('./0008_zone.sql',import.meta.url),'utf8'));
+local.exec(readFileSync(new URL('./0009_expiry.sql',import.meta.url),'utf8'));
 const DB={prepare:q=>({bind:(...args)=>{const s=local.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}})};
 const port=Number(process.env.PORT||4873);
 createServer(async(req,res)=>{

@@ -8,7 +8,7 @@
 
 1. Choose **Start tour**. Pick the higher dot for a boost, then tap or press Space to jump. Watch for the tallest hill.
 2. Answer the finish question. In **Explore replay**, compare **Highest hill** with **Busiest hour**. Tap any hill or bar to see the underlying price and pool activity.
-3. Choose **Compare pools**. Switch between SOL/USDC and BONK/SOL. The final boost moves from hour 46 to 45. Pick the larger dollar total.
+3. Choose **Compare pools**. Switch between SOL/USDC and BONK/SOL. Look for changes in the four boost positions. In the offline example the last one moves from hour 46 to 45. Pick the larger dollar total.
 4. Answer the scale puzzle. Drag the slider left to match the scales. **My report** shows your first answers on this lap. Choose **Solo lesson** for a longer before-and-after exercise.
 
 No key or installation needed. Open `index.html` in a modern browser and choose **Race hub → Quick tour** to run the same tour offline. For a full local classroom server, see [setup](#run-it-yourself).
@@ -31,11 +31,11 @@ Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher
 
 [Can you trust this graph?](https://gecko-racing.victoriousrose7.chatgpt.site/#academy) shows two very different rides. Look at the dollar values, choose which price range is bigger, then move the slider until both scales match. The first pair uses identical SOL prices. In later pairs the windows can differ. Race graph A to feel that exact line under the kart.
 
-[Data Detective](https://gecko-racing.victoriousrose7.chatgpt.site/#detective) asks when the most money changed hands. Slide across 48 hours to compare the CoinGecko price with dollars traded in Orca’s SOL/USDC pool on Solana. In the first case, hour 27 has the highest price. Hour 46 has the most volume. The bars describe one pool. Each bar covers the hour ending at the marked price time.
+[Data Detective](https://gecko-racing.victoriousrose7.chatgpt.site/#detective) asks when the most money changed hands. Slide across 48 hours to compare the CoinGecko price with dollars traded in Orca’s SOL/USDC pool on Solana. In the offline example, hour 27 has the highest price. Hour 46 has the most volume. The bars describe one pool. Each bar covers the hour ending at the marked price time.
 
 ![Comparing price and volume in Gecko Academy](academy.png)
 
-- Eight scale puzzles and eight investigations use saved readings. Home → Academy opens an untried scale puzzle when available. The direct links start at the first example for group discussion.
+- Eight scale puzzles and eight investigations use the active set of readings. Home → Academy opens an untried scale puzzle when available. The direct links start at the first example for group discussion.
 - [Skill passport](https://gecko-racing.victoriousrose7.chatgpt.site/#passport) keeps one first answer per distinct World Tour or Academy question in this browser. Choose a skill to practise it. The recommendation favours the lowest first-answer accuracy with untried cases. Clear the passport between players on a shared device. This is a practice aid, separate from classroom totals.
 - [Five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) pairs each world with a discussion question. [Teacher kit](https://gecko-racing.victoriousrose7.chatgpt.site/#teacher) offers a [printable worksheet](Gecko-Academy.html) and a local download of teacher-entered group counts. See [Pilot.md](Pilot.md) for the protocol. Automated playtests verify behaviour. No classroom outcomes are claimed.
 
@@ -45,7 +45,7 @@ Open **Race hub** on the title screen. Each mode has a direct link.
 
 - [Beat my ghost](https://gecko-racing.victoriousrose7.chatgpt.site/#ghost) starts on the stormy lighthouse course. Set a lap, then choose **Challenge**. Have a friend scan the QR code or copy the link. Stars decide the winner, then time. The finish quiz is separate. A friend can send back their own run.
 - [Hourly race](https://gecko-racing.victoriousrose7.chatgpt.site/#hourly) changes on the UTC hour. Race the same hills as other players on that hour’s shared course or pick **Last hour**. Your best run stays in your browser. A race already underway keeps its original course.
-- [Daily mystery](https://gecko-racing.victoriousrose7.chatgpt.site/#mystery) hides the source of a saved chart until you answer two questions about the peak and overall direction. Each question is worth up to 3 bonus points. A new puzzle starts at midnight UTC. Five successive days cover all five sources.
+- [Daily mystery](https://gecko-racing.victoriousrose7.chatgpt.site/#mystery) hides the source of a chart until you answer two questions about the peak and overall direction. Each question is worth up to 3 bonus points. A new puzzle starts at midnight UTC. Five successive days cover all five sources.
 - **Daily cup** still offers a score card and local streak.
 
 A ghost link carries a version, course reference, consistency check, turbo flag and jump timing in its URL fragment. A second browser replays the same 120 Hz simulation to calculate the kart positions, time and stars. No player record is uploaded. Anyone with the link can race the ghost. Only share it with people you know. This is friendly competition with no prizes or verified public leaderboard.
@@ -70,7 +70,7 @@ Find gems in three different worlds to open **Starfall Sprint** in Garage → St
 Open [Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) or choose **Classroom → Solo Grand Prix**. This is the self-guided version of the class lesson. It works offline with no account, room or second device.
 
 1. Answer three warm-up questions about a peak, direction and trading volume.
-2. Race Coconut Coast, Volcano Valley and Ocean Rush on the saved SOL and Orca SOL/USDC data. Each race awards up to 24 stars, 2 turbo points and 6 points for reading the finish graph.
+2. Race Coconut Coast, Volcano Valley and Ocean Rush on the room’s SOL and Orca SOL/USDC data. Each race awards up to 24 stars, 2 turbo points and 6 points for reading the finish graph.
 3. Read three different graphs. **Your race report** separates the race score from the graph answers. Choose **See the clues** to inspect both attempts. The yellow circles show which observations decided the answer.
 
 Each skill uses two distinct 12-hour windows outside its own race. The graphs are selected for readability, so the two checks can differ in difficulty. They are practice feedback. Solo answers stay in memory in this tab and never count towards a class report. Returning home clears them.
@@ -79,7 +79,7 @@ Each skill uses two distinct 12-hour windows outside its own race. The graphs ar
 
 [Open the teacher link](https://gecko-racing.victoriousrose7.chatgpt.site/#pilot) in a regular browser. Use with school and family permission. Choose **Open class**, share the room QR or join link with up to 40 players, then press **Start race** after the three warm-up questions. The join window lasts five minutes. The three races and three final questions have a separate five-minute timer. Allow a few minutes for optional feedback.
 
-Choose **Keep for tomorrow**. Reopen the teacher link in the same browser. Offer the same join link on the next calendar day in Malaysia. Only finishers who chose to save a temporary pass and start a replay in the same browser count, once per pass. A browser change or a declined pass misses a return. Opening a link alone does not count. Save the group report before midnight on replay day, then delete the room. These observations cannot establish a learning effect.
+Choose **Keep for tomorrow**. Reopen the teacher link in the same browser. Offer the same join link on the next calendar day in the teacher’s time zone, recorded when the room opened. Only finishers who chose to save a temporary pass and start a replay in the same browser count, once per pass. A browser change or a declined pass misses a return. Opening a link alone does not count. Save the group report before midnight on replay day, then delete the room. These observations cannot establish a learning effect.
 
 Classmates see animal names and points. The server stores hashed room tickets, quiz correctness, scores, progress, optional choices and a replay flag. No real names, emails or free text are requested. Teacher access and optional replay passes use local browser storage. Pilot rooms expire at the end of replay day and are purged on later Grand Prix creation. The teacher can delete the room sooner. Never share the teacher browser profile or its storage.
 
@@ -121,7 +121,7 @@ The public [commit history](https://github.com/harizkhairi/gecko-racing/commits/
 
 ## Verify the first lap
 
-The tour uses the last 48 saved hours in [week.js](week.js). Each row holds a UTC timestamp in seconds, a USD price and the preceding hour’s pool volume in USD. You can reproduce the answer offline with Node.js from the repository root. This check reads the observations directly, independently of the race code.
+The film shows the bundled example. Online results change as observations arrive. The offline tour uses the last 48 saved hours in [week.js](week.js). Each row holds a UTC timestamp in seconds, a USD price and the preceding hour’s pool volume in USD. You can reproduce the answer offline with Node.js from the repository root. This check reads the observations directly, independently of the race code.
 
 ```sh
 node -e "const {WEEK,BONK}=require('./week.js'); const hours=WEEK.slice(-48); const peak=hours.reduce((a,b)=>b[1]>a[1]?b:a); console.log('SOL high',hours.indexOf(peak)+1,peak[1].toFixed(2)); for(const rows of [WEEK,BONK]) console.log('Boosts',[0,12,24,36].map(i=>{const v=rows.slice(-48).slice(i,i+12).map(r=>r[2]);return i+1+v.indexOf(Math.max(...v))}))"
@@ -143,17 +143,18 @@ The test counts below describe automated checks. The classroom in the film uses 
 
 [Powered by CoinGecko API](https://www.coingecko.com/en/api). [SOL](https://api.coingecko.com/api/v3/coins/solana/market_chart?vs_currency=usd&days=7) and [BONK](https://api.coingecko.com/api/v3/coins/bonk/market_chart?vs_currency=usd&days=7) provide hourly USD observations. A race uses 48 observations. Each hourly price sets a road height. The shift in height follows the direction of the price change. The opening challenge compares two of these points. The finish question is computed from the track data, including both assets for Cosmic Circuit.
 
-Teachers can also choose [Bitcoin](https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=7), [Ethereum](https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=7) or [PAX Gold](https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=7). The three arrays in prix.js hold USD prices joined by exact timestamp to the 144 saved UTC hours in week.js. PAXG is tokenized gold. All Grand Prix players use the same saved series. After the first window, the next two start 48 and 73 positions later, wrapping across the 97 available start positions.
+Teachers can also choose [Bitcoin](https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=7), [Ethereum](https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=7) or [PAX Gold](https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=7). The three arrays in prix.js hold USD prices joined by exact timestamp to the 144 saved UTC hours in week.js. PAXG is tokenized gold. All players in a Grand Prix room use the same series. After the first window, the next two start 48 and 73 positions later, wrapping across the 97 available start positions.
 
 ## How Solana is used
 
-The pool race holds all 48 CoinGecko SOL prices fixed. In `guide.js`, `boostCourse` checks timestamps and substitutes the chosen pool’s hourly dollars before building the road. Boost positions feed the same kart physics as World Tour. Total dollars are comparable across pools. Each bar chart uses its own vertical range, so compare the printed amounts. The default tour uses a dated snapshot for repeatability.
+The pool race holds all 48 CoinGecko SOL prices fixed. In `guide.js`, `boostCourse` checks timestamps and substitutes the chosen pool’s hourly dollars before building the road. Boost positions feed the same kart physics as World Tour. Total dollars are comparable across pools. Each bar chart uses its own vertical range, so compare the printed amounts. The offline tour uses a dated snapshot for repeatability.
 
 GeckoTerminal supplies hourly USD volume from two **Solana** Orca pools, [SOL/USDC](https://www.geckoterminal.com/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE) and [BONK/SOL](https://www.geckoterminal.com/solana/pools/5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9).
 
 - `courses.js` pairs each price timestamp with the preceding completed trading hour. The saved file `week.js` has 144 consecutive, aligned readings per asset. The last reading is 14 December 2026 at 05:00 UTC.
 - In a 48-point window, the lowest and highest prices set the vertical range. Smooth interpolation joins the original readings. Apparent steepness is relative to that course. Each 12-hour block puts a boost pad at its busiest hour. Grand Prix uses BONK/SOL activity for BONK and SOL/USDC activity for the other price lines. This is a separate Solana volume series, labelled in the course builder. A new pad never shortens a running boost. Ocean Rush gives the busiest hour overall a gold-topped pad with a 1.25-second boost instead of 0.82 seconds. Its recap marks all four selected bars. Larger changes affect weather effects.
-- **How tracks work → Refresh tracks** requests the four public feeds for solo and two-player mode. If any feed is unavailable, incomplete, older or misaligned, the existing tracks stay playable. Classrooms always use the fixed snapshot so the printed answers stay accurate.
+- The home clock shows UTC to the second. Open it to see five USD prices and their source times. The game checks CoinGecko /simple/price every minute and the five price charts plus two Solana pools every five minutes while visible. It checks for overdue updates on return and retries on reconnect. If a quote is unavailable, the newest time-stamped point from its CoinGecko price chart can fill the gap. A green indicator requires a quote less than five minutes old. The clock keeps running during outages.
+- The Worker caches validated public observations. When a provider blocks server access, the browser can read the same public APIs directly. It reuses successful downloads and retries missing sources after 75 seconds. Only a complete 144-hour window can replace the previous charts. Last known prices and saved tracks can be older during an outage. Races and exercises keep their starting readings. A room uses the newest complete window from the server or host browser. If neither has one, everyone gets the bundled example. The server checks the time range, alignment and values of host-supplied charts. It cannot independently authenticate the host’s observations. They stay scoped to that room and never enter the public feed.
 - Daily cup checks both feeds for each asset, then locks 48 readings ending at midnight UTC. A validated pair is cached for the day on that device. Opening the offline game, starting while the check is pending or missing readings selects a dated, rotating course from the saved week. Compare scores on the same course. A race never changes after the start.
 
 ### Shared hourly courses
@@ -161,6 +162,12 @@ GeckoTerminal supplies hourly USD volume from two **Solana** Orca pools, [SOL/US
 The Worker uses **GET /hour** on demand. The first load checks CoinGecko SOL prices and Orca SOL/USDC volume. Each 48-point window ends one complete hour behind the UTC changeover to allow for feed delays. A shared D1 row locks the first result for the slot. If either feed is missing, the browser checks both public feeds directly for those same 48 UTC hours. It caches successful readings locally. If this fails, a rotating course from the saved week remains playable. The game labels the source. Two devices can get different courses if only one has fresh data. Ghost links check the course fingerprint before racing. Browser results are never uploaded to the shared cache.
 
 Hourly rotation visits Coconut Coast, Frosty Peaks and Ocean Rush, all using SOL in this mode. The service can initialize the current and previous hours. It serves existing records for up to 24 hours and prunes older slots when a new one is created. Ghosts using fresh hourly readings expire with the slot. Bundled ghosts use the saved dataset and need no slot lookup. The database stores only a UTC hour number and public market observations for these races.
+
+## Language and music
+
+Open the gear on the home screen or choose **Settings** at a pit stop. Choose from 53 regional settings for 25 communities, with 39 languages. Your browser sets the initial language. A link can request a locale, for example ?lang=ja-JP#tour or ?lang=ar-AE#pilot. English and Malay have hand-written copy. Other translations are beta, with machine-assisted drafts, manually edited controls and English fallback. Hausa, Igbo and Yoruba cover key controls only. The class link, join screen and guided tour also have a language shortcut. Settings are local to each browser. World and song names stay the same across languages.
+
+Music starts after a gesture. Use the speaker to mute both channels, or adjust music and effects separately in Settings. The arrows preview all seven original themes, including the bonus course. [music.js](music.js) plays the score with Web Audio, including percussion and layered melodies, entirely offline. No audio downloads or third-party music services are required.
 
 ## Art and accessibility
 
@@ -178,7 +185,7 @@ node build.cjs
 node preview.mjs
 ```
 
-Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql`, followed by the three `0004`–`0006` pilot migrations in order before serving the Worker. The demo and source links point to the public repository.
+Visit http://127.0.0.1:4873/ and use two tabs to test a classroom. The local SQLite database resets when the preview stops. Use the public game for QR play across devices. The build creates `build/Gecko-Racing.html` and a self-contained Worker module in `build/worker.mjs`. To host rooms, bind a D1 database as `DB` and apply `0001_rooms.sql` then `0002_prix.sql` and `0003_hourly.sql`, followed by the three `0004`–`0006` pilot migrations, then 0007_market.sql, 0008_zone.sql and 0009_expiry.sql in order before serving the Worker. The demo and source links point to the public repository.
 
 Tests cover all 97 paired pool windows, replay seeking, 16 Academy cases, first-answer handling, ghost replay parity, malformed challenge inputs, hourly rollover and expiry, 1,455 warm-up and final graph pairs across the five sources, time alignment, incomplete observations, 582 course configurations, the 40-seat limit, teacher access, duplicate answers, synchronized launch, paired assessments, room expiry and deletion.
 

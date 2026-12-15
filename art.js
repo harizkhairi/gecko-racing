@@ -30,11 +30,16 @@ const alphabet={
  0:'0e11111315110e',1:'040c040404040e',2:'1e01010e10101f',3:'1e01010e01011e',4:'02060a121f0202',5:'1f101e0101011e',6:'0e10101e11110e',7:'1f010204040808',8:'0e11110e11110e',9:'0e11110f01010e','!':'04040404040004','?':'0e110102040004','/':'01010204081010','-':'0000001f000000','.':'00000000000606',':':'00040400040400','+':'0004041f040400',"'":'04040800000000','|':'04040404040404'};
 for(const ch in alphabet)alphabet[ch]=alphabet[ch].match(/../g).map(x=>parseInt(x,16));
 function text(t,x,y,n=0,s=1,align='center',bold=0){
- t=String(t);let w=(t.length*6-1)*s+bold;x=R(x-(align==='center'?w/2:align==='right'?w:0));
+ t=localLine(String(t));
+ if((t.length*6-1)*s>viewW-12||[...t].some(ch=>ch!==' '&&!alphabet[ch])){
+  c.save();c.fillStyle=ink[n];c.font='bold '+(s*9)+'px system-ui, sans-serif';c.textAlign=align;c.textBaseline='middle';
+  c.fillText(t,x,y+3.6*s,Math.min(viewW-14,align==='center'?Math.max(25,2*Math.min(x,viewW-x)-6):viewW-8));c.restore();return
+ }
+ let w=(t.length*6-1)*s+bold;x=R(x-(align==='center'?w/2:align==='right'?w:0));
  for(let ch of t){let data=alphabet[ch];if(data)for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(data[i]&(16>>j))box(x+j*s,y+i*s,s+bold,s,n);x+=6*s}
 }
 function caption(value,x,y,col=7,s=1){
- const t=String(value),w=(t.length*6-1)*s+12,h=7*s+8;
+ const t=localLine(String(value)),w=Math.min(viewW-6,(t.length*6-1)*s+12),h=7*s+8;
  x=cap(R(x),R(w/2)+3,viewW-R(w/2)-3);y=R(y);
  stepped(R(x-w/2),y-4,w,h,0,2);text(t,x,y,col,s)
 }

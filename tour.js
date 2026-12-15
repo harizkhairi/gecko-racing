@@ -4,7 +4,7 @@ const lessons=['highest point','up or down','how bumpy','busiest hour','which gr
 const boss=['crabs','lava blobs','penguins','jellies','flying saucers','flying saucers'];
 const BONK_POOL='5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9';
 const altPrice=PRICE_URL.replace('solana/market','bonk/market'),altPool=VOLUME_URL.replace(POOL,BONK_POOL);
-let second=BONK,beat=-1;
+let second=BONK;
 function currency(n=level){return n===1||n===3?'BONK':'SOL'}
 function currentCourse(){
  if(academyLap?.pool!=null)return boostCourse(academyLap.pool,academyLap.offset);
@@ -13,17 +13,7 @@ function currentCourse(){
  if(lab)return labCourse();
  if(dayRace)return dayCourse(dayRace.day);
  const fresh=!school;
- return makeCourse(currency()==='SOL'?(fresh?week:WEEK):(fresh?second:BONK),level)
-}
-function melody(time){
- if(!sound||!audio||reduced&&document.hidden)return;
- const rate=[.23,.18,.27,.21,.19,.16][level],i=Math.floor(time/rate);
- if(i===beat)return;beat=i;
- const scale=[[0,4,7,9,12],[0,3,7,10,12],[0,5,7,11,12],[0,2,7,9,14],[0,3,5,10,15],[0,4,7,11,14]][level];
- const root=[196,164.81,261.63,220,174.61,246.94][level];
- if(i%2===0)tone(root*Math.pow(2,scale[Math.floor(i/8)%4]/12)/2,.21,0,'triangle');
- const note=[2,3,-1,1,2,4,2,-1,3,2,0,1,-1,2,1,-1][i%16];
- if(note!==-1)tone(root*2*Math.pow(2,scale[note]/12),.14,0,level===4?'triangle':'sine')
+ return makeCourse(currency()==='SOL'?(fresh?week:WEEK):(fresh?second:BONK),level,installed?96:undefined)
 }
 function help(){
  panel('Ready to roll?','<div class="info"><p><b>Choose the higher dot for turbo.</b> Then tap or press Space to jump. The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Grab the pink gem.</b> It unlocks gear in your garage. The busiest trading hour in each set of 12 puts a blue boost on the road.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Race!',start,true]])
@@ -41,14 +31,14 @@ function book(){
 $('book').onclick=()=>academyCase(5,academyNext(5));
 function about(status=''){
  const k=currentCourse();
- panel('Inside the hills','<p><b>'+names[level]+' · '+currency()+'</b><br>'+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' UTC</p>'+drawChart(k)+'<div class="info"><p>Each dot is one hour. The road climbs when the price rises. We stretch each world to fit, so steep hills can be small changes.</p><p>The busiest hour in each group of 12 makes a boost. We measure trading activity in dollars on the <a href="https://www.geckoterminal.com/solana/pools/'+(currency()==='SOL'?POOL:BONK_POOL)+'" target="_blank" rel="noreferrer">Orca '+(currency()==='SOL'?'SOL/USDC':'BONK/SOL')+' pool</a> on Solana. Bigger changes add more weather.</p></div><p role="status" class="details">'+(status||(live?'Refreshed tracks':'Saved tracks')+' · 48 readings')+'</p>'+credit(),[['Back',home],['Pool race',()=>poolLab()],['Quick tour',tourIntro],['Refresh tracks',refresh,true]])
+ panel('Inside the hills','<p><b>'+names[level]+' · '+currency()+'</b><br>'+stamp(k.data[0])+' – '+stamp(k.data.at(-1))+' UTC</p>'+drawChart(k)+'<div class="info"><p>Each dot is one hour. The road climbs when the price rises. We stretch each world to fit, so steep hills can be small changes.</p><p>The busiest hour in each group of 12 makes a boost. We measure trading activity in dollars on the <a href="https://www.geckoterminal.com/solana/pools/'+(currency()==='SOL'?POOL:BONK_POOL)+'" target="_blank" rel="noreferrer">Orca '+(currency()==='SOL'?'SOL/USDC':'BONK/SOL')+' pool</a> on Solana. Bigger changes add more weather.</p></div><p role="status" class="details">'+(status||(live?'Refreshed tracks':'Saved tracks')+' · 48 readings')+'</p>'+credit(),[['Back',home],['Pool race',()=>poolLab()],['Quick tour',tourIntro],['Market data',marketPage,true]])
 }
 async function refresh(){
  about('Checking both tracks…');const key=$('heading');document.querySelector('.actions button:last-child').disabled=true;
  try{
-  const [left,right]=await loadFeeds();
+  await syncMarket('week',true);const [left,right]=await freshPair();
   if(left[0][0]!==right[0][0]||left[0][0]<week[0][0])throw Error();
-  if(dialog.open&&key===$('heading')){week=left;second=right;live=true;about('Both charts updated for solo and two-player races.')}
+  if(dialog.open&&key===$('heading')){installReadings(rolling);about('Both charts updated for solo and two-player races.')}
  }catch{if(key===$('heading')&&dialog.open)about('The two charts could not be aligned. Your current tracks still work.')}
 }
 function hideMap(){$('map').hidden=true;$('map').innerHTML='';document.body.classList.remove('atlas')}
@@ -146,10 +136,10 @@ function resolveQuiz(i){
  panel(yes?'You got it!':'Good race!',info,buttons);
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
 }
-home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
+initLanguage();launchFeeds();home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
 
 
-if(location.hash==='#solo')soloGrid();
+
 
 eventHash();
 addEventListener("hashchange",()=>{if(!school&&!board)eventHash()});

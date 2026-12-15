@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const dialog=document.querySelector('dialog');
 const names=['Coconut Coast','Volcano Valley','Frosty Peaks','Ocean Rush','Cosmic Circuit','Starfall Sprint'], colours=['Cherry','Lagoon','Grape','Mango','Mint','Rose'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let w,h,phase='home',level=0,week=WEEK,course,run,clock=0,logoStart=0,sound=false,audio,live=false;
+let w,h,phase='home',level=0,week=WEEK,course,run,clock=0,logoStart=0,sound=!prefs.muted&&!!(prefs.music||prefs.fx),audio,live=false;
 let save={skin:0,best:[0,0,0],wins:0};
 try{const record=JSON.parse(localStorage.geckoRacing1);if(record&&skins[record.skin]&&record.best.length>=3)save=record}catch{}
 while(save.best.length<6)save.best.push(0);
@@ -22,17 +22,18 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 function tone(freq,len=.1,delay=0,type='sine'){
-  if(!sound||!audio)return;
+  if(!sound||!audio||!prefs.fx||document.hidden)return;
   const time=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
-  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.075,time);
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.00125*prefs.fx,time);
   g.gain.exponentialRampToValueAtTime(.0001,time+len);
   o.connect(g);g.connect(audio.destination);o.start(time);o.stop(time+len)
 }
 function soundIcon(){
-  $('sound').innerHTML='<svg viewBox="0 0 30 30"><path d="M3 11h5l8-7v22l-8-7H3Z" fill="#45d1ef"/><path d="'+(sound?'M20 10q5 5 0 10M24 6q8 9 0 18':'M21 12l6 6m0-6-6 6')+'"/></svg>';
-  $('sound').setAttribute('aria-label',sound?'Mute':'Turn on sound')
+  $('sound').innerHTML='<svg viewBox="0 0 30 30"><path d="M3 11h5l8-7v22l-8-7H3Z" fill="#45d1ef"/><path d="'+(sound&&audio?'M20 10q5 5 0 10M24 6q8 9 0 18':'M21 12l6 6m0-6-6 6')+'"/></svg>';
+  $('sound').setAttribute('aria-label',sound&&audio?'Mute':'Turn on sound')
 }
-$('sound').onclick=()=>{try{audio??=new AudioContext();audio.resume();sound=!sound;soundIcon();tone(750)}catch{$('sound').hidden=true}};
+$('sound').onclick=()=>{if(!audio&&sound){wakeMusic();tone(750)}else toggleSound()};
+$('settings').onclick=settings;
 soundIcon();
 function panel(title,html,buttons=[]){
   dialog.dataset.view=title;
@@ -41,7 +42,7 @@ function panel(title,html,buttons=[]){
   buttons.forEach(([name,action,primary])=>{
     const b=document.createElement('button');b.textContent=name;b.onclick=action;if(primary)b.className='primary';list.append(b)
   });
-  decorate(title);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  decorate(title);if(['Join a class','Class pilot','Race a real graph','Classroom'].includes(title))quickLanguage();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
 }
 function closePanel(){dialog.close()}
 let match=null,dayRace=null;
@@ -49,14 +50,14 @@ function resetCup(){
  if(dayRace!==null){level=dayRace.old;dayRace=null}
  match=null;
 }
-function home(){
+function home(keepCourse=false){
  if(academyLap){level=academyLap.old;academyLap=null}
  leaveHub();
   logoStart=clock;
  $('launch').hidden=true;hideMap();
  stopPrix();stopBoard();school=null;ghost=null;chartState=null;closeQuiz();
  resetCup();if(level>4)level=0;
-  closePanel();phase='home';$('home').hidden=false;$('pause').hidden=$('controls').hidden=true;$('help').hidden=false;
+  closePanel();phase='home';if(keepCourse!==true)readyMarkets();$('home').hidden=false;$('pause').hidden=$('controls').hidden=true;$('help').hidden=false;
   $('trackName').textContent=names[level];$('play').setAttribute('aria-label','Race!');$('stickerCount').textContent=save.patches.length+'/5';
 }
 function drawChart(track,mini=false,reveal=false){
@@ -67,7 +68,7 @@ function drawChart(track,mini=false,reveal=false){
   '<path d="'+d+'V102H8Z" fill="#40cbac66" stroke="none"/><path d="'+d+'" stroke="#115869" stroke-width="'+(mini?10:4)+'"/>'+
   (reveal?'<circle cx="'+pts[track.peak][0]+'" cy="14" r="8" fill="#ffce31" stroke="#172c46"/>':'')+'</svg>'
 }
-function stamp(row){return new Date(row[0]*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}
+function stamp(row){return new Date(row[0]*1000).toLocaleDateString(prefs.locale,{day:'numeric',month:'short',timeZone:'UTC'})}
 function dataLinks(pools=true){return '<a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>'+(pools?' · <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>':'')}
 function credit(pools=true){return '<div class="dataCredit">'+dataLinks(pools)+'</div>'}
 function start(){
@@ -76,7 +77,7 @@ function start(){
   acc=0;closeQuiz();course=currentCourse();if(dayRace)dayRace.started=true;
   ghost=special?(special.rival||special.record||null):(!academyLap&&!lab&&!match&&!school&&!dayRace)?readBest(course):null;
   course.gem=course.start+170*(9+level*5);
-  course.found=false;beat=-1;
+  course.found=false;
   phase='race';run={...motorState(),time:-6.8};
   readyGrid();trackRacer();tone(440)
 }
@@ -88,7 +89,7 @@ function launchStep(a,dt){
 }
 function pause(){
   if(phase!=='race')return;phase='paused';
-  panel('Pit stop','<p>'+names[level]+' · '+run.score+' stars</p>',[['Home',home],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
+  panel('Pit stop','<p>'+names[level]+' · '+run.score+' stars</p>',[['Home',home],['Settings',settings],...((school?.gp||match)?[]:[['Restart',start]]),['Resume',resume,true]])
 }
 function resume(){closePanel();phase='race'}
 function jump(){
@@ -111,12 +112,12 @@ $('data').onclick=()=>about();$('track').onclick=()=>tracks();$('garage').onclic
 $('play').onclick=start;$('pause').onclick=pause;
 $('jump').addEventListener('pointerdown',jump);$('jump').onclick=e=>{if(!e.detail)jump()};
 canvas.addEventListener('pointerdown',jump);
-dialog.oncancel=e=>{e.preventDefault();if(phase==='paused')resume();else if(phase==='result'||match||dayRace||school)home();else if(board)closeRoomPrompt();else home()};
+dialog.oncancel=e=>{e.preventDefault();if(settingsFrom)settingsBack();else if(phase==='paused')resume();else if(phase==='result'||match||dayRace||school)home();else if(board)closeRoomPrompt();else home()};
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(!dialog.open&&phase==='quiz'&&/^[123]$/.test(e.key)){document.querySelectorAll('[data-answer]')[+e.key-1]?.click();return}
   if(!dialog.open&&phase==='race'&&!$('launch').hidden&&['1','2','a','b',' '].includes(e.key.toLowerCase())){e.preventDefault();predict(['1','a'].includes(e.key.toLowerCase())?0:e.key===' '?-1:1);return}
-  if(dialog.open){if(e.code==='KeyP'&&phase==='paused')resume();return}
+  if(dialog.open){if(e.code==='KeyP'&&phase==='paused'&&!settingsFrom)resume();return}
   if(phase==='quiz'&&e.code==='Escape'){home();return}
   if(phase==='race'&&['KeyP','Escape'].includes(e.code)){e.preventDefault();pause()}
   if(['Space','ArrowUp'].includes(e.code)){
@@ -142,13 +143,7 @@ function dayCourse(day){
  const d=dayRace,first=(day*37)%97;
  return d?.route||makeCourse(currency()==='SOL'?WEEK:BONK,level,first)
 }
-async function loadFeeds(){
- const [a,b,d,e]=await Promise.all([PRICE_URL,VOLUME_URL,altPrice,altPool].map(async u=>{
-  const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});
-  if(!r.ok)throw Error();return r.json()
- }));
- return [pairHours(a,b),pairHours(d,e)]
-}
+async function loadFeeds(){return freshPair()}
 function useDaily(d,pair){
  const [sol,bonk]=dailyRows(pair,d.day);
  d.route=makeCourse(currency()==='SOL'?sol:bonk,level,0);
@@ -182,6 +177,7 @@ function recordCup(a){
  save.daily={day:d.day,route,streak,points:Math.max(prev?.day===d.day&&prev.route===route?prev.points:0,a.points)}
 }
 function downloadFile(url,name){
+ if(prefs.lang!=='en'&&url.startsWith('data:text/plain')){const i=url.indexOf(',')+1;url=url.slice(0,i)+encodeURIComponent(decodeURIComponent(url.slice(i)).split('\n').map(localLine).join('\n'))}
  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()
 }
 function cupCard(a){

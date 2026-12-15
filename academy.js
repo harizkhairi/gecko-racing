@@ -43,7 +43,7 @@ function academyWindow(j,offset){
  return makeCourse(j===1||j===3?BONK:WEEK,j,offset)
 }
 function academyRace(j,offset){
- home();academyLap={old:level,offset};level=j;start()
+ home(true);academyLap={old:level,offset};level=j;start()
 }
 function practiceSkill(j){
  if(j>=5){academyCase(j,academyNext(j));return}
@@ -74,7 +74,7 @@ function academyClear(){
 function academyPlan(){
  home();
  const rows=academyPrompts.map((q,j)=>'<button data-lesson="'+j+'">'+sticker(j)+'<span><b>'+['Mon','Tue','Wed','Thu','Fri'][j]+' · '+names[j]+'</b><small>'+academySkills[j]+' · '+q+'</small></span></button>').join('');
- academyCard('Five days, five races','<p>Choose a race. Ask the question after the finish.</p><div class="acWeek">'+rows+'</div><p class="details">Each day uses the same saved chart for everyone. Start on any day.</p>',
+ academyCard('Five days, five races','<p>Choose a race. Ask the question after the finish.</p><div class="acWeek">'+rows+'</div><p class="details">'+(installed?'Track through · '+utcLabel(WEEK.at(-1)[0]):'Each day uses the same saved chart for everyone. Start on any day.')+'</p>',
  [['Home',home],['Passport',academyPassport],['Teacher kit',academyKit],['Academy',()=>academyCase(),true]]);
  document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>academyRace(+b.dataset.lesson))
 }
@@ -125,7 +125,7 @@ function acPlots(q,scale,reveal,position){
  return acFigure(l,'A · SOL',A,lo,hi)+acFigure(r,'B · SOL',B,lo-pad,hi+pad)
 }
 function academyCase(j=5,n=0,pick=-1,guide=null){
- home();
+ home(guide!==null||pick>=0);
  const q=academyPuzzle(j,n),scale=j===5,reveal=pick>=0,correct=pick===q.answer,first=reveal&&academyMark(j,n,correct);
  const title=scale?'Can you trust this graph?':'Data Detective';
  const {high:h,busy:b,vol:v,ranges:r}=q;
@@ -137,7 +137,7 @@ function academyCase(j=5,n=0,pick=-1,guide=null){
  const initial=scale?100:reveal?b:h;
  const choices='<div class="acChoices">'+q.choices.map((c,i)=>'<button data-pickcase="'+i+'">'+c+'</button>').join('')+'</div>';
  const span=o=>acTime(WEEK[o])+' – '+acTime(WEEK[o+47]);
- const source='<details class="acSource"><summary>Saved data · CoinGecko API'+(scale?'':' + GeckoTerminal')+'</summary><p>'+(scale?'A · ':'')+span(q.a)+(scale?'<br>B · '+span(q.b):'')+'<br>Hourly SOL price in USD, rounded to cents.'+
+ const source='<details class="acSource"><summary>'+(installed?'Track data':'Saved data · CoinGecko API')+''+(scale?'':' + GeckoTerminal')+'</summary><p>'+(scale?'A · ':'')+span(q.a)+(scale?'<br>B · '+span(q.b):'')+'<br>Hourly SOL price in USD, rounded to cents.'+
  (scale?'':' Each bar counts the preceding hour of trades in the <a target="_blank" rel="noreferrer" href="https://www.geckoterminal.com/solana/pools/'+POOL+'">Orca SOL/USDC pool</a> on Solana. M means million.')+'</p></details>';
  const slider='<div class="acControl"><label for="acSlide" id="acRead"></label><input id="acSlide" type="range" min="0" max="'+(scale?100:47)+'" value="'+initial+'"></div>';
  const nav=guide?[['Home',home]]:[['Home',home],[scale?'Detective':'Graph scale',()=>academyCase(scale?6:5,academyNext(scale?6:5))],['Passport',academyPassport],['5-day plan',academyPlan]];
@@ -171,7 +171,7 @@ function academyKit(){
  '<p><b>Before the race</b> · Draw 2, 4, 1, 5, 3, 2. Divide the line into three pairs. Ask which pair contains the peak and why. Keep the answer private.</p>'+
  '<p><b>After Coconut Coast</b> · Repeat with 4, 2, 5, 1, 6, 3. Look for a change from the middle pair to the last. Offer another lap as a choice.</p>'+
  '<form id="pilot">'+fields.map((s,i)=>'<label>'+s+'<input type="number" step="1" min="'+(i?0:1)+'" inputmode="numeric" '+(i<3?'required':'placeholder="Skip"')+'></label>').join('')+'</form><p class="details" id="pilotMsg" role="status">Counts stay on this screen until you leave. Save before going back.</p>',
- [['5-day plan',academyPlan],['Worksheet',()=>downloadFile('data:text/html;charset=utf-8,'+encodeURIComponent(academySheet()),'Gecko-Academy.html')],['Save totals',()=>{
+ [['5-day plan',academyPlan],['Worksheet',()=>downloadFile('data:text/html;charset=utf-8,'+encodeURIComponent(sheetForLanguage(academySheet())),'Gecko-Academy.html')],['Save totals',()=>{
   const form=$('pilot');if(!form.reportValidity())return;
   const nums=Array.from(form.elements,e=>e.value===''?null:e.valueAsNumber);
   if(nums.some(v=>v!==null&&(!Number.isSafeInteger(v)||v>nums[0]))){$('pilotMsg').textContent='Use whole counts up to the number who tried both graphs.';return}

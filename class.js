@@ -3,9 +3,15 @@ const roomURL='https://gecko-racing.victoriousrose7.chatgpt.site/';
 const nick=i=>['Blue','Red','Sunny','Mint','Plum'][Math.floor((i-1)/8)]+' '+['Otter','Panda','Tiger','Gecko','Koala','Turtle','Owl','Lynx'][(i-1)%8];
 async function callRoom(action,v={}){
  if(location.protocol==='file:')throw Error('Rooms need the online game. Two players works on this device.');
- const r=await fetch('/class',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...v}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
+ const headers={'Content-Type':'application/json'};
+ if(action==='create'||action==='gpCreate'){
+  if(!rolling&&fetchingNow.week)await Promise.race([fetchingNow.week,new Promise(res=>setTimeout(res,2400))]);
+  if(rolling&&marketTime()-marketEnd(rolling)<10800){headers['X-Room-Chart']='1';v={...v,chart:rolling}}
+ }
+ const r=await fetch('/class',{method:'POST',headers,body:JSON.stringify({action,...v}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
  if(!r.headers.get('content-type')?.includes('json'))throw Error('Room service offline. Try 2 players instead.');
- const d=await r.json();if(!r.ok)throw Error(d.error||'Please retry.');return d
+ const d=await r.json();if(!r.ok)throw Error(d.error||'Please retry.');if(Object.hasOwn(d,'observations')){if(action==='join')installReadings(d.observations||null);delete d.observations}
+ return d
 }
 function stopBoard(){clearInterval(boardTick);board=null;dialog.classList.remove('wall')}
 function classroom(){
@@ -34,7 +40,7 @@ function joinPrompt(code=''){
 }
 function wall(){
  clearInterval(boardTick);dialog.classList.add('wall');
- const link=location.origin+'/'+'#join='+board.room,qr=qrcode(0,'M');qr.addData(link);qr.make();
+ const link=location.origin+'/'+langQuery()+'#join='+board.room,qr=qrcode(0,'M');qr.addData(link);qr.make();
  panel('Classroom cup','<div class="board"><div><img width="230" height="230" src="'+qr.createDataURL(6,24)+'" alt="Join this room"><b id="pin">'+board.room+'</b><small>Scan or use Join a class</small></div><div><h2 id="timer">5:00</h2><p id="total">Waiting for players…</p><div id="topics"></div><p class="details" id="problem"></p></div></div>',[['Close room',closeRoomPrompt],['Save recap',classSummary],['Copy join link',async()=>{try{await navigator.clipboard.writeText(link);$('problem').textContent='Link copied.'}catch{if($('problem'))$('problem').textContent=link}},true]]);
  readBoard();boardTick=setInterval(readBoard,5000)
 }

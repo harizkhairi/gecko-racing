@@ -3,25 +3,28 @@ const pilotKey=k=>'gecko-class-v1-'+k;
 function pilotGet(k){
  try{
   const v=JSON.parse(localStorage.getItem(pilotKey(k)));
-  if(v&&v.tomorrow+86400000>Date.now()&&/^[A-Z2-9]{8}$/.test(v.room)&&/^[A-Z2-9]{32}$/.test(v.secret))return v;
+  if(v&&(v.expires||v.tomorrow+86400000)>Date.now()&&/^[A-Z2-9]{8}$/.test(v.room)&&/^[A-Z2-9]{32}$/.test(v.secret))return v;
   localStorage.removeItem(pilotKey(k))
  }catch{}
 }
 function pilotSave(k,s){
- try{localStorage.setItem(pilotKey(k),JSON.stringify({...auth(s),tomorrow:s.tomorrow}));return pilotGet(k)?.secret===s.secret}catch{return false}
+ try{localStorage.setItem(pilotKey(k),JSON.stringify({...auth(s),tomorrow:s.tomorrow,zone:s.zone,expires:s.expires}));return pilotGet(k)?.secret===s.secret}catch{return false}
 }
 function pilotForget(b){
  try{if(pilotGet('host')?.room===b.room)localStorage.removeItem(pilotKey('host'))}catch{}
 }
-function pilotDate(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Kuala_Lumpur'})}
+function pilotDate(s){
+ const zone=s.zone||'UTC';
+ return new Date(s.tomorrow).toLocaleDateString(prefs.lang,{day:'numeric',month:'short',timeZone:zone})+' · '+zone
+}
 function pilotHome(){
  home();
  if(location.protocol==='file:')return panel('Class pilot','<p>This group activity needs an internet connection.</p><a href="'+roomURL+'#pilot">Open the teacher link</a>',[['Home',home]]);
  const saved=pilotGet('host');
  const steps='<ol class="pilotSteps"><li><b>Show the QR code</b><span>Give each player a device. They have five minutes to join and answer three warm-up questions.</span></li><li><b>Start when everyone is ready</b><span>Three short races, three new graphs and two optional feedback questions.</span></li><li><b>Keep the room for tomorrow</b><span>Offer the same QR again. Players who saved a pass can choose to race again on the same browser.</span></li></ol>';
  panel('Class pilot','<div class="pilotCard"><div class="pilotStrip">TEACHER &nbsp; / &nbsp; AGES 9–12 &nbsp; / &nbsp; UP TO 40</div><img src="'+grandBanner()+'" alt="Peak, direction and volume races">'+
- (saved?'<h2>Your class is saved here</h2><p>Open the board to see group results, save the report or delete the room. The replay day is <b>'+pilotDate(saved.tomorrow)+'</b> (Malaysia time).</p>':steps)+
- '<details><summary>Privacy and timing</summary><p>Use with school and family permission. Participation is optional. The class sees animal names and points. Only group totals are shown for graph checks and feedback. No names or written answers are requested.</p><p>The teacher key stays in this browser. Students can choose a temporary replay pass. Room access ends after the next calendar day in Malaysia. Expired rooms are cleared when another Grand Prix opens. Delete the room to remove its records sooner.</p></details>'+
+ (saved?'<h2>Your class is saved here</h2><p>Open the board to see group results, save the report or delete the room. The replay day is <b>'+pilotDate(saved)+'</b>.</p>':steps)+
+ '<div class="details"><b>Time zone</b> · <bdi translate="no">'+Intl.DateTimeFormat().resolvedOptions().timeZone+'</bdi></div><details><summary>Privacy and timing</summary><p>Use with school and family permission. Participation is optional. The class sees animal names and points. Only group totals are shown for graph checks and feedback. No names or written answers are requested.</p><p>The teacher key stays in this browser. Students can choose a temporary replay pass. Room access ends after the next day in the teacher’s time zone. Expired rooms are cleared when another Grand Prix opens. Delete the room to remove its records sooner.</p></details>'+
  '<p class="details">'+(saved?'Use this browser to return. Share only the room QR or join link.':'Allow about 10 minutes. Use a teacher device with browser storage enabled.')+'</p><p id="problem" role="status"></p></div>',
  [['Home',home],['Try solo',soloGrid],[saved?'Open my board':'Open class',async()=>{
   const el=$('problem'),btn=dialog.querySelector('.actions .primary');btn.disabled=true;
@@ -33,7 +36,7 @@ function pilotHome(){
    }else{
     const test=pilotKey('check');
     try{localStorage.setItem(test,'ok');localStorage.removeItem(test)}catch{throw Error('Enable browser storage to reopen the report tomorrow.')}
-    const d=await callRoom('gpCreate',{asset:0,offset:96,pilot:true});
+    const d=await callRoom('gpCreate',{asset:0,offset:96,pilot:true,zone:Intl.DateTimeFormat().resolvedOptions().timeZone});
     if(el!==$('problem')||!pilotSave('host',d)){await callRoom('gpClose',auth(d));throw Error('Could not save this room on the teacher device.')}
     board=d
    }
@@ -59,10 +62,10 @@ function pilotFeedback(s,bits){
  }
  function finish(sent){
   const count=x=>x.split('1').length-1;
-  panel('Great racing!', '<div class="pilotCard"><div class="pilotStrip">BEFORE '+count(s.before)+'/3 &nbsp; → &nbsp; AFTER '+count(bits)+'/3</div><p>'+ (sent?'Thanks for answering. ':'')+'You tried three new graphs!</p><h2>Play again tomorrow?</h2><p>With permission, save a pass on this browser. If you scan the same class code and start another race on '+pilotDate(s.tomorrow)+', your class gets one replay in its total.</p><p class="details">Optional · No name needed · Pass expires after replay day</p><p id="problem" role="status"></p></div>',
+  panel('Great racing!', '<div class="pilotCard"><div class="pilotStrip">BEFORE '+count(s.before)+'/3 &nbsp; → &nbsp; AFTER '+count(bits)+'/3</div><p>'+ (sent?'Thanks for answering. ':'')+'You tried three new graphs!</p><h2>Play again tomorrow?</h2><p>With permission, save a pass on this browser. If you scan the same class code and start another race on '+pilotDate(s)+', your class gets one replay in its total.</p><p class="details">Optional · No name needed · Pass expires after replay day</p><p id="problem" role="status"></p></div>',
   [['No thanks',home],['Save pass',()=>{
    if(!pilotSave('pass-'+s.room,s)){$('problem').textContent='This browser cannot save a pass. You can still play for free.';return}
-   panel('Pass saved','<p>Open your class link on this browser on '+pilotDate(s.tomorrow)+' to choose a new race.</p>',[['Home',home,true]])
+   panel('Pass saved','<p>Open your class link on this browser on '+pilotDate(s)+' to choose a new race.</p>',[['Home',home,true]])
   }]])
  }
  ask(0,'')
@@ -72,7 +75,7 @@ function pilotJoin(code){
  if(!pass)return joinPrompt(code);
  const ready=Date.now()>=pass.tomorrow;
  const clear=()=>{try{localStorage.removeItem(pilotKey('pass-'+code))}catch{}};
- panel('Class replay','<div class="pilotCard"><img src="'+grandBanner()+'" alt="Three island courses"><p>'+(ready?'Want to race again? Starting adds one replay to your group total. Play privately to start without adding to the count.':'Your replay day is '+pilotDate(pass.tomorrow)+' (Malaysia time). Come back then to count a new race.')+'</p><p id="problem" role="status"></p></div>',
+ panel('Class replay','<div class="pilotCard"><img src="'+grandBanner()+'" alt="Three island courses"><p>'+(ready?'Want to race again? Starting adds one replay to your group total. Play privately to start without adding to the count.':'Your replay day is '+pilotDate(pass)+'. Come back then to count a new race.')+'</p><p id="problem" role="status"></p></div>',
  [['Play privately',()=>{home();level=0;start()}],['Forget pass',()=>{clear();home()}],...(ready?[['Race again',async()=>{
   const el=$('problem'),btn=dialog.querySelector('.actions .primary');btn.disabled=true;
   try{await callRoom('gpReturn',auth(pass));if($('problem')!==el)return;home();level=0;start()}
@@ -91,7 +94,7 @@ function pilotTotals(b,d){
  if(d.paired||!d.remaining)document.querySelector('#stages').hidden=true;
  const qr=document.querySelector('#lobby img');
  const markup=(d.go===null&&d.remaining?'':pilotSummary(d).map(x=>'<div>'+x+'</div>').join(''))+
- '<small>'+(d.go===null&&!d.remaining?'Join window closed. Delete this room to open another.':'Replay day · '+pilotDate(b.tomorrow)+' MYT · Reopen the teacher link on this browser before midnight that day.')+'</small>'+
+ '<small>'+(d.go===null&&!d.remaining?'Join window closed. Delete this room to open another.':'Replay day · '+pilotDate(b)+' · Reopen the teacher link on this browser before midnight that day.')+'</small>'+
  (d.go!==null?'<details><summary>Show replay QR</summary><img alt="Replay on the same browser" width="174" height="174" src="'+qr.src+'"></details>':'');
  if(el.dataset.state!==markup.slice(0,markup.indexOf('</small>'))){
   const open=el.querySelector('details')?.open;
@@ -100,7 +103,7 @@ function pilotTotals(b,d){
  }
 }
 function pilotDownload(b,d){
- const rows=['Gecko Racing / Class pilot','Downloaded '+new Date().toISOString(),'Replay day '+pilotDate(b.tomorrow)+' Malaysia time',d.racers.length+' joined · '+d.paired+' completed both checks','',
+ const rows=['Gecko Racing / Class pilot','Downloaded '+new Date().toISOString(),'Replay day '+pilotDate(b),d.racers.length+' joined · '+d.paired+' completed both checks','',
  ...pairedLines(d),...pilotSummary(d),'','Counts use different graphs before and after. Feedback is optional. Skips are omitted.','Next-day starts count one voluntary replay per saved pass. Players without a pass or using another device are not counted.','These classroom observations cannot establish a learning effect.'];
  downloadFile('data:text/plain;charset=utf-8,'+encodeURIComponent(rows.join('\n')),'Gecko-Class-Pilot.txt')
 }

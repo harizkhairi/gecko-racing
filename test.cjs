@@ -48,6 +48,9 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  db.exec(fs.readFileSync(__dirname+'/0004_pilot_tomorrow.sql','utf8'));
  db.exec(fs.readFileSync(__dirname+'/0005_pilot_vote.sql','utf8'));
  db.exec(fs.readFileSync(__dirname+'/0006_pilot_returned.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0007_market.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0008_zone.sql','utf8'));
+ db.exec(fs.readFileSync(__dirname+'/0009_expiry.sql','utf8'));
  const {hourly}=await import('./hourly.mjs');
  {
   const h=WEEK.at(-1)[0]/3600+1;
@@ -128,6 +131,33 @@ console.log('Passed hourly alignment, data rejection, peaks, boosts and slopes i
  await post('gpClose',racer,403);time+=305000;
  await post('gpWait',mate,403);await post('gpClose',gp);await post('gpBoard',gp,403);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM grandprix').get().n,0);
+ for(const [zone,start,len] of [['America/New_York','2026-03-07T12:00:00Z',23],['America/New_York','2026-10-31T12:00:00Z',25],['Asia/Kolkata','2026-05-01T12:00:00Z',24],['Asia/Kathmandu','2026-05-01T12:00:00Z',24]]){
+  const oldTime=time;time=Date.parse(start);
+  const host=await post('gpCreate',{asset:0,offset:96,pilot:true,zone});
+  assert.equal((host.expires-host.tomorrow)/3600000,len);
+  const joined=await post('join',{room:host.room});
+  assert.equal(joined.zone,host.zone);assert.equal(joined.expires,host.expires);
+  await post('gpClose',host);time=oldTime
+ }
+ console.log('Passed local replay dates, 23/25-hour days and fractional time zones.');
+ {
+  const vm=require('node:vm');
+  const music=vm.runInNewContext(fs.readFileSync(__dirname+'/music.js','utf8')+';({tunes,arrange,makeVoice})',{addEventListener(){},document:{addEventListener(){}}});
+  assert.equal(music.tunes.length,7);
+  for(let i=0;i<7;i++){
+   const [name,bpm,key,mode,sound,chords,bass,kit,lines]=music.tunes[i];
+   assert.equal(chords.length,8);assert([bass,kit,...lines].every(v=>v.length===16));
+   for(let j=0;j<256;j++)music.arrange(i,j,(kind,n,d,v)=>assert(Number.isFinite(n)&&d>0&&v>0));
+   assert(music.makeVoice(sound,key,.18,24000).some(x=>Math.abs(x)>.1))
+  }
+  const market=vm.runInNewContext(fs.readFileSync(__dirname+'/feed.js','utf8')+';({verifyMarkets,verifySpot})');
+  const rows=WEEK.map(([t,p,v],i)=>[t,v,BONK[i][2],p,BONK[i][1],p,p,p]);
+  assert.equal(market.verifyMarkets(rows,rows.at(-1)[0]*1000).length,144);
+  assert.throws(()=>market.verifyMarkets(rows.slice(2)));
+  assert.throws(()=>market.verifySpot([[1,50]]));
+  console.log('Passed all seven arrangements and market data guards.')
+ }
+
  const pilot=await post('gpCreate',{asset:0,offset:96,pilot:true});
  const p1=await post('join',{room:pilot.room}),p2=await post('join',{room:pilot.room});
  assert.equal(p1.tomorrow,pilot.tomorrow);

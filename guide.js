@@ -20,7 +20,7 @@ function tourIntro(){
  '<div class="guideLine">'+drawChart(k)+'</div>'+credit(false)+'<h2>Remember the tallest hill.</h2>'+
  '<p>These 48 hourly prices become your road. Pick the higher dot for a head start. The kart drives itself.</p>'+
  '<div class="guideHint">Tap or press Space to jump over crabs.</div>'+
- '<p class="details">About 90 seconds · Play at your pace · Saved SOL prices</p>',
+ '<p class="details">'+(installed?'SOL · '+utcLabel(k.data.at(-1)[0]):'About 90 seconds · Play at your pace · Saved SOL prices')+'</p>',
  [['Home',home],['Start tour',()=>{home();academyLap={old:level,offset:96,guide:{}};level=0;start()},true]])
 }
 function tourFinishLap(a,q){
@@ -32,11 +32,11 @@ function tourFinishLap(a,q){
  '<p>Find the busiest hour in your replay.</p>',[['Home',home],['Explore replay',()=>replayLap(g),true]])
 }
 function poolTrial(pool=0,offset=96){
- home();academyLap={old:level,pool,offset};level=0;start()
+ home(true);academyLap={old:level,pool,offset};level=0;start()
 }
 function volumeText(v){return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':usd(Math.round(v))}
 function poolLab(g=null,pool=0,offset=96){
- home();
+ home(!!g);
  const pair=[boostCourse(0,offset),boostCourse(1,offset)],hours=pair.map(boostHours);
  const sum=pair.map(k=>k.data.reduce((s,r)=>s+r[2],0));
  const ask='Which pool traded more in 48 hours?';
@@ -44,11 +44,11 @@ function poolLab(g=null,pool=0,offset=96){
  let answer=null;
  const tabs=[0,1].map(i=>'<button data-pool="'+i+'">'+poolName(i)+'<small>'+volumeText(sum[i])+' traded</small></button>').join('');
  const question='<div id="poolAsk"><b>'+ask+'</b><div class="poolBtns">'+[0,1].map(i=>'<button data-guess="'+i+'">'+poolName(i)+'</button>').join('')+'</div></div>';
- const details='<details class="acSource"><summary>Saved Solana data · How it works</summary><p>Orca is a place to trade on Solana. Each pool is a different pair of assets. Each bar shows dollars traded in the hour ending at the price dot. Bar heights scale to each pool’s own maximum. M means million.</p><p>'+acTime(pair[0].data[0])+' – '+acTime(pair[0].data[47])+'</p><p>GeckoTerminal · '+[0,1].map(i=>'<a href="'+poolURL(i)+'" rel="noreferrer" target="_blank">'+poolName(i)+'</a>').join(' · ')+'</p></details>';
+ const details='<details class="acSource"><summary>'+(installed?'Track data':'Saved Solana data · How it works')+'</summary><p>Orca is a place to trade on Solana. Each pool is a different pair of assets. Each bar shows dollars traded in the hour ending at the price dot. Bar heights scale to each pool’s own maximum. M means million.</p><p>'+acTime(pair[0].data[0])+' – '+acTime(pair[0].data[47])+'</p><p>GeckoTerminal · '+[0,1].map(i=>'<a href="'+poolURL(i)+'" rel="noreferrer" target="_blank">'+poolName(i)+'</a>').join(' · ')+'</p></details>';
  academyCard('What moves a boost?',guideBand(g?'3 / 4':'48 HOURS','SOLANA · ORCA',3)+
  '<p>Switch trading pools. Same hills, one boost per 12 hours at the busiest hour.</p>'+
  '<div class="poolBtns">'+tabs+'</div><div id="poolArt"></div>'+credit()+'<div id="padList" aria-live="polite"></div>'+
- '<div class="poolDiff">Changing pools moves '+(diffs.length===1?'one boost':'these boosts')+' · '+diffs.join(' · ')+'</div>'+
+ '<div class="poolDiff">'+(diffs.length?'Changing pools moves '+(diffs.length===1?'one boost':'these boosts')+' · '+diffs.join(' · '):'Both pools boost at the same hours.')+'</div>'+
  question+details,g?[['Home',home]]:[['Home',home],['Other hours',()=>poolLab(null,pool,offset===96?48:96)],['Race this setup',()=>poolTrial(pool,offset),true]]);
  const draw=i=>{
   pool=i;

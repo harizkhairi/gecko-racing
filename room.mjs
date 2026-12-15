@@ -1,3 +1,19 @@
+// Compute calendar-day boundaries (including DST) in the teacher's IANA zone.
+function replayWindow(now,zone){
+ let fmt;
+ try{
+  if(typeof zone!=='string'||zone.length>64||!/^[A-Za-z0-9_+\/-]+$/.test(zone))zone='UTC';
+  fmt=new Intl.DateTimeFormat('en-US',{timeZone:zone,day:'numeric',month:'numeric',year:'numeric'})
+ }catch{fmt=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'})}
+ function boundary(t){
+  const day=fmt.format(t);let lo=t,hi=t+30*3600000;
+  while(lo+1<hi){const m=Math.floor((lo+hi)/2);if(fmt.format(m)===day)lo=m;else hi=m}
+  return hi
+ }
+ const tomorrow=boundary(now);
+ return {zone:fmt.resolvedOptions().timeZone,tomorrow,until:boundary(tomorrow)}
+}
+
 // Five-minute lessons. Only opaque tokens, slots, answer bits and star counts are stored.
 const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>abc[b%32]).join('');
@@ -5,15 +21,26 @@ const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-
 const reply=(json,status=200)=>Response.json(json,{status,headers:{'cache-control':'no-store'}});
 const fail=(error,status=400)=>reply({error},status);
 const okLevel=x=>Number.isInteger(x)&&x>=0&&x<5;
-export async function api(request,db,now=Date.now()){
+export async function api(request,db,now=Date.now(),context=null){
  if(request.method!=='POST'||request.headers.get('content-type')!=='application/json')return fail('Use the game to join.',405);
  const origin=request.headers.get('origin');
  if(origin&&new URL(request.url).origin!==origin)return fail('Use this game’s own classroom.',403);
- if(+request.headers.get('content-length')>650)return fail('Request too large.');
+ const limit=context&&request.headers.get('x-room-chart')==='1'?32768:650;
+ if(+request.headers.get('content-length')>limit)return fail('Request too large.');
  const body=await request.text();
- if(body.length>650)return fail('Request too large.');
+ if(body.length>limit)return fail('Request too large.');
  let obj;try{obj=JSON.parse(body)}catch{return fail('Invalid request.')}
  if(!obj||typeof obj!=='object')return fail('Invalid request.');
+ if(limit>650){
+  if(!['create','gpCreate'].includes(obj.action))return fail('Only a new room accepts a course.');
+  try{
+   const rows=verifyMarkets(obj.chart,now);
+   if(now-rows[143][0]*1000>10800000||rows.some(r=>r.slice(1).some(v=>v>1e15||v>0&&v<1e-15)))throw Error();
+   context.chart=rows
+  }catch{}
+  delete obj.chart;
+  if(JSON.stringify(obj).length>650)return fail('Request too large.')
+ }
  const {action,room,secret,start,stars,round,right}=obj;
  const sql=(q,...args)=>db.prepare(q).bind(...args);
  if(typeof action==='string'&&action.startsWith('gp'))return prix(sql,obj,now);
@@ -59,25 +86,25 @@ async function prix(sql,obj,now){
  const expired=()=>fail('This Grand Prix has ended.',403);
  if(action==='gpCreate'){
   if(!Number.isInteger(asset)||asset<0||asset>5||!Number.isInteger(offset)||offset<0||offset>96)return fail('Choose a course.');
-  // A pilot spans two calendar dates in Malaysia. Ordinary rooms keep their short TTL.
-  const tomorrow=obj.pilot===true?(Math.floor((now+28800000)/86400000)+1)*86400000-28800000:0;
-  await sql('DELETE FROM grandprix WHERE stop<=? AND (tomorrow=0 OR tomorrow+86400000<=?)',now-300000,now).run();
+  // A class uses the teacher’s calendar, even if players join abroad.
+  const {tomorrow,zone,until}=obj.pilot===true?replayWindow(now,obj.zone):{tomorrow:0,zone:'UTC',until:0};
+  await sql('DELETE FROM grandprix WHERE stop<=? AND (tomorrow=0 OR coalesce(nullif(expires,0),tomorrow+86400000)<=?)',now-300000,now).run();
   const code=random(8),token=random(32),stop=now+300000;
-  const r=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset,tomorrow) SELECT ?,?,0,?,?,?,? WHERE (SELECT count(*) FROM grandprix WHERE slot=0 AND stop>?)<200',code,await digest(token),stop,asset,offset,tomorrow,now).run();
+  const r=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset,tomorrow,zone,expires) SELECT ?,?,0,?,?,?,?,?,? WHERE (SELECT count(*) FROM grandprix WHERE slot=0 AND stop>?)<200',code,await digest(token),stop,asset,offset,tomorrow,zone,until,now).run();
   if(!r.meta.changes)return fail('Try again later.',429);
-  return reply({gp:true,room:code,secret:token,asset,offset,stop,tomorrow})
+  return reply({gp:true,room:code,secret:token,asset,offset,stop,tomorrow,zone,expires:until})
  }
  if(typeof room!=='string'||!/^[A-Z2-9]{8}$/.test(room))return fail('Check the room code.');
  if(action==='join'){
   const token=random(32);
-  const player=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset,tomorrow) SELECT ?,?,max(slot)+1,max(stop),max(asset),max(offset),max(tomorrow) FROM grandprix WHERE room=? AND stop>? AND launch=0 HAVING count(*) BETWEEN 1 AND 40 RETURNING slot,asset,offset,stop,tomorrow',room,await digest(token),room,now).first();
+  const player=await sql('INSERT INTO grandprix(room,ticket,slot,stop,asset,offset,tomorrow,zone,expires) SELECT ?,?,max(slot)+1,max(stop),max(asset),max(offset),max(tomorrow),max(zone),max(expires) FROM grandprix WHERE room=? AND stop>? AND launch=0 HAVING count(*) BETWEEN 1 AND 40 RETURNING slot,asset,offset,stop,tomorrow,zone,expires',room,await digest(token),room,now).first();
   if(!player)return fail('Room full, already racing or code incorrect.');
   return reply({...player,gp:true,room,secret:token})
  }
  if(typeof secret!=='string'||!/^[A-Z2-9]{32}$/.test(secret))return fail('Please rejoin.',403);
  const key=await digest(secret);
  const who=await sql('SELECT * FROM grandprix WHERE room=? AND ticket=?',room,key).first();
- if(!who||(who.tomorrow?who.tomorrow+86400000:who.stop+300000)<=now)return expired();
+ if(!who||(who.tomorrow?(who.expires||who.tomorrow+86400000):who.stop+300000)<=now)return expired();
  if(who.tomorrow&&who.slot>0){
   if(action==='gpVote'){
    if(who.post.length!==3||now>=who.stop+300000||typeof obj.vote!=='string'||!(/^[012x]{2}$/.test(obj.vote))||obj.vote==='xx')return fail('Check your responses.');

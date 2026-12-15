@@ -148,7 +148,7 @@ function grandBanner(){
 }
 function prixWall(){
  clearInterval(boardTick);dialog.classList.add('wall','grand');
- const host=board,link=location.origin+'/#join='+host.room,qr=qrcode(0,'M');qr.addData(link);qr.make();
+ const host=board,link=location.origin+'/'+langQuery()+'#join='+host.room,qr=qrcode(0,'M');qr.addData(link);qr.make();
  panel(host.tomorrow?'Class pilot':'Class Grand Prix','<div id="lobby"><div><img width="174" height="174" alt="Join the Grand Prix" src="'+qr.createDataURL(6,24)+'"><b id="pin">'+host.room+'</b></div><div><h2>'+gpNames[host.asset]+' · 3 races</h2><p>Scan to join. Complete the warm-up and wait for the flag.</p><small>5 minutes to join · Up to 40 racers</small></div></div>'+
  '<div id="gpStatus" role="status"></div><img id="stages" hidden alt="Peak, direction, volume" src="'+grandBanner()+'"><div id="lanes"></div><div id="growth"></div><div id="pilotTotals" hidden></div><p id="problem"></p>',
  [['Close room',closeRoomPrompt],['Copy join link',async()=>{try{await navigator.clipboard.writeText(link);$('problem').textContent='Copied!'}catch{$('problem').textContent=link}}],['Save recap',prixReport],['Start race',async()=>{
