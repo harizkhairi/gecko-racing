@@ -2,7 +2,22 @@
 
 **Can two graphs show identical prices and still look completely different?** Children race a real price line, then use the evidence from their lap to answer a graph question. Teachers get short lessons they can run on shared devices without a wallet or student accounts.
 
-**[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the 2:20 film](https://youtu.be/eiFmfWVd9sw) · [English captions](demo.srt) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
+**[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the submitted 90-second demo](https://youtu.be/d8-AMQ5Q8Ng) · [Earlier 2:20 walkthrough](https://youtu.be/eiFmfWVd9sw) · [Earlier film captions](demo.srt) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
+
+## [Minute race](https://gecko-racing.harizkhairi116.workers.dev/#minute)
+
+Open **Race hub → Minute race**. Pick the line with the wider swing. Tap to jump on the top road. The lower kart is computer controlled and follows the preceding day's prices. Finish two quick questions about direction and volume. The lap time and the three answers are scored separately. There is no quiz timer.
+
+**Try it with a class.** Ask “Could a coin move a lot and still end where it started?” Use **Inspect hours** to compare both prices at the same UTC hour. Jump to each boost and check the preceding hour’s trading volume. Change the pool in [practice](https://gecko-racing.harizkhairi116.workers.dev/#coins) while keeping the coin the same. Which features move?
+
+- The daily pairing rotates at midnight UTC across five price series and two Solana pools. The latest 24 hourly samples and the preceding 24 are pinned when you open the challenge. The windows can advance between attempts. The displayed timestamp belongs to the data. Saved examples work during outages.
+- Both lines start at zero on a shared percentage scale. Range is the high minus the low divided by the starting price. Range and final change are scored to 0.01 percentage point. The earliest maximum in each 12-hour block sets a boost for both lanes.
+- [My week](https://gecko-racing.harizkhairi116.workers.dev/#report) records only the first daily completion per UTC date on this browser. It keeps seven days of dates and answer flags. Practice does not count. Practice your lowest-scoring skill using a different window, or clear the record on that screen. A shared device may represent many people. These scores are not adoption evidence.
+- [Solana Island](https://gecko-racing.harizkhairi116.workers.dev/#island) compares equal cargo against GeckoTerminal’s USD reserves for two Orca pools. The simulated speed multiplier is 1 / (1 + 2 × √(cargo / reserves)). This is a teaching analogy. It does not model execution, liquidity distribution or actual price impact. Missing readings park the kart.
+- On supported browsers you can install the game from the browser menu. After a successful online load and service worker install, the self-contained game opens offline. The worker caches only the game page. Live data and shared rooms require a connection. The downloadable HTML runs by itself.
+- New Minute race instructions are available in English, Malay and Spanish. Other locales use the existing translated labels with an English fallback.
+
+
 
 ## [Developer](https://gecko-racing.harizkhairi116.workers.dev/#developer)
 
@@ -210,6 +225,7 @@ With Node.js 24 or newer, run these from the repository root.
 
 ```sh
 node test.cjs
+node minute.test.cjs
 node build.cjs
 node preview.mjs
 ```

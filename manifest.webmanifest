@@ -1,0 +1,10 @@
+{
+ "name":"Gecko Racing · World Tour","short_name":"Gecko Racing",
+ "description":"Race a real price chart. Learn one graph skill at a time.",
+ "start_url":"/","scope":"/","display":"standalone",
+ "theme_color":"#112745","background_color":"#56c9f3",
+ "icons":[
+  {"src":"/icon-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"/icon-512.png","sizes":"512x512","type":"image/png"}
+ ]
+}

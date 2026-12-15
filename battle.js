@@ -162,10 +162,11 @@ function paintBattle(){
    const y=Y(a.x)-a.z*z;
    if(a.z>0)oval(x0,Y(a.x)+2,12,2,1);
    if(a.boost>0)for(let i=0;i<4;i++)box(x0-32-i*4,y-6-i*3,8+i*2,1,i%2?61:7);
-   gecko(x0,y-(1-m)*half*1.4,t,scale,a.z>5?-a.vy*.0002:pitch,a.boost>0,a.vy,a.slow>.42,false,!!a.endTime,j?1:0,0,0,reduced?0:a.x*z/5)
+   c.save();if(j&&pair.minute)c.globalAlpha=.65;
+   gecko(x0,y-(1-m)*half*1.4,t,scale,a.z>5?-a.vy*.0002:pitch,a.boost>0,a.vy,a.slow>.42,false,!!a.endTime,j?1:0,0,0,reduced?0:a.x*z/5);c.restore()
   }
   const label=pair.names[j];
-  tileFrame(7,6,89,16,0);text((j?'CPU':'YOU')+' / '+label,51,11,color,1);
+  tileFrame(7,6,89,16,0);text((j?(pair.minute?'GHOST':'CPU'):'YOU')+' / '+label,51,11,color,1);
   const l=W===240?101:108,bar=W===240?58:150;
   stepped(l,8,bar,12,0);box(l+4,13,bar-8,2,3);
   const pct=cap(a.x/k.finish,0,1);box(l+4,13,(bar-8)*pct,2,color);ball(l+4+(bar-8)*pct,14,3,color);
@@ -184,6 +185,7 @@ function matchPlot(pair){
  return '<svg class="bPlot" viewBox="0 0 380 98" role="img" aria-label="Change from the starting price"><path d="M12 13H368 M12 49H368 M12 85H368" stroke="#344465"/><path stroke="#b1b8c4" stroke-dasharray="4 5" d="M12 '+(85+72*pair.min/pair.range)+'h356"/>'+paths.join('')+'<path id="hourMarker" stroke="#fff9de" d="M368 5v88"/></svg>'
 }
 function battleReport(){
+ if(battle.pair.minute)return minuteFlag(battle);
  const {pair,guess,racers}=battle,ans=battleAnswer(pair,pair.mode),turn=pair.mode===2;
  const times=racers.map(a=>a.endTime.toFixed(2)),win=times[0]===times[1]?'Dead heat':+times[0]<+times[1]?'You won!':'CPU won';
  const verdict=ans===2?'Same':pair.names[ans];

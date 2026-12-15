@@ -176,7 +176,7 @@ function openCircuit(pool=0){
  '<div class="wxLinks">'+[0,1].map(i=>'<button data-ship="'+i+'">'+poolName(i)+'</button>').join('')+'</div>'+
  '<div id="seaReport"></div>'+
  '<details><summary>More about this circuit</summary><p>The boats show network activity. More transactions mean more boats. Faster slots move them faster.</p><p>A slot is a chance to add a block. The numbers average five recent samples. Votes are excluded.</p><p>Bigger islands mean more money in the pool. The busiest trading hours place the boosts.</p><p>Trading volume is the value traded in one day. Liquidity is the value held in the pool when checked.</p><p>The scenery never changes your speed.</p><a target="_blank" rel="noreferrer" href="https://solana.com/docs/rpc/http/getrecentperformancesamples">Solana RPC</a></details>'+credit()+'</section>',
- [['Home',home],['Market Weather',marketPage],['Race the circuit',()=>{
+ [['Home',home],['Market Weather',marketPage],['Solana Island',minuteIsland],['Race the circuit',()=>{
   const frozen=networkView;
   home(true);academyLap={old:level,pool:frozen.pool,offset:96,sea:frozen};level=0;start()
  },true]]);

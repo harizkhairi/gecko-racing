@@ -62,11 +62,13 @@ function modeButton(id,icon,title,note){
 function raceHub(){
  home();
  panel('Race hub','<div class="tickets">'+
+ modeButton('openSprint',0,'Minute race','Two days. One lap. Three questions.')+
  modeButton('stormRace',3,'Beat my ghost','Set a lap for a friend to chase')+
  modeButton('hourRace',hourLevel(utcHour()),'Hourly race','One course for the hour')+
  modeButton('dayPuzzle',4,'Daily mystery','Read the hills. Reveal the source.')+
  modeButton('oldCup',1,'Daily cup','Collect stars and save your card')+
  '</div>',[['Home',home],['Market battle',()=>battleLobby(),true],['Pool race',()=>poolLab()],['Quick tour',tourIntro,true]]);
+ $('openSprint').onclick=()=>minuteLobby();
  $('hourRace').onclick=()=>hourLobby();
  $('dayPuzzle').onclick=mysteryLobby;
  $('stormRace').onclick=()=>ghostLobby();
@@ -335,6 +337,10 @@ function eventHash(){
  else if(f==='#mystery')mysteryLobby();
  else if(f==='#ghost')ghostLobby();
  else if(f==='#hub')raceHub()
+ else if(f==='#minute')minuteLobby()
+ else if(f==='#island')minuteIsland()
+ else if(f==='#coins')minutePick()
+ else if(f==='#report')minuteReport()
  else if(f==='#weather')marketPage()
  else if(f==='#circuit')openCircuit()
  else if(f==='#cup'){home();daily()}
