@@ -983,7 +983,7 @@ function sticker(i){
 let paintBanner=null;
 function decorate(title){
  paintBanner=null;
- const style=title==='Garage'?'garage':title==='Daily cup'?'daily':title==='Class cup'?'duel':title==='Classroom'?'school':/wins!|Dead heat/.test(title)?'win':title==='Sticker book'?'album':'';
+ const style=title==='Developer'?'dev':title==='Garage'?'garage':title==='Daily cup'?'daily':title==='Class cup'?'duel':title==='Classroom'?'school':/wins!|Dead heat/.test(title)?'win':title==='Sticker book'?'album':'';
  dialog.dataset.art=style;
  if(!style||style==='album')return;
  const pic=sprite(220,64,()=>{}),surface=pic.getContext('2d');
@@ -994,7 +994,13 @@ function decorate(title){
   last=tick;
   const t=tick/12,old=c;c=surface;
   c.imageSmoothingEnabled=false;
-  if(style==='garage'){
+  if(style==='dev'){
+   blit(sky,0,-40);blit(isles[0],30,6);breeze(trees[0],-42,-19,t);breeze(trees[1],156,-18,t+.7);
+   box(0,52,220,12,0);box(0,51,220,2,7);checker(-F(mod(t*36,12)),56,39,1,1,7);
+   for(const x of [58,161]){box(x,20,2,31,1);flag(x,18,x<100?-1:1)}
+   oval(110,53,29,2,0);gecko(110,52,t,1,0,false,0,false,false,true,save.skin,save.kit,save.hat,t*5);
+   if(mod(t,3)<.65)gleam(136,14,55,2);
+  }else if(style==='garage'){
    bands(0,2,47,3);for(let i=0;i<8;i++)box(0,i*6,220,1,1);
    for(let x of [14,201]){box(x,0,6,48,0);box(x+2,0,1,48,4)}
    for(let j=0;j<4;j++){stripe(25,42-j*10,26,10,0);stripe(27,44-j*10,22,5,2);box(28,44-j*10,16,1,4)}

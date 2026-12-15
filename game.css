@@ -651,3 +651,28 @@ dialog:has(.harbor) .actions{margin:12px auto 3px}
  .wxLinks button,dialog:has(.harbor) .actions button{padding:4px;min-height:31px}
 }
 @media(max-height:600px) and (orientation:portrait){.harbor .wxMetric{padding-block:2px}}
+
+/* Developer pass */
+dialog[data-art=dev]{background:#fff9de;width:min(460px,94vw);padding:18px;border-radius:10px}
+dialog[data-art=dev] #heading{font:16px Heavy,system-ui;text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+dialog[data-art=dev] .banner{margin:0;border-radius:4px;image-rendering:pixelated}
+.pitPass h2{font:clamp(26px,6vw,36px)/1.1 Racing;margin:18px 0;color:#10192f}
+.pitLinks{display:flex;gap:12px}
+.pitLinks a{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;padding:12px;background:#a9eaff;border:3px solid #10192f;box-shadow:0 3px #10192f;border-radius:5px;text-align:left;text-decoration:none}
+.pitLinks a+a{background:#90efd3}
+.pitLinks a:hover{background:white}
+.pitLinks strong,.pitLinks small{display:block;line-height:1.4}
+.pitLinks strong{font:18px Heavy}
+.pitLinks small{font-size:13px}
+.pitLinks svg{width:16px;stroke-width:2}
+.pitSource{display:inline-block;margin:14px 0 0;padding:8px 0;font:14px Bold;text-underline-offset:4px}
+dialog[data-art=dev] .actions{margin:6px 0 3px}
+@media(max-width:400px){dialog[data-art=dev]{padding:12px}.pitLinks{gap:8px}.pitLinks a{padding:10px 6px}.pitLinks small{font-size:11px}.pitLinks svg{width:12px}}
+@media(max-height:470px) and (min-width:580px){
+ dialog[data-art=dev]{width:min(720px,95vw);padding:14px}
+ dialog[data-art=dev] #content{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;column-gap:16px}
+ dialog[data-art=dev] #heading{grid-column:1/-1}
+ .pitPass h2{margin:0 0 10px;font-size:26px}
+ .pitLinks a{padding:8px}.pitLinks small{font-size:11px}.pitSource{margin:7px 0 0}
+ dialog[data-art=dev] .actions{grid-column:1/-1;justify-self:center;width:40%}
+}

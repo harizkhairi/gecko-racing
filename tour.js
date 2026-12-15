@@ -17,7 +17,7 @@ function currentCourse(){
  return makeCourse(currency()==='SOL'?(fresh?week:WEEK):(fresh?second:BONK),level,installed?96:undefined)
 }
 function help(){
- panel('Ready to roll?','<div class="info"><p><b>Choose the higher dot for turbo.</b> Then tap or press Space to jump. The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Grab the pink gem.</b> It unlocks gear in your garage. The busiest trading hour in each set of 12 puts a blue boost on the road.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Race!',start,true]])
+ panel('Ready to roll?','<div class="info"><p><b>Choose the higher dot for turbo.</b> Then tap or press Space to jump. The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Grab the pink gem.</b> It unlocks gear in your garage. The busiest trading hour in each set of 12 puts a blue boost on the road.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Developer',()=>developerPage(help)],['Race!',start,true]])
 }
 function garage(){
  const count=save.treasures.length;

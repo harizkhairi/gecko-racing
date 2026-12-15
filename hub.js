@@ -341,6 +341,7 @@ function eventHash(){
  else if(f.startsWith('#cup=')){home();openCup(f.slice(5))}
  else if(f==='#battle')battleLobby()
  else if(f==='#tour')tourIntro()
+ else if(f==='#developer'){home();developerPage()}
  else if(f==='#pools')poolLab()
  else if(f==='#academy')academyCase()
  else if(f==='#detective')academyCase(6)

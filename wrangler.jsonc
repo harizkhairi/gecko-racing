@@ -1,0 +1,16 @@
+{
+  "name": "gecko-racing",
+  "main": "build/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "node build.cjs" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gecko-racing",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "."
+    }
+  ]
+}

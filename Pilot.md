@@ -4,7 +4,7 @@
 
 ### A week of short lessons
 
-Open the [five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) and choose **Teacher kit → Worksheet** to download the two-page handout. Print the second page for players and separate the graphs before handing them out. The [teacher kit](https://gecko-racing.victoriousrose7.chatgpt.site/#teacher) also accepts group counts for the one-device peak activity below. Keep the form on a separate screen or enter totals after the activity. The form forgets its values when closed. Select **Save totals** to keep the local report.
+Open the [five-day plan](https://gecko-racing.harizkhairi116.workers.dev/#week) and choose **Teacher kit → Worksheet** to download the two-page handout. Print the second page for players and separate the graphs before handing them out. The [teacher kit](https://gecko-racing.harizkhairi116.workers.dev/#teacher) also accepts group counts for the one-device peak activity below. Keep the form on a separate screen or enter totals after the activity. The form forgets its values when closed. Select **Save totals** to keep the local report.
 
 For voluntary replay, offer a second lap with no reward or penalty. Count the players who choose to repeat among those who completed both checks. Keep skipped observations blank. A repeat lap indicates immediate interest. To check return use, offer a second optional session on another day and count returning volunteers anonymously. Record the group size and any scheduling constraints with that count.
 

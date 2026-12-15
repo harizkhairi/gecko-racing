@@ -1,5 +1,5 @@
 let board=null,boardTick=null,boardRequest=false;
-const roomURL='https://gecko-racing.victoriousrose7.chatgpt.site/';
+const roomURL=/^https?:$/.test(location.protocol)?location.origin+'/':'https://gecko-racing.harizkhairi116.workers.dev/';
 const nick=i=>['Blue','Red','Sunny','Mint','Plum'][Math.floor((i-1)/8)]+' '+['Otter','Panda','Tiger','Gecko','Koala','Turtle','Owl','Lynx'][(i-1)%8];
 async function callRoom(action,v={}){
  if(location.protocol==='file:')throw Error('Rooms need the online game. Two players works on this device.');

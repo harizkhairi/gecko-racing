@@ -2,22 +2,26 @@
 
 **Can two graphs show identical prices and still look completely different?** Children race a real price line, then use the evidence from their lap to answer a graph question. Teachers get short lessons they can run on shared devices without a wallet or student accounts.
 
-**[Start the 90-second tour](https://gecko-racing.victoriousrose7.chatgpt.site/#tour)** · [Watch the 2:20 film](https://youtu.be/eiFmfWVd9sw) · [English captions](demo.srt) · [Play freely](https://gecko-racing.victoriousrose7.chatgpt.site/) · [Run locally](#run-it-yourself)
+**[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the 2:20 film](https://youtu.be/eiFmfWVd9sw) · [English captions](demo.srt) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
+
+## [Developer](https://gecko-racing.harizkhairi116.workers.dev/#developer)
+
+Open **Settings → Developer** or **How to play → Developer** to see the kart from your garage and links to [Hariz Khairi on LinkedIn](https://www.linkedin.com/in/harizkhairi/) and [GitHub](https://github.com/harizkhairi). The profile card uses the game’s own artwork. External profile links open in a separate tab.
 
 ## What changed while I was away?
 
-Open **[Market Weather](https://gecko-racing.victoriousrose7.chatgpt.site/#weather)** from the clock. Compare SOL and Bitcoin in under a minute. Slide through the last 24 hours on a shared percentage scale. The final change answers where the price ended. The range answers how far apart the high and low were. Compare SOL's range with the preceding day.
+Open **[Market Weather](https://gecko-racing.harizkhairi116.workers.dev/#weather)** from the clock. Compare SOL and Bitcoin in under a minute. Slide through the last 24 hours on a shared percentage scale. The final change answers where the price ended. The range answers how far apart the high and low were. Compare SOL's range with the preceding day.
 
 - Both lines use 25 hourly USD observations including both endpoints. Adjacent windows share one boundary. Range is 100 × (high − low) ÷ starting price. The sky reflects SOL's range rounded to two decimal places. Clear means under 2%, cloudy means 2% to under 5%, and storms start at 5%. These are game conventions for past movement. They carry no prediction or trading advice.
 - The report can refresh from the SOL and BTC charts when another feed is missing. The circuit and Daily Cup can refresh independently with SOL, BONK and both pool series. Check the UTC end time. **All prices** shows the five latest quotes separately. **Market battle** opens the longer 48-point race comparison, with its own timestamp.
-- **[Solana Circuit](https://gecko-racing.victoriousrose7.chatgpt.site/#circuit)** shows the two Orca pools. Compare the USD traded in the latest 24 complete hours with the previous 24. Switch pools to change the boost hours on the same 48-point SOL price road. The island size uses the square root of GeckoTerminal pool reserves in USD, capped for the screen. The liquidity check has a separate time from the hourly bars.
+- **[Solana Circuit](https://gecko-racing.harizkhairi116.workers.dev/#circuit)** shows the two Orca pools. Compare the USD traded in the latest 24 complete hours with the previous 24. Switch pools to change the boost hours on the same 48-point SOL price road. The island size uses the square root of GeckoTerminal pool reserves in USD, capped for the screen. The liquidity check has a separate time from the hourly bars.
 - The Worker requests five [Solana mainnet performance samples](https://solana.com/docs/rpc/http/getrecentperformancesamples) from the public RPC. A direct browser fallback uses [PublicNode](https://solana.publicnode.com/). Non-vote transactions and slots are each divided by total sample seconds. Boats represent roughly 300 non-vote transactions per second each, rounded up and capped at ten. Slot rate controls drift. These network-wide observations are separate from Orca trades. They affect scenery only. Checks run while the circuit panel is visible, at most once a minute for activity and once every five minutes for reserves. Last known readings retain their check times. Missing readings omit the corresponding scenery. A race can start offline.
-- **[Daily Cup](https://gecko-racing.victoriousrose7.chatgpt.site/#cup)** lets a friend chase your score. Choose **Challenge a friend** at the finish for a QR code and link. The fragment carries the UTC day, source type, course fingerprint and a self-reported score. A different course or expired day blocks the comparison. Finishes are counted on this device only. They do not measure unique players or adoption.
+- **[Daily Cup](https://gecko-racing.harizkhairi116.workers.dev/#cup)** lets a friend chase your score. Choose **Challenge a friend** at the finish for a QR code and link. The fragment carries the UTC day, source type, course fingerprint and a self-reported score. A different course or expired day blocks the comparison. Finishes are counted on this device only. They do not measure unique players or adoption.
 
 These additions were built on 15 December 2026. The guided tour still opens the same saved example as the film.
 
 
-## [Battle of the Markets](https://gecko-racing.victoriousrose7.chatgpt.site/#battle)
+## [Battle of the Markets](https://gecko-racing.harizkhairi116.workers.dev/#battle)
 
 Predict a result, then drive the top kart. The computer drives the bottom kart using the same fixed-step physics. Jump with a tap or Space. Whoever crosses first wins the race. Check your prediction separately by sliding through both price histories on the finish screen.
 
@@ -38,7 +42,7 @@ The guided tour freezes the published film example. A **Market battle** button o
 
 No key or installation needed. Open `index.html` in a modern browser and choose **Race hub → Quick tour** to run the same tour offline. For a full local classroom server, see [setup](#run-it-yourself).
 
-[Pool race](https://gecko-racing.victoriousrose7.chatgpt.site/#pools) lets you drive either setup. [Five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) includes printable checks. [Play Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) to compare results on unfamiliar charts.
+[Pool race](https://gecko-racing.harizkhairi116.workers.dev/#pools) lets you drive either setup. [Five-day plan](https://gecko-racing.harizkhairi116.workers.dev/#week) includes printable checks. [Play Solo Grand Prix](https://gecko-racing.harizkhairi116.workers.dev/#solo) to compare results on unfamiliar charts.
 
 ![Gecko jumping over a crab on Coconut Coast](leap.png)
 
@@ -54,23 +58,23 @@ Choose **Race!** Pick A or B on the price chart, press 1 or 2, or skip. A higher
 
 ## Gecko Academy
 
-[Can you trust this graph?](https://gecko-racing.victoriousrose7.chatgpt.site/#academy) shows two very different rides. Look at the dollar values, choose which price range is bigger, then move the slider until both scales match. The first pair uses identical SOL prices. In later pairs the windows can differ. Race graph A to feel that exact line under the kart.
+[Can you trust this graph?](https://gecko-racing.harizkhairi116.workers.dev/#academy) shows two very different rides. Look at the dollar values, choose which price range is bigger, then move the slider until both scales match. The first pair uses identical SOL prices. In later pairs the windows can differ. Race graph A to feel that exact line under the kart.
 
-[Data Detective](https://gecko-racing.victoriousrose7.chatgpt.site/#detective) asks when the most money changed hands. Slide across 48 hours to compare the CoinGecko price with dollars traded in Orca’s SOL/USDC pool on Solana. In the offline example, hour 27 has the highest price. Hour 46 has the most volume. The bars describe one pool. Each bar covers the hour ending at the marked price time.
+[Data Detective](https://gecko-racing.harizkhairi116.workers.dev/#detective) asks when the most money changed hands. Slide across 48 hours to compare the CoinGecko price with dollars traded in Orca’s SOL/USDC pool on Solana. In the offline example, hour 27 has the highest price. Hour 46 has the most volume. The bars describe one pool. Each bar covers the hour ending at the marked price time.
 
 ![Comparing price and volume in Gecko Academy](academy.png)
 
 - Eight scale puzzles and eight investigations use the active set of readings. Home → Academy opens an untried scale puzzle when available. The direct links start at the first example for group discussion.
-- [Skill passport](https://gecko-racing.victoriousrose7.chatgpt.site/#passport) keeps one first answer per distinct World Tour or Academy question in this browser. Choose a skill to practise it. The recommendation favours the lowest first-answer accuracy with untried cases. Clear the passport between players on a shared device. This is a practice aid, separate from classroom totals.
-- [Five-day plan](https://gecko-racing.victoriousrose7.chatgpt.site/#week) pairs each world with a discussion question. [Teacher kit](https://gecko-racing.victoriousrose7.chatgpt.site/#teacher) offers a [printable worksheet](Gecko-Academy.html) and a local download of teacher-entered group counts. See [Pilot.md](Pilot.md) for the protocol. Automated playtests verify behaviour. No classroom outcomes are claimed.
+- [Skill passport](https://gecko-racing.harizkhairi116.workers.dev/#passport) keeps one first answer per distinct World Tour or Academy question in this browser. Choose a skill to practise it. The recommendation favours the lowest first-answer accuracy with untried cases. Clear the passport between players on a shared device. This is a practice aid, separate from classroom totals.
+- [Five-day plan](https://gecko-racing.harizkhairi116.workers.dev/#week) pairs each world with a discussion question. [Teacher kit](https://gecko-racing.harizkhairi116.workers.dev/#teacher) offers a [printable worksheet](Gecko-Academy.html) and a local download of teacher-entered group counts. See [Pilot.md](Pilot.md) for the protocol. Automated playtests verify behaviour. No classroom outcomes are claimed.
 
 ## Race Hub
 
 Open **Race hub** on the title screen. Each mode has a direct link.
 
-- [Beat my ghost](https://gecko-racing.victoriousrose7.chatgpt.site/#ghost) starts on the stormy lighthouse course. Set a lap, then choose **Challenge**. Have a friend scan the QR code or copy the link. Stars decide the winner, then time. The finish quiz is separate. A friend can send back their own run.
-- [Hourly race](https://gecko-racing.victoriousrose7.chatgpt.site/#hourly) changes on the UTC hour. Race the same hills as other players on that hour’s shared course or pick **Last hour**. Your best run stays in your browser. A race already underway keeps its original course.
-- [Daily mystery](https://gecko-racing.victoriousrose7.chatgpt.site/#mystery) hides the source of a chart until you answer two questions about the peak and overall direction. Each question is worth up to 3 bonus points. A new puzzle starts at midnight UTC. Five successive days cover all five sources.
+- [Beat my ghost](https://gecko-racing.harizkhairi116.workers.dev/#ghost) starts on the stormy lighthouse course. Set a lap, then choose **Challenge**. Have a friend scan the QR code or copy the link. Stars decide the winner, then time. The finish quiz is separate. A friend can send back their own run.
+- [Hourly race](https://gecko-racing.harizkhairi116.workers.dev/#hourly) changes on the UTC hour. Race the same hills as other players on that hour’s shared course or pick **Last hour**. Your best run stays in your browser. A race already underway keeps its original course.
+- [Daily mystery](https://gecko-racing.harizkhairi116.workers.dev/#mystery) hides the source of a chart until you answer two questions about the peak and overall direction. Each question is worth up to 3 bonus points. A new puzzle starts at midnight UTC. Five successive days cover all five sources.
 - **Daily cup** offers a score card, local streak and a same-course challenge link.
 
 A ghost link carries a version, course reference, consistency check, turbo flag and jump timing in its URL fragment. A second browser replays the same 120 Hz simulation to calculate the kart positions, time and stars. No player record is uploaded. Anyone with the link can race the ghost. Only share it with people you know. This is friendly competition with no prizes or verified public leaderboard.
@@ -92,7 +96,7 @@ Find gems in three different worlds to open **Starfall Sprint** in Garage → St
 
 ## Try the lesson on one device
 
-Open [Solo Grand Prix](https://gecko-racing.victoriousrose7.chatgpt.site/#solo) or choose **Classroom → Solo Grand Prix**. This is the self-guided version of the class lesson. It works offline with no account, room or second device.
+Open [Solo Grand Prix](https://gecko-racing.harizkhairi116.workers.dev/#solo) or choose **Classroom → Solo Grand Prix**. This is the self-guided version of the class lesson. It works offline with no account, room or second device.
 
 1. Answer three warm-up questions about a peak, direction and trading volume.
 2. Race Coconut Coast, Volcano Valley and Ocean Rush on the room’s SOL and Orca SOL/USDC data. Each race awards up to 24 stars, 2 turbo points and 6 points for reading the finish graph.
@@ -102,7 +106,7 @@ Each skill uses two distinct 12-hour windows outside its own race. The graphs ar
 
 ## Class pilot
 
-[Open the teacher link](https://gecko-racing.victoriousrose7.chatgpt.site/#pilot) in a regular browser. Use with school and family permission. Choose **Open class**, share the room QR or join link with up to 40 players, then press **Start race** after the three warm-up questions. The join window lasts five minutes. The three races and three final questions have a separate five-minute timer. Allow a few minutes for optional feedback.
+[Open the teacher link](https://gecko-racing.harizkhairi116.workers.dev/#pilot) in a regular browser. Use with school and family permission. Choose **Open class**, share the room QR or join link with up to 40 players, then press **Start race** after the three warm-up questions. The join window lasts five minutes. The three races and three final questions have a separate five-minute timer. Allow a few minutes for optional feedback.
 
 Choose **Keep for tomorrow**. Reopen the teacher link in the same browser. Offer the same join link on the next calendar day in the teacher’s time zone, recorded when the room opened. Only finishers who chose to save a temporary pass and start a replay in the same browser count, once per pass. A browser change or a declined pass misses a return. Opening a link alone does not count. Save the group report before midnight on replay day, then delete the room. These observations cannot establish a learning effect.
 
@@ -158,7 +162,7 @@ node -e "const {WEEK,BONK}=require('./week.js'); const hours=WEEK.slice(-48); co
 | Orca SOL/USDC boosts | Hours 10, 19, 25, 46 |
 | Orca BONK/SOL boosts | Hours 10, 19, 25, 45 |
 
-In [Compare pools](https://gecko-racing.victoriousrose7.chatgpt.site/#pools), the SOL price line stays fixed. Only the volume input changes. Open **Saved Solana data** to inspect the pool links and UTC range. [guide.js](guide.js) checks the timestamps and [courses.js](courses.js) picks the highest volume in each 12-hour block. Refreshing a rolling feed later can give a different time window.
+In [Compare pools](https://gecko-racing.harizkhairi116.workers.dev/#pools), the SOL price line stays fixed. Only the volume input changes. Open **Saved Solana data** to inspect the pool links and UTC range. [guide.js](guide.js) checks the timestamps and [courses.js](courses.js) picks the highest volume in each 12-hour block. Refreshing a rolling feed later can give a different time window.
 
 ### What has been tested
 
@@ -216,3 +220,19 @@ Tests cover all 97 paired pool windows, replay seeking, 16 Academy cases, first-
 
 
 Built for Long Tail 2026, Consumer Apps, with Codex coding assistance. The kart, characters and scenery are drawn in Canvas. The demo uses recorded browser gameplay, a test classroom, animated graphs, original music and synthetic narration generated locally with Kokoro. Nunito, Luckiest Guy and Kazuhiko Arase's QR Code Generator include their licenses in this repository. Market data belongs to the respective providers.
+
+## Hosting your own copy on Cloudflare
+
+The game runs as a Worker with one D1 database. The built-in URL, classroom joins and online challenges use the current host. No ChatGPT subscription or OpenAI API key is required. The Workers Free plan has daily request and database limits. CoinGecko and Solana endpoints may throttle requests. Check the timestamps before treating data as current.
+
+1. Run the tests and local preview above. Use a free Workers account with a workers.dev subdomain. Log in with the official Cloudflare CLI. The commands below use Wrangler 4.173.1.
+2. On a **new** account only, create a new D1 database with `npx wrangler@4.173.1 d1 create gecko-racing --no-update-config`. For an existing deployment, reuse its database. Find its ID in the D1 dashboard.
+3. Copy `wrangler.jsonc` to `wrangler.local.jsonc`. Replace the zero UUID in that local file with your database ID. Keep the binding name `DB`. Choose your own Worker name if you are hosting a separate copy. Update the offline fallback URL in `class.js` and links in the handouts for your host.
+4. Apply pending migrations, then deploy. The configured build runs `node build.cjs` automatically.
+
+```sh
+npx wrangler@4.173.1 d1 migrations apply DB --remote --config wrangler.local.jsonc
+npx wrangler@4.173.1 deploy --config wrangler.local.jsonc
+```
+
+Verify the published URL with `/#developer`, `/#tour` and `/#pilot`. Test a room on two devices and close it. Use `npx wrangler@4.173.1 logout` when finished. Keep credentials out of source control. Saves, sound settings and classroom passes belong to each browser origin and do not move automatically to a different host.
