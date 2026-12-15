@@ -4,6 +4,14 @@
 
 **[Start the 90-second tour](https://gecko-racing.harizkhairi116.workers.dev/#tour)** · [Watch the submitted 90-second demo](https://youtu.be/d8-AMQ5Q8Ng) · [Earlier 2:20 walkthrough](https://youtu.be/eiFmfWVd9sw) · [Earlier film captions](demo.srt) · [Play freely](https://gecko-racing.harizkhairi116.workers.dev/) · [Run locally](#run-it-yourself)
 
+## [Garage rewards](https://gecko-racing.harizkhairi116.workers.dev/#rewards)
+
+Open **Garage → Rewards** or tap the green row after a race. Preview any item, check the balance after unlocking, then confirm. Earn 50 points to try your first paint. Collect four weekly capes or save for Aurora Run and Lantern Bay, bonus routes built from historical BTC and ETH prices. All items are free to earn and have no effect on speed, scores or leaderboards.
+
+- A completed lap earns its race score. Compare and Minute races give 5 base points. Each correct first try adds 5 more. Reopening a recap gives no extra points.
+- [Missions](https://gecko-racing.harizkhairi116.workers.dev/#missions) give 20 extra points on the third finish each UTC day. Five correct first tries in a week unlock the featured cape. The four designs rotate on Mondays at 00:00 UTC. Unlocks stay in the [collection](https://gecko-racing.harizkhairi116.workers.dev/#collection).
+- Rank follows lifetime earnings. Rewards begin with this update. Previous garage unlocks remain available. Players sharing a browser profile share one garage on this site. Clearing site data removes progress. Blocked storage can limit progress to one session. There are no accounts, wallet connections or cash purchases.
+
 ## [Minute race](https://gecko-racing.harizkhairi116.workers.dev/#minute)
 
 Open **Race hub → Minute race**. Pick the line with the wider swing. Tap to jump on the top road. The lower kart is computer controlled and follows the preceding day's prices. Finish two quick questions about direction and volume. The lap time and the three answers are scored separately. There is no quiz timer.
@@ -226,6 +234,7 @@ With Node.js 24 or newer, run these from the repository root.
 ```sh
 node test.cjs
 node minute.test.cjs
+node rewards.test.cjs
 node build.cjs
 node preview.mjs
 ```

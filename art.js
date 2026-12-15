@@ -133,7 +133,7 @@ function grandPrix(x,y,w,h,t,elapsed){
  }
 }
 
-const dyes=[[33,34,35,36,37],[16,8,10,60,61],[56,57,58,59,39],[42,44,45,46,47],[24,26,27,28,30],[57,58,59,37,39]];
+const dyes=[[33,34,35,36,37],[16,8,10,60,61],[56,57,58,59,39],[42,44,45,46,47],[24,26,27,28,30],[57,58,59,37,39],[16,8,9,12,61],[56,58,36,46,47],[42,44,46,47,55]];
 const skins=dyes.map(v=>[ink[v[2]]]);
 const packed=i=>{let v=parseInt(ink[i].slice(1),16);return (0xff000000 | (v&255)<<16 | v&65280 | (v>>16))>>>0};
 const paintMaps=dyes.map(v=>new Map(dyes[0].map((k,i)=>[packed(k),packed(v[i])])));
@@ -146,7 +146,7 @@ const gemIcon=bitmap(['...###########...','..#wppppppphhh#..','.#wwqhppppphhhq#.
 
 // Leave 14 columns behind the kart for the free edge of the cape.
 // The neck stays fixed. The travelling fold grows toward the pointed hem.
-function cape(t,dy,fast,windLift){
+function cape(t,dy,fast,windLift,cloth){
  const phase=t*(fast?14:8);
  function fold(i){
   const u=i/29;
@@ -162,7 +162,7 @@ function cape(t,dy,fast,windLift){
   box(x,Math.min(top,p)-1,1,Math.max(low,q)-Math.min(top,p)+3,0);
   if(i<29){
    box(x,top,1,low-top+1,34);box(x,top,1,Math.max(1,R((low-top)*.64)),35);
-   box(x,top,1,1,36);
+   box(x,top,1,1,36);if(cloth)paintSilk(cloth,x,top,low,i,t);
 
 
   }
@@ -222,6 +222,7 @@ c.save();c.translate(0,-4);
   poly(0,28,-4,39,2,48,-7,56,2,68,-4,65,13,31,13);
   poly(46,31,0,40,6,48,-3,56,6,65,0,63,10,33,10);box(46,5,4,4,35)
  }
+ if(hat===4)wingHat();
  if(hat===3){line(34,9,25,-4,0,3);ball(25,-4,5,0);ball(25,-4,3,61)}
  // Elbow, gloved hand and steering wheel
  line(41,43,55,49,0,6);line(43,44,55,49,29,3);
@@ -239,7 +240,7 @@ function drawBody(kit){
  box(4,42,15,3,35);
  if(!kit){
   box(3,59,8,4,0);box(85,56,7,4,47)
- }else if(kit===1){
+ }else if(kit===3){drawFirebird()}else if(kit===1){
   poly(0,0,59,18,66,75,66,95,56,88,71,77,77,18,77,6,71);
   poly(60,6,64,17,69,76,69,90,62,85,70,76,74,18,74,8,69);
   box(18,69,55,2,7)
@@ -284,7 +285,7 @@ function deck(kit,dx,dy){
  return part
 }
 const assembled=sprite(164,140,()=>{}),paint=assembled.getContext('2d');
-function assemble(kit,angle,wheelAngle,skin){
+function assemble(kit,angle,wheelAngle,skin,wheels){
  const {dx,dy,lean,lift}=kartPose(angle);
  c=paint;c.clearRect(0,0,164,140);c.save();c.translate(89,93);
  // The driver counterbalances a hill while staying upright in the seat.
@@ -297,9 +298,9 @@ function assemble(kit,angle,wheelAngle,skin){
  blit(fineRider,lean-76,lift-82);
  blit(deck(kit,dx,dy),-50,-48);
 
- if(!kit)for(const side of [-1,1]){
+ if(!kit||kit===3)for(const side of [-1,1]){
   const x=side*dx,y=side*dy;
-  rim(x,y,wheelAngle);
+  rim(x,y,wheelAngle);if(wheels)rewardRim(x,y,wheelAngle,wheels);
   box(x-5,y-15,10,1,37);box(x-6,y-14,12,1,35);box(x-4,y-14,5,1,7)
  }
  c.restore();
@@ -310,19 +311,24 @@ function assemble(kit,angle,wheelAngle,skin){
  }
 }
 
-function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat,wheelAngle=0){
+function gecko(x,base,t,sz=1,angle=0,boost=false,jump=0,hit=false,tongue=false,win=false,skin=save.skin,kit=save.kit,hat=save.hat,wheelAngle=0,personal=true){
+ const style=personal?suitOf(pitPreview||pitSave.gear):{};
+ if(style.paint)skin=style.paint==='lagoon'?6:style.paint==='gold'?8:7;
+ if(style.helmet)hat=style.helmet==='gold'?2:4;
+ if(style.body)kit=3;else if(style.wheels)kit=0;
  const old=c;c=bike;c.clearRect(0,0,62,48);c.save();c.translate(14,8);
- cape(t,0,boost,Math.max(0,17*sin(angle)));
+ cape(t,0,boost,Math.max(0,17*sin(angle)),style.cape);
  c.restore();
  c=fine;c.clearRect(0,0,124,96);c.drawImage(riderBuff,0,0,124,96);
  c.save();c.translate(28,16);
  driver(t,hat,boost,jump,hit,tongue,win);
  c.restore();
- assemble(kit,angle,wheelAngle,skin);
+ assemble(kit,angle,wheelAngle,skin,style.wheels);
  c=old;
  const unit=sz/2;
  // Snap the pivot just once, after the road heights have been interpolated.
  const ox=R(2*(x-89*unit))/2,oy=R(2*(base-107*unit))/2;
+ if(style.trail)rewardTrail(x,base,t,sz,style.trail);
  c.drawImage(assembled,ox,oy,164*unit,140*unit);
 }
 function crab(x,y,t){

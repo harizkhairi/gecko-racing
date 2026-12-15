@@ -121,8 +121,14 @@ function garageMenu(){
    if(prefs.lang==='en')status.textContent=status.textContent.replace(/^1 finishes$/,'1 finish').replace(/^1 gems$/,'1 gem');
    status.insertAdjacentHTML('afterbegin',pixelSign('lock'))
   }
-  b.onclick=()=>{
-   const type=b.dataset.part;save[type]=+b.dataset.pick;persist();tone(760);
+  b.onclick=async()=>{
+   const type=b.dataset.part;
+   const slots={skin:['paint'],hat:['helmet'],kit:['body','wheels']}[type];
+   if(pitSave.gear.set||slots.some(k=>pitSave.gear[k])){
+    await pitCommit(s=>{delete s.gear.set;for(const k of slots)delete s.gear[k];return true});
+    if(!b.isConnected)return
+   }
+   save[type]=+b.dataset.pick;persist();tone(760);
    b.parentNode.querySelectorAll('button').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
    // A preview must update even if the player has disabled animation.
    decorateGaragePreview()

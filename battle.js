@@ -82,7 +82,7 @@ function battleLobby(mode=0,p=0,preserve=false){
     blit(sky.near,-dx,-44);blit(sky.near,640-dx,-44);
     for(let x=184*j;x<184*(j+1);x++){box(x,60,1,14,j?8:25);box(x,60,1,3,j?7:30);if((x+t*4)%21<7)box(x,64,1,2,j?62:27)}
     if(j){c.translate(368,0);c.scale(-1,1)}
-    gecko(116,60,t/18,1.27,0,false,0,false,false,false,j?1:0,0,0,t*.72);
+    gecko(116,60,t/18,1.27,0,false,0,false,false,false,j?1:0,0,0,t*.72,!j);
     c.restore();
    }
    for(let i=0;i<8;i++)box(186-i*2,i*10,6,11,0);
@@ -163,7 +163,7 @@ function paintBattle(){
    if(a.z>0)oval(x0,Y(a.x)+2,12,2,1);
    if(a.boost>0)for(let i=0;i<4;i++)box(x0-32-i*4,y-6-i*3,8+i*2,1,i%2?61:7);
    c.save();if(j&&pair.minute)c.globalAlpha=.65;
-   gecko(x0,y-(1-m)*half*1.4,t,scale,a.z>5?-a.vy*.0002:pitch,a.boost>0,a.vy,a.slow>.42,false,!!a.endTime,j?1:0,0,0,reduced?0:a.x*z/5);c.restore()
+   gecko(x0,y-(1-m)*half*1.4,t,scale,a.z>5?-a.vy*.0002:pitch,a.boost>0,a.vy,a.slow>.42,false,!!a.endTime,j?1:0,0,0,reduced?0:a.x*z/5,!j);c.restore()
   }
   const label=pair.names[j];
   tileFrame(7,6,89,16,0);text((j?(pair.minute?'GHOST':'CPU'):'YOU')+' / '+label,51,11,color,1);
@@ -192,6 +192,7 @@ function battleReport(){
  phase='result';$('controls').hidden=$('pause').hidden=true;
  const measure=s=>turn?s.turns:s.span.toFixed(2)+'%';
  const missing=guess<0||ans===2;
+ awardLap(battle,5,Number(guess===ans&&ans!==2));
  panel(win,'<div class="battleCard">'+
  '<div class="finishTimes" dir="ltr">YOU '+times[0]+'s &nbsp; / &nbsp; CPU '+times[1]+'s</div>'+
  '<h2>'+bAsk[pair.mode]+'</h2><div class="bLegend" dir="ltr">'+pair.curves.map((s,j)=>'<b>'+pair.names[j]+' &nbsp; '+measure(s)+'</b>').join('')+'</div>'+
@@ -201,6 +202,7 @@ function battleReport(){
  pair.pads.map(i=>'<div><bdi>'+acTime(pair.pool[i])+' · '+usd(pair.pool[i][2])+'</bdi></div>').join('')+
  '<a target="_blank" rel="noopener noreferrer" href="'+poolURL(pair.source)+'">Orca · '+poolName(pair.source)+'</a></details>'+credit()+'</div>',
  [['Home',home],['Race Again',()=>startBattleAgain()],['Next battle',()=>battleLobby((pair.mode+1)%4,pair.source),true]]);
+ pitReceipt(battle,dialog.querySelector('.finishTimes'));
  const update=()=>{
   const i=+$('scrubRace').value;
   $('hourMarker').setAttribute('d','M'+(12+i*356/(pair.n-1))+' 5v88');

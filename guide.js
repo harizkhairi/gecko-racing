@@ -30,6 +30,7 @@ function tourFinishLap(a,q){
  '<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+
  '<div class="guideHint">Did the most money change hands at the top?</div>'+
  '<p>Where was the busiest hour?</p>',[['Home',home],['Race Recap',()=>replayLap(g),true]])
+ pitReceipt(run,dialog.querySelector('.guideHint'),false)
 }
 function poolTrial(pool=0,offset=96){
  home(true);academyLap={old:level,pool,offset};level=0;start()

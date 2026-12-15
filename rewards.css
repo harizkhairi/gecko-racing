@@ -1,0 +1,85 @@
+main>dialog:has(.pitStore){width:min(94vw,580px)}
+#content .pitStore{font:16px/1.25 Heavy,system-ui,sans-serif}
+#content :is(.pitStore button,.pitReceipt,#pitPass){font:inherit;font-family:Heavy,system-ui,sans-serif;text-transform:none;white-space:normal;letter-spacing:0}
+#content :is(#pitPass,.pitReceipt,.pitInfo){width:100%;display:flex;align-items:center;gap:10px;text-align:start;border-radius:6px;padding:9px 12px;background:var(--navy);color:var(--paper);font-size:16px;line-height:1.2}
+#content :is(#pitPass,.pitReceipt){margin:8px auto 13px;background:var(--mint);color:var(--ink);min-height:46px}
+:is(.pitInfo,#pitPass,.pitReceipt) strong{margin-inline-start:auto;color:var(--ink);background:#ffdf5e;border-radius:4px;padding:5px 8px;white-space:nowrap;font-size:15px}
+:is(.pitInfo,#pitPass,.pitReceipt) small{display:block;font-size:13px;margin-top:2px}
+.pitInfo small{color:var(--mint)}
+.pitStore canvas{position:static;inset:auto;display:block;width:100%;height:auto;touch-action:pan-y;pointer-events:none}
+.pitNav,.pitGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#content .pitNav button{min-height:42px;padding:6px 2px;background:var(--pale);font-size:15px}
+#content .pitNav [aria-pressed=true]{background:var(--mint)}
+.pitCount,.pitTask>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pitCount{font-size:15px;margin-top:16px}
+.pitCount small,.pitNote{color:#385374;font-size:13px}
+.pitGrid{margin:8px 0 12px;grid-template-columns:repeat(4,minmax(0,1fr));max-height:clamp(200px,calc(94dvh - 342px),404px);overflow-y:auto;overscroll-behavior:auto;padding:4px 5px 9px;scrollbar-width:thin;scrollbar-color:#56796f #f0ebd6}
+#content .pitGrid button{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;min-width:0;font-size:14px;padding:0 0 6px;background:var(--pale);overflow:hidden}
+.pitGrid span{margin:2px 0 0;line-height:1.15}
+.pitGrid small{margin-top:auto;font-size:13px;color:var(--teal)}
+#content .pitGrid .owned{background:#c3f8e4}
+#content .pitGrid button:hover{background:#ffeb90}
+#content #pitStage{border-radius:5px;margin:16px auto 10px}
+#content .showPit h2{font-size:22px;margin:10px 0 4px}
+#content .pitStore p{margin:6px 0 10px;font-size:15px;line-height:1.3}
+#content #pitHint{padding:9px;background:#e0efe3;color:var(--ink);border-radius:6px}
+#content .pitTask{position:relative;text-align:start;padding:12px 0;border-bottom:2px dashed var(--line)}
+.pitTask strong{float:none;display:block;color:var(--teal);font-size:15px;margin-top:5px}
+.pitTask progress{min-width:0;flex:auto;accent-color:var(--teal)}
+#content .pitFeature{width:100%;background:var(--navy);color:var(--paper);padding:0;overflow:hidden;margin:8px 0;gap:22px}
+.pitStore .pitFeature canvas{width:82px}
+.pitNote{margin:9px auto 0}
+@media(max-width:490px){
+ .pitGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ #content .pitGrid button{font-size:13px}
+ #content .pitNav button{font-size:13px;overflow-wrap:anywhere}
+ .pitNav{gap:6px}
+ #content .pitStore+.actions button{font-size:14px;min-width:0;padding:8px}
+}
+@media(max-height:520px) and (min-width:600px){
+ main>dialog:has(.pitStore){width:min(94vw,780px)}
+ #content .pitStore{display:grid;grid-template-columns:185px minmax(0,1fr);gap:6px 12px}
+ .pitInfo,.pitNav,.pitNote{grid-column:1}
+ #content .pitInfo{flex-wrap:wrap;padding:6px;gap:4px;font-size:14px}
+ .pitNav{margin:0;grid-template-columns:1fr;gap:6px;grid-row:2/5}
+ #content .pitNav button{min-height:36px;padding:3px}
+ .pitCount,.pitGrid,.showPit,.pitTask,#content .pitFeature,.pitStore>p,.pitStore>small,#pitReset{grid-column:2;margin:0}
+ .pitCount{grid-row:1;align-self:start}
+ .pitGrid{grid-row:1/6;margin-top:21px;max-height:clamp(166px,calc(95dvh - 160px),330px);grid-template-columns:repeat(3,minmax(0,1fr))}
+ .showPit{grid-row:1/6}
+ #content #pitStage{max-width:280px;margin:0 auto}
+ #content .showPit h2,#content .pitNote{margin:2px 0}
+ #content .pitTask{padding:4px 0}
+ .pitTask:first-of-type,.pitNav+.pitTask{grid-row:1/3}
+ .pitNav+.pitTask+.pitTask{grid-row:3/5}
+ [data-art=garage] #content #pitPass{grid-column:1;grid-row:5;margin:3px 0;padding:4px 8px;min-height:36px}
+ [data-art=garage] #content #pitPass small{display:none}
+ [data-art=garage] #content .banner{max-height:21dvh;object-fit:contain}
+ [data-art=garage] #content .actions{margin-top:6px}
+ #content .pitTask p{margin:1px auto}
+ #content .pitTask strong{position:absolute;inset-inline-end:0;top:0;font-size:13px}
+ #content .pitStore:has(.pitTask){font-size:14px}
+ #content .pitStore .pitFeature{grid-row:5;margin:0}
+ #content .pitStore .pitFeature canvas{width:62px}
+ #content .pitStore:has(.pitTask)>p,#content .pitStore:has(.pitTask)>small{font-size:12px;margin:0}
+ #content .pitStore:has(.pitTask)>p{grid-column:1/-1}
+ #content .pitStore:has(.pitTask)>small{grid-column:1/-1}
+ #content .pitStore:has(.pitTask) .pitNote{grid-row:5}
+}
+.pitGrid{grid-auto-rows:max-content;align-content:start}
+.pitGrid canvas{flex:none}
+@media(max-height:520px) and (min-width:600px){
+ #content .pitStore:has(.pitTask){row-gap:2px}
+ #content .pitStore:has(.pitTask)>p{grid-column:2;grid-row:5;margin-inline-start:161px;align-self:center}
+ #content .pitStore:has(.pitTask)>small{grid-column:2;grid-row:6;text-align:end}
+ #content .pitStore .pitFeature{width:156px;gap:6px;font-size:13px}
+ #content .pitTask{padding:2px 0}
+ #content .pitStore .pitTask p{font-size:13px}
+ [data-art=garage] #content .banner{max-height:17dvh}
+ #content .pitStore+.actions{margin-top:6px}
+}
+@media(max-height:380px) and (min-width:600px){
+ [data-art=garage] #content .parts button{min-height:0;padding-block:3px}
+ [data-art=garage] #content .pitTabs{margin-bottom:5px}
+ [data-art=garage] #content .parts{row-gap:6px}
+}

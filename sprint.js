@@ -87,11 +87,13 @@ function minuteFlag(b){
 }
 function minuteFinish(pair,answers,times,note){
  const facts=minuteFacts(pair),score=facts.filter((q,i)=>q.answer===answers[i]).length;
+ awardLap(battle,5,score);
  minutePanel('Race Recap','<div class="mnTop"><span>'+note+'</span><bdi>'+gpNames[pair.minute.asset]+'</bdi><bdi>'+score+' / 3</bdi></div>'+
  '<div class="mnTime" dir="ltr">YOU '+times[0]+'s &nbsp; • &nbsp; CPU '+times[1]+'s</div>'+
  facts.map((q,i)=>'<div class="mnFact"><b>'+(answers[i]===q.answer?'✓ ':'✕ ')+q.name+'</b><bdi>'+q.why+'</bdi><div><span>Your pick</span> · <span>'+q.choices[answers[i]]+'</span> &nbsp; <span>Answer</span> · <strong>'+q.choices[q.answer]+'</strong></div></div>').join('')+
  '<p>A wide swing can still end near the start. The tallest bar tells you when people traded the most.</p>'+raceStamp(pair)+credit(),
  [['Inspect hours',()=>minuteRead(pair,()=>minuteFinish(pair,answers,times,note))],['My week',minuteReport,true],['Race Again',()=>minuteStep(pair,[],null)],['Home',home]])
+ pitReceipt(battle,dialog.querySelector('.mnTime'))
 }
 function minuteRead(pair,back){
  const {asset}=pair.minute;
@@ -193,7 +195,7 @@ function minuteIsland(){
     x[i]=reduced?241*speed[i]:Math.min(241,x[i]+dt*80*speed[i]);
     const pos=74+Math.floor(x[i]);
     box(323,22,2,37,0);flag(325,22);
-    gecko(pos,59,t,.91,0,false,0,false,false,x[i]>=241,i,0,0,x[i]/5);
+    gecko(pos,59,t,.91,0,false,0,false,false,x[i]>=241,i,0,0,x[i]/5,!i);
     tileFrame(3,3,65,14,0);text(i?'BONK/SOL':'SOL/USDC',36,7,i?61:46,1);
     c.restore()
    }

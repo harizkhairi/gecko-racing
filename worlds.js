@@ -704,6 +704,7 @@ function centrepiece(n,cx,y,t,d){
  }
 }
 function scenery(n,d,t,y=0,hide=0){
+ if(special?.secret)return secretSky(special.secret,viewW,viewH,y+122,d,reduced?0:t);
  if(n===3)return stormCoast(d,reduced?0:t,y,horizonX(viewW));
  const {far,near}=backdrop(n),W=viewW,H=viewH;
  if(reduced)t=0;
@@ -879,7 +880,7 @@ function race(){
  if(!isGhost){oval(X,gy(x)+1,height>25?10:18,1,0);
  if(a.boost&&!a.slow)for(let i=0;i<3;i++)box(X-47+R(sin(19*t+i)*4),base-15+4*i,21,2,i===1?7:61)}
  // Composite the translucent ghost separately so its colours never affect the racer.
- gecko(X,base,t,1,pitch,!isGhost&&a.boost>0,v,!isGhost&&a.slow>.45,!isGhost&&a.lick>clock,false,skin,save.kit,save.hat,reduced?0:x*z/6.5)
+ gecko(X,base,t,1,pitch,!isGhost&&a.boost>0,v,!isGhost&&a.slow>.45,!isGhost&&a.lick>clock,false,skin,save.kit,save.hat,reduced?0:x*z/6.5,!isGhost)
  };
  const ref=ghost||match?.first,record=ref?.trace[Math.max(0,F((a.ticks-1)/4))];
  if(record&&Math.abs(record[0]-a.x)+Math.abs(record[1]-a.z)>25){
@@ -939,7 +940,7 @@ function hud(){
  }
  ball(x+1+fraction*122,py(fraction),3,0);ball(x+1+fraction*122,py(fraction),2,46);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)box(x+123+i*2,y+1+j*2,2,2,(i+j)%2?1:55);
- const tag=special?({hour:'HOURLY RACE',mystery:'MYSTERY',chase:'GHOST '+(special.rival?.score??0)+' STARS',pace:'SET THE PACE'}[special.kind]):school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
+ const tag=special?.secret?PitRewards.find(special.secret).name:special?({hour:'HOURLY RACE',mystery:'MYSTERY',chase:'GHOST '+(special.rival?.score??0)+' STARS',pace:'SET THE PACE'}[special.kind]):school?school.nick:lab?routeName()+' / PEAK':match?match.first?'P2 / CHASE THE GHOST':'P1 / SET THE PACE':dayRace?'DAILY CUP':names[level];
  caption(tag.toUpperCase(),compact?W/2:edge+tag.length*3+6,y+23,7)
 }
 

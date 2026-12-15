@@ -17,13 +17,13 @@ function currentCourse(){
  return makeCourse(currency()==='SOL'?(fresh?week:WEEK):(fresh?second:BONK),level,installed?96:undefined)
 }
 function help(){
- panel('Ready to roll?','<div class="info"><p><b>Choose the higher dot for turbo.</b> Then tap or press Space to jump. The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Grab the pink gem.</b> It unlocks gear in your garage. The busiest trading hour in each set of 12 puts a blue boost on the road.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Developer',()=>developerPage(help)],['Race!',start,true]])
+ panel('Ready to roll?','<div class="info"><p><b>Choose the higher dot for turbo.</b> Then tap or press Space to jump. The kart drives itself. Jump just before the '+boss[level]+'.</p><p><b>Spend race points in Garage → Rewards. Grab the pink gem.</b> It unlocks gear in your garage. The busiest trading hour in each set of 12 puts a blue boost on the road.</p><p><b>Watch the hills.</b> At the finish the road becomes a graph. Solve it to collect a sticker.</p><p>Press P to pause. Choose two players to share a device, or Classroom to play together on different screens.</p></div>',[['Back',home],['Developer',()=>developerPage(help)],['Race!',start,true]])
 }
 function garage(){
  const count=save.treasures.length;
  const row=(type,labels,max)=>'<div class="parts">'+labels.map((n,i)=>'<button data-part="'+type+'" data-pick="'+i+'" aria-pressed="'+(save[type]===i)+'" '+(i>max?'disabled':'')+'>'+(type==='skin'?'<i style="background:'+skins[i][0]+'"></i>':'')+n+(i>max?'<small>'+i+(type==='skin'?' finishes':' gems')+'</small>':'')+'</button>').join('')+'</div>';
  panel('Garage','<p>'+save.wins+(save.wins===1&&prefs.lang==='en'?' finish · ':' finishes · ')+count+' of 5 gems</p><h2>Kart paint</h2>'+row('skin',colours,save.wins)+'<h2>Helmet</h2>'+row('hat',['Classic','Sun cap','Crown','Antenna'],count)+'<h2>Body</h2>'+row('kit',['Kart','Surfboard','Rocket'],count),[['Stickers',book],['Done',home,true]]);
- garageMenu()
+ garageMenu();garagePass()
 }
 function book(){
  panel('Sticker book','<p>Answer a world’s question to earn its sticker. Find three pink gems to open Starfall Sprint.</p><div class="album">'+names.slice(0,6).map((s,i)=>'<button data-w="'+i+'" class="'+((i===5?save.treasures.length>=3:save.patches.includes(i))?'earned':'blank')+'">'+sticker(i)+'<span>'+s+'<small>'+(i===5?(save.treasures.length>=3?'Unlocked':'Find 3 gems'):lessons[i]+' · '+(save.treasures.includes(i)?'Gem found':'Gem hidden'))+'</small></span></button>').join('')+'</div>',[['Home',home],...(save.treasures.length>=3?[['Starfall Sprint',()=>{level=5;start()},true]]:[])]);
@@ -118,6 +118,7 @@ function resolveQuiz(i){
  phase='result';q.chosen=i;closeQuiz();const a={stars:run.score,t:Math.round(run.time*100),trace:run.trace,points:run.score+(yes&&first?3:0)};
  a.right=yes;
  if(school?.gp)a.points=a.stars+6*yes+2*!!run.rocket;
+ if(!special)awardLap(run,a.points,+(first&&yes));
  if((yes||match?.first?.right)&&(!match||match.first)&&level<5&&!save.patches.includes(level))save.patches.push(level);
  if(dayRace)recordCup(a);
  persist();if(match&&!match.first)tone(550);else{tone(yes?880:230);if(yes)tone(1175,.24,.1)}
@@ -138,6 +139,7 @@ function resolveQuiz(i){
  const info=(academyLap?'<p>'+academyPrompts[level]+'</p>':'')+(lab?'<p>'+sourceName()+' · '+stamp(course.data[0])+' – '+stamp(course.data.at(-1))+' UTC</p>':'')+evidence(q)+'<p><b>'+q.choices[q.answer]+'</b> · '+q.explain+'</p>'+lapScores(a)+'<p>'+(a.t/100).toFixed(2)+' s'+(a.points===27&&!run.hits.size?' · Perfect lap!':run.hits.size?' · '+run.hits.size+(run.hits.size===1&&prefs.lang==='en'?' bump':' bumps'):' · Clean lap!')+(dayRace?' · '+save.daily.streak+' day streak':course.found?' · Pink gem found!':'')+(ghost?' · Best '+Math.min(run.time,ghost.seconds).toFixed(2)+' s':'')+'</p>'+(school?'<p id="sendMsg" role="status">'+(school.solo?'':'Sharing your answer…')+'</p>':'');
  if(academyLap?.sea)buttons.splice(1,0,['Solana Circuit',()=>openCircuit(academyLap.pool)]);
  panel(yes?'You got it!':'Good race!',info+(dayRace?cupProgress(a):''),buttons);
+ if(!match)pitReceipt(run,dialog.querySelector('.lapScores'),!school);
  if(school?.gp)sendPrix(+yes);else if(school)sendResult(i,a.stars)
 }
 initLanguage();launchFeeds();home();document.fonts.load('20px Grid');document.fonts.load('20px Heavy');requestAnimationFrame(frame);
