@@ -35,7 +35,7 @@ p{line-height:1.4;margin:10px 0}
 dialog{max-width:96vw;width:min(470px,93vw)}
 h2{font:21px Heavy;margin:10px 0 6px}button[aria-pressed=true]{background:#ffde40}
 button:disabled{opacity:.65;cursor:default;box-shadow:none}
-body.atlas .right,body.graphing .right,body.graphing>a,body.graphing main>a{display:none}
+body.atlas .right,body.graphing .right,body.graphing>a,body.graphing main>.foot{display:none}
 .album button{display:flex;justify-content:flex-start;text-align:left;width:100%;padding:6px 13px;margin-bottom:10px;gap:17px;border-radius:18px}
 .album small,.parts small,.board small{display:block;font:14px Bold}.album svg,.prize svg{width:53px;height:53px}.blank svg{filter:grayscale(1);opacity:.38}.earned{background:#d1ffd6}
 .prize svg{width:84px;height:84px;animation:pop .5s cubic-bezier(.1,1.5,.4,1)}
@@ -402,3 +402,26 @@ dialog:has(#film){width:min(650px,95vw)}
  dialog:has(#film) h1{margin:2px;font-size:18px}dialog:has(#film) .actions button{font-size:12px;padding:6px 4px}
  .ac:has(#poolArt) #padList{font-size:12px}.ac:has(#poolArt) .poolBtns button{padding:2px}
 }
+/* Keep the sources readable even with the explanation folded. */
+.dataCredit{font:14px/1.35 Bold;color:#115869;text-align:center;margin:4px 0}
+.dataCredit a,.foot a,.graphSource a{white-space:nowrap;text-underline-offset:2px}
+dialog[data-art=school] .dataCredit{color:#bef0d9}
+main:has(dialog[open])>div.foot{display:none}
+@media(max-height:520px) and (min-width:646px){
+ dialog:has(#film) .dataCredit{grid-column:1;grid-row:5;margin:0}
+ .ac:has(#poolArt) .dataCredit{grid-column:1;grid-row:6;margin:0}
+}
+@media(max-width:460px){
+ div.foot{max-width:57vw;text-align:center}
+ div.foot a{display:block;font-size:11px;line-height:1.45}
+ div.foot{font-size:0!important}
+ #launch:not([hidden])~div.foot{max-width:94vw;left:50%;transform:translateX(-50%);width:max-content;font-size:11px!important}
+ #launch:not([hidden])~div.foot a{display:inline}
+}
+@media(max-height:400px) and (min-width:646px){
+ #poolArt svg{max-height:17dvh}
+ #acPlots svg{max-height:21dvh}
+ .ac:has(#poolArt) .acSource{grid-column:2;grid-row:6}
+ dialog:has(.ac) .actions{margin:3px auto}
+}
+@media(max-width:360px),(max-height:450px){.dataCredit{font-size:12px;margin:2px 0}}

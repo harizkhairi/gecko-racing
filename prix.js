@@ -219,8 +219,8 @@ function replayLap(guide=null){
  }
  const pool=academyLap?.pool??((lab?lab.asset===1:currency()==='BONK')?1:0);
  const hot=(k.rush-k.start)/170;
- panel('Race replay','<canvas id="film" width="352" height="147" aria-label="Recorded kart path, jumps and volume boosts"></canvas><input type="range" aria-label="Replay time" id="seek" value="0" min="0" max="1000"><div id="sample"></div>'+replayControls(k)+
- '<details class="acSource"><summary>How to read this lap · CoinGecko + Solana</summary><p>Tap any hill or bar to see that hour. The line follows '+sourceName()+' prices. Blue bars show dollars traded on <a target="_blank" rel="noreferrer" href="'+poolURL(pool)+'">Orca '+poolName(pool)+'</a> on Solana in the preceding hour. The tallest bar in each group of 12 is gold and places a boost. Pink marks a jump. Red marks a bump.</p><p>'+acTime(data[0])+' – '+acTime(data[47])+' · GeckoTerminal</p>'+credit()+'</details>',
+ panel('Race replay','<canvas id="film" width="352" height="147" aria-label="Recorded kart path, jumps and volume boosts"></canvas><input type="range" aria-label="Replay time" id="seek" value="0" min="0" max="1000"><div id="sample"></div>'+credit()+replayControls(k)+
+ '<details class="acSource"><summary>How to read this lap · CoinGecko + Solana</summary><p>Tap any hill or bar to see that hour. The line follows '+sourceName()+' prices. Blue bars show dollars traded on <a target="_blank" rel="noreferrer" href="'+poolURL(pool)+'">Orca '+poolName(pool)+'</a> on Solana in the preceding hour. The tallest bar in each group of 12 is gold and places a boost. Pink marks a jump. Red marks a bump.</p><p>'+acTime(data[0])+' – '+acTime(data[47])+' · GeckoTerminal</p></details>',
  [['Back',back],[play?'Pause':'Play',()=>{if(elapsed>=a.time)elapsed=0;play=!play;redraw()},!guide],...(guide?[['Compare pools',()=>poolLab(guide),true]]:[])]);
  const film=$('film'),seek=$('seek'),label=document.querySelectorAll('dialog .actions button')[1];
  function inspect(i){

@@ -138,13 +138,13 @@ function academyCase(j=5,n=0,pick=-1,guide=null){
  const choices='<div class="acChoices">'+q.choices.map((c,i)=>'<button data-pickcase="'+i+'">'+c+'</button>').join('')+'</div>';
  const span=o=>acTime(WEEK[o])+' – '+acTime(WEEK[o+47]);
  const source='<details class="acSource"><summary>Saved data · CoinGecko API'+(scale?'':' + GeckoTerminal')+'</summary><p>'+(scale?'A · ':'')+span(q.a)+(scale?'<br>B · '+span(q.b):'')+'<br>Hourly SOL price in USD, rounded to cents.'+
- (scale?'':' Each bar counts the preceding hour of trades in the <a target="_blank" rel="noreferrer" href="https://www.geckoterminal.com/solana/pools/'+POOL+'">Orca SOL/USDC pool</a> on Solana. M means million.')+'</p>'+credit()+'</details>';
+ (scale?'':' Each bar counts the preceding hour of trades in the <a target="_blank" rel="noreferrer" href="https://www.geckoterminal.com/solana/pools/'+POOL+'">Orca SOL/USDC pool</a> on Solana. M means million.')+'</p></details>';
  const slider='<div class="acControl"><label for="acSlide" id="acRead"></label><input id="acSlide" type="range" min="0" max="'+(scale?100:47)+'" value="'+initial+'"></div>';
  const nav=guide?[['Home',home]]:[['Home',home],[scale?'Detective':'Graph scale',()=>academyCase(scale?6:5,academyNext(scale?6:5))],['Passport',academyPassport],['5-day plan',academyPlan]];
  const result='<div class="acNote" role="status"><strong>'+(correct?'You got it!':'Answer · '+q.choices[q.answer])+'</strong> '+proof+(!first?' Practice only.':'')+'</div>';
  const windows=(n+1)+'/8';
  academyCard(title,(guide?guideBand('4 / 4','FINAL CHECK',4):'<div class="acBand">'+sticker(scale?4:0)+'<span>GECKO ACADEMY</span><small>PUZZLE '+windows+'</small></div>')+
- (reveal?result:'<h2>'+challenge+'</h2>')+'<div class="acPair" id="acPlots">'+acPlots(q,scale,reveal,initial)+'</div>'+
+ (reveal?result:'<h2>'+challenge+'</h2>')+'<div class="acPair" id="acPlots">'+acPlots(q,scale,reveal,initial)+'</div>'+credit(!scale)+
  (reveal?slider+'<div class="acChoices"><button id="acNext">Next puzzle</button><button id="acDrive" class="primary">Race '+(scale?'graph A':'this graph')+'</button></div>':(scale?choices:slider+choices))+source,nav);
  if(!reveal){document.querySelectorAll('[data-pickcase]').forEach(el=>el.onclick=()=>academyCase(j,n,+el.dataset.pickcase,guide));if(scale)return}
  if(reveal)tone(correct?825:290);if(correct)tone(1100,.18,.12);

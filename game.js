@@ -68,7 +68,8 @@ function drawChart(track,mini=false,reveal=false){
   (reveal?'<circle cx="'+pts[track.peak][0]+'" cy="14" r="8" fill="#ffce31" stroke="#172c46"/>':'')+'</svg>'
 }
 function stamp(row){return new Date(row[0]*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}
-function credit(){return '<p class="details"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a> · Solana</p>'}
+function dataLinks(pools=true){return '<a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>'+(pools?' · <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>':'')}
+function credit(pools=true){return '<div class="dataCredit">'+dataLinks(pools)+'</div>'}
 function start(){
   if(phase==='map')hideMap();
   closePanel();$('home').hidden=$('help').hidden=true;$('pause').hidden=$('controls').hidden=false;
@@ -196,7 +197,7 @@ function cupCard(a){
   text(a.points+'/27',20,126,0,2,'left',1);text((a.t/100).toFixed(2)+' S',155,126,26,2);
   text(save.daily.streak+' DAY STREAK',300,130,2,1,'right');
   text((d.fresh?'MIDNIGHT UTC':'SAVED')+' / '+currency()+' / '+stamp(k.data[0]).toUpperCase()+' - '+stamp(k.data[47]).toUpperCase(),160,152);
-  text('POWERED BY COINGECKO API / SOLANA',160,182,21)
+  text('POWERED BY COINGECKO API + GECKOTERMINAL',160,182,21)
  });
  const out=document.createElement('canvas');out.width=1280;out.height=816;
  const g=out.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(b,0,0,1280,816);

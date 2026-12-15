@@ -103,6 +103,33 @@ The recorded demo uses one teacher screen and three automated players in a test 
 
 No account, wallet, trading, ads, purchases or public ranking. The game asks for no names or email addresses. Progress, preferences and the best ghost stay in browser storage. Online rooms store the room code, hashed access tokens, seat numbers, timing, starting topic, answer correctness and star counts. Grand Prix also stores the selected price source, date offset, coarse race progress, points and two sets of three correctness bits. The teacher sees anonymous race progress and points alongside group totals. Individual check answers stay off the board. The lobby lasts up to five minutes. Access ends five minutes after the timer expires. Expired records are cleared on creation of the next room of that type. Classroom scores come from the browser and are for discussion, not formal assessment. The hosting provider handles ordinary web requests. QR codes are generated locally.
 
+## What we built during Long Tail
+
+The public [commit history](https://github.com/harizkhairi/gecko-racing/commits/main/) records the playable build and its expansion during the December 2026 hackathon.
+
+- **14 December** — [The first race](https://github.com/harizkhairi/gecko-racing/commit/c21ec0e) turned SOL prices into a one-tap course with a peak question. [World Tour](https://github.com/harizkhairi/gecko-racing/commit/d80eb57) added classroom races. [Class Grand Prix](https://github.com/harizkhairi/gecko-racing/commit/38efe7d) paired warm-up and finish questions with replay.
+- **15 December** — [Solo Grand Prix](https://github.com/harizkhairi/gecko-racing/commit/29243dd) brought the exercise to one device. [Race Hub](https://github.com/harizkhairi/gecko-racing/commit/2a25617) added hourly challenges, [Academy](https://github.com/harizkhairi/gecko-racing/commit/49dd045) added five lessons, and the [guided tour](https://github.com/harizkhairi/gecko-racing/commit/adfcd14) tied the race, pool comparison and scale puzzle together.
+
+## Verify the first lap
+
+The tour uses the last 48 saved hours in [week.js](week.js). Each row holds a UTC timestamp in seconds, a USD price and the preceding hour’s pool volume in USD. You can reproduce the answer offline with Node.js from the repository root. This check reads the observations directly, independently of the race code.
+
+```sh
+node -e "const {WEEK,BONK}=require('./week.js'); const hours=WEEK.slice(-48); const peak=hours.reduce((a,b)=>b[1]>a[1]?b:a); console.log('SOL high',hours.indexOf(peak)+1,peak[1].toFixed(2)); for(const rows of [WEEK,BONK]) console.log('Boosts',[0,12,24,36].map(i=>{const v=rows.slice(-48).slice(i,i+12).map(r=>r[2]);return i+1+v.indexOf(Math.max(...v))}))"
+```
+
+| What to check | Expected result |
+| --- | --- |
+| Highest SOL price | Hour 27, $58.21 |
+| Orca SOL/USDC boosts | Hours 10, 19, 25, 46 |
+| Orca BONK/SOL boosts | Hours 10, 19, 25, 45 |
+
+In [Compare pools](https://gecko-racing.victoriousrose7.chatgpt.site/#pools), the SOL price line stays fixed. Only the volume input changes. Open **Saved Solana data** to inspect the pool links and UTC range. [guide.js](guide.js) checks the timestamps and [courses.js](courses.js) picks the highest volume in each 12-hour block. Refreshing a rolling feed later can give a different time window.
+
+### What has been tested
+
+The test counts below describe automated checks. The classroom in the film uses test players. We have no measured classroom learning results yet. The [pilot plan](Pilot.md) explains how to try the lesson with a group and record what students could do before and after.
+
 ## How CoinGecko API is used
 
 [Powered by CoinGecko API](https://www.coingecko.com/en/api). [SOL](https://api.coingecko.com/api/v3/coins/solana/market_chart?vs_currency=usd&days=7) and [BONK](https://api.coingecko.com/api/v3/coins/bonk/market_chart?vs_currency=usd&days=7) provide hourly USD observations. A race uses 48 observations. Each hourly price sets a road height. The shift in height follows the direction of the price change. The opening challenge compares two of these points. The finish question is computed from the track data, including both assets for Cosmic Circuit.

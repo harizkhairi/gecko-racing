@@ -17,10 +17,10 @@ function tourIntro(){
  home();
  const k=boostCourse();
  academyCard('Race a real graph',guideBand('1 / 4','QUICK TOUR')+
- '<div class="guideLine">'+drawChart(k)+'</div><h2>Remember the tallest hill.</h2>'+
+ '<div class="guideLine">'+drawChart(k)+'</div>'+credit(false)+'<h2>Remember the tallest hill.</h2>'+
  '<p>These 48 hourly prices become your road. Pick the higher dot for a head start. The kart drives itself.</p>'+
  '<div class="guideHint">Tap or press Space to jump over crabs.</div>'+
- '<p class="details">About 90 seconds · Play at your pace · Saved SOL prices from CoinGecko</p>',
+ '<p class="details">About 90 seconds · Play at your pace · Saved SOL prices</p>',
  [['Home',home],['Start tour',()=>{home();academyLap={old:level,offset:96,guide:{}};level=0;start()},true]])
 }
 function tourFinishLap(a,q){
@@ -44,10 +44,10 @@ function poolLab(g=null,pool=0,offset=96){
  let answer=null;
  const tabs=[0,1].map(i=>'<button data-pool="'+i+'">'+poolName(i)+'<small>'+volumeText(sum[i])+' traded</small></button>').join('');
  const question='<div id="poolAsk"><b>'+ask+'</b><div class="poolBtns">'+[0,1].map(i=>'<button data-guess="'+i+'">'+poolName(i)+'</button>').join('')+'</div></div>';
- const details='<details class="acSource"><summary>Saved Solana data · How it works</summary><p>Orca is a place to trade on Solana. Each pool is a different pair of assets. Each bar shows dollars traded in the hour ending at the price dot. Bar heights scale to each pool’s own maximum. M means million.</p><p>'+acTime(pair[0].data[0])+' – '+acTime(pair[0].data[47])+'</p><p>GeckoTerminal · '+[0,1].map(i=>'<a href="'+poolURL(i)+'" rel="noreferrer" target="_blank">'+poolName(i)+'</a>').join(' · ')+'</p>'+credit()+'</details>';
+ const details='<details class="acSource"><summary>Saved Solana data · How it works</summary><p>Orca is a place to trade on Solana. Each pool is a different pair of assets. Each bar shows dollars traded in the hour ending at the price dot. Bar heights scale to each pool’s own maximum. M means million.</p><p>'+acTime(pair[0].data[0])+' – '+acTime(pair[0].data[47])+'</p><p>GeckoTerminal · '+[0,1].map(i=>'<a href="'+poolURL(i)+'" rel="noreferrer" target="_blank">'+poolName(i)+'</a>').join(' · ')+'</p></details>';
  academyCard('What moves a boost?',guideBand(g?'3 / 4':'48 HOURS','SOLANA · ORCA',3)+
  '<p>Switch trading pools. Same hills, one boost per 12 hours at the busiest hour.</p>'+
- '<div class="poolBtns">'+tabs+'</div><div id="poolArt"></div><div id="padList" aria-live="polite"></div>'+
+ '<div class="poolBtns">'+tabs+'</div><div id="poolArt"></div>'+credit()+'<div id="padList" aria-live="polite"></div>'+
  '<div class="poolDiff">Changing pools moves '+(diffs.length===1?'one boost':'these boosts')+' · '+diffs.join(' · ')+'</div>'+
  question+details,g?[['Home',home]]:[['Home',home],['Other hours',()=>poolLab(null,pool,offset===96?48:96)],['Race this setup',()=>poolTrial(pool,offset),true]]);
  const draw=i=>{

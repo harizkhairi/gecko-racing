@@ -88,7 +88,7 @@ function closeQuiz(){$('quiz').hidden=true;$('quiz').innerHTML='';document.body.
 function showQuiz(q){
  phase='quiz';document.body.classList.add('graphing');$('quiz').hidden=false;
  const unit=q.n===3?'Dollars traded · '+((lab?lab.asset===1:currency()==='BONK')?'BONK / SOL':'SOL / USDC'):q.n===2?'Size of each hourly change':q.other?'Change from the start':routeName()+' price · 48 hours';
- $('quiz').innerHTML='<div class="ask"><small>'+unit+'</small><h1>'+q.ask+'</h1>'+(q.other?'<b class="legend">SOL · green &nbsp; <span>BONK · pink</span></b>':'')+'</div><div id="answerRow" class="'+(q.other||q.n===1?'compact':'')+'">'+q.choices.map((txt,i)=>'<button data-answer="'+i+'">'+txt+'</button>').join('')+'</div><div class="graphSource">'+stamp(course.data[0])+' – '+stamp(course.data[47])+' UTC · <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a></div>';
+ $('quiz').innerHTML='<div class="ask"><small>'+unit+'</small><h1>'+q.ask+'</h1>'+(q.other?'<b class="legend">SOL · green &nbsp; <span>BONK · pink</span></b>':'')+'</div><div id="answerRow" class="'+(q.other||q.n===1?'compact':'')+'">'+q.choices.map((txt,i)=>'<button data-answer="'+i+'">'+txt+'</button>').join('')+'</div><div class="graphSource">'+stamp(course.data[0])+' – '+stamp(course.data[47])+' UTC · '+dataLinks()+'</div>';
  document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>resolveQuiz(+b.dataset.answer));
  $('quiz').onclick=e=>{const {left,width}=e.currentTarget.getBoundingClientRect();if(e.target!==$('quiz')||q.n===1||q.other||e.clientY<h*.27||e.clientY>h*.71||e.clientX<left+width*.08||e.clientX>left+width*.92)return;resolveQuiz(Math.max(0,Math.min(2,Math.floor((e.clientX-left-width*.1)/(width*.8)*3))))};
  $('announce').textContent=q.ask
@@ -109,7 +109,7 @@ function evidence(q){
   if(o)s+=path(o,'#b12c49')+dot(47,o[47],'#ff77a4')+dot(47,v[47],'#8befcf');
   else s+=n===1?dot(0,v[0])+dot(47,v[47]):dot(course.peak,hi)
  }
- return '<div class="recap">'+(q.chosen===q.answer&&n<5?sticker(n):'')+'<svg role="img" aria-label="'+q.choices[q.answer]+' is correct" viewBox="0 0 305 80">'+s+'</svg></div>'
+ return '<div class="recap">'+(q.chosen===q.answer&&n<5?sticker(n):'')+'<svg role="img" aria-label="'+q.choices[q.answer]+' is correct" viewBox="0 0 305 80">'+s+'</svg></div>'+credit()
 }
 function usd(v){return '$'+v.toLocaleString('en-US',{maximumFractionDigits:v<.001?10:2})}
 
